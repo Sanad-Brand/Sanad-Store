@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>طيران | توصيل أكل 6 أكتوبر</title>
+  <title>طيران | توصيل أكل 6 أكتوبر</title><script>window.APP_MODE=/\/admin(\.html)?\/?$/i.test(location.pathname)?'admin':/\/rider(\.html)?\/?$/i.test(location.pathname)?'rider':'customer';document.documentElement.dataset.mode=APP_MODE;</script><style>html[data-mode=admin] header,html[data-mode=admin] footer,html[data-mode=rider] header,html[data-mode=rider] footer{display:none!important}html[data-mode=customer] #server-status-badge,html[data-mode=customer] #header-staff-btn{display:none!important}#server-status-badge{display:none!important}.rider-marker{transition:transform 1s linear}@media print{body>*:not(#receipt-modal){display:none!important}#receipt-modal{position:static!important;background:#fff!important}.no-print{display:none!important}}</style>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Cairo & Tajawal -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><style>.leaflet-container img{max-width:none!important}html,body{max-width:100%}@media(max-width:640px){input,select,textarea{font-size:16px!important}#toast-container{right:0!important;bottom:12px!important}}[class*="max-h-[90vh]"]{max-height:90dvh!important}</style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
 
   <script>
     tailwind.config = {
@@ -159,10 +159,7 @@
       <!-- Right Action Buttons -->
       <div class="flex items-center gap-1.5 sm:gap-2.5">
         <!-- Restaurant Folders / Directory Explorer Button -->
-        <button onclick="openFoldersModal()" class="hidden xl:flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200/80 text-gray-700 font-bold text-xs transition-colors">
-          <i class="fa-solid fa-folder-tree text-brand-500"></i>
-          <span>فولدرات المنيو</span>
-        </button>
+        
 
         <!-- Staff / Admin / Rider Portal Button -->
         <button id="header-staff-btn" onclick="handleStaffHeaderClick()" class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-xs transition-all shadow-xs">
@@ -261,7 +258,7 @@
 
       <div class="border-t border-gray-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-3">
         <p>© 2026 طيران (Tayaran) لتوصيل الطعام - مدينة 6 أكتوبر، الجيزة. جميع الحقوق محفوظة.</p>
-        <p>نظام تشغيل موزع فائق السرعة • تحديث لحظي GPS & Dispatch 🚀</p>
+        
       </div>
     </div>
   </footer>
@@ -1019,6 +1016,8 @@ window.RESTAURANTS_DATA = RESTAURANTS_DATA;
       syncMode: 'local', // 'firebase' | 'local'
       lastSyncAt: Date.now(),
       mutationLock: false,
+      wallets: { vodafone: { numbers: [], logo: '' }, orange: { numbers: [], logo: '' }, etisalat: { numbers: [], logo: '' }, we: { numbers: [], logo: '' } },
+      walletSel: '', pendingProof: null, proofs: [], adminOrderQuery: '',
       applyingRemoteSnapshot: false
     };
 
@@ -1026,9 +1025,9 @@ window.RESTAURANTS_DATA = RESTAURANTS_DATA;
 
     const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'tayaran-october-live';
     let db = null;
-let signInAnonymously, doc, getDoc, setDoc, onSnapshot, deleteField, runTransaction;
+let signInAnonymously, doc, getDoc, setDoc, onSnapshot, deleteField, runTransaction, collection, getDocs;
 const FIREBASE_CONFIG = {"apiKey": "AIzaSyAaznB1mmCI1m7ad-c_7yQKuIyhiW0lBWU", "authDomain": "tayaran-abfd6.firebaseapp.com", "projectId": "tayaran-abfd6", "storageBucket": "tayaran-abfd6.firebasestorage.app", "messagingSenderId": "461504337405", "appId": "1:461504337405:web:6042bf24c0867fd8cf7594"};
-const cloudCache = {orders:{},riders:{},menus:null};
+const cloudCache = {orders:{},riders:{},menus:null,misc:{}};
     let auth = null;
     let fbUser = null;
     let sharedDocRef = null;
@@ -1139,9 +1138,9 @@ const cloudCache = {orders:{},riders:{},menus:null};
 
     function applySharedPayload(payload) {
       if (!payload || typeof payload !== 'object') return;
-      if (payload.orders && !Array.isArray(payload.orders)) payload = {...payload, orders: Object.values(payload.orders).sort((a,b)=>a.createdAt-b.createdAt)};
+      if (payload.orders && !Array.isArray(payload.orders)) payload = {...payload, orders: Object.values(payload.orders).filter(o => o && o.id && o.status).sort((a,b)=>a.createdAt-b.createdAt)};
       if (payload.riders && !Array.isArray(payload.riders)) payload = {...payload, riders: Object.values(payload.riders)};
-      if (payload.orders && state.syncMode === 'firebase') { const ids = new Set(payload.orders.map(o => o.id)); const keep = state.orders.filter(o => !ids.has(o.id) && !(o.id in cloudCache.orders)); payload = {...payload, orders: [...payload.orders, ...keep]}; }
+      if (payload.orders && state.syncMode === 'firebase') { const ids = new Set(payload.orders.map(o => o.id)); const keep = state.orders.filter(o => !ids.has(o.id)); keep.forEach(o => { delete cloudCache.orders[o.id]; }); payload = {...payload, orders: [...payload.orders, ...keep]}; if (keep.length) setTimeout(() => persistState(true), 400); }
       state.applyingRemoteSnapshot = true;
       try {
         if (Array.isArray(payload.orders)) {
@@ -1156,6 +1155,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
         if (Array.isArray(payload.promoCodes)) {
           state.promoCodes = payload.promoCodes;
         }
+        if (payload.wallets && typeof payload.wallets === 'object') { Object.keys(state.wallets).forEach(k => { if (payload.wallets[k]) state.wallets[k] = { numbers: payload.wallets[k].numbers || [], logo: payload.wallets[k].logo || '' }; }); }
         if (payload.restaurantsMenus && typeof payload.restaurantsMenus === 'object') {
           Object.keys(payload.restaurantsMenus).forEach(rId => {
             if (RESTAURANTS_DATA[rId] && Array.isArray(payload.restaurantsMenus[rId])) {
@@ -1191,6 +1191,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
         riders: state.riders,
         promoCodes: state.promoCodes,
         restaurantsMenus: menusMap,
+        wallets: state.wallets,
         updatedAt: Date.now()
       };
     }
@@ -1209,7 +1210,8 @@ const cloudCache = {orders:{},riders:{},menus:null};
           admins: admins ? JSON.parse(admins) : DEFAULT_ADMINS.map(a => ({ ...a })),
           riders: riders ? JSON.parse(riders) : DEFAULT_RIDERS.map(r => ({ ...r })),
           promoCodes: promos ? JSON.parse(promos) : DEFAULT_PROMOS.map(p => ({ ...p })),
-          restaurantsMenus: customMenus ? JSON.parse(customMenus) : null
+          restaurantsMenus: customMenus ? JSON.parse(customMenus) : null,
+          wallets: (() => { try { return JSON.parse(localStorage.getItem('tayaran_db_wallets')); } catch (e) { return null; } })()
         };
 
         applySharedPayload(payload);
@@ -1229,7 +1231,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
 
         const B='https://www.gstatic.com/firebasejs/11.6.1/';
         const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-        window.AU=Au;signInAnonymously=Au.signInAnonymously;({doc,getDoc,setDoc,onSnapshot,deleteField,runTransaction}=F);
+        window.AU=Au;signInAnonymously=Au.signInAnonymously;({doc,getDoc,setDoc,onSnapshot,deleteField,runTransaction,collection,getDocs}=F);
         const fbApp=A.initializeApp(FIREBASE_CONFIG);
         auth=Au.getAuth(fbApp);db=F.initializeFirestore(fbApp,{ignoreUndefinedProperties:true});
 
@@ -1274,7 +1276,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
             if (!snapshot.exists() || state.applyingRemoteSnapshot) return;
             const remoteData = snapshot.data();
             const remoteTs = Number(remoteData.updatedAt || 0);
-            if (snapshot.metadata.hasPendingWrites) return;
+            const __sig = JSON.stringify(remoteData, (k, v) => (k === 'updatedAt' || k === 'lastSeen') ? undefined : v); if (__sig === window.__lastSig) return; window.__lastSig = __sig;
 
             lastRemoteUpdatedAt = remoteTs;
             applySharedPayload(remoteData);
@@ -1297,13 +1299,8 @@ const cloudCache = {orders:{},riders:{},menus:null};
       }
     }
 
-    function writeLocalMirror(payload) {
-      localStorage.setItem('tayaran_db_orders', JSON.stringify(payload.orders));
-      localStorage.setItem('tayaran_db_admins', JSON.stringify(payload.admins));
-      localStorage.setItem('tayaran_db_riders', JSON.stringify(payload.riders));
-      localStorage.setItem('tayaran_db_promos', JSON.stringify(payload.promoCodes));
-      localStorage.setItem('tayaran_db_restaurants_menus', JSON.stringify(payload.restaurantsMenus));
-    }
+    const _lm={};
+    function writeLocalMirror(p) { const w = (k, v) => { const j = JSON.stringify(v); if (_lm[k] !== j) { _lm[k] = j; try { localStorage.setItem(k, j); } catch (e) {} } }; w('tayaran_db_orders', p.orders); w('tayaran_db_admins', p.admins); w('tayaran_db_riders', p.riders); w('tayaran_db_promos', p.promoCodes); w('tayaran_db_restaurants_menus', p.restaurantsMenus); w('tayaran_db_wallets', p.wallets); }
 
     function loadSavedState() {
       try {
@@ -1663,7 +1660,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
       const username = document.getElementById('login-username').value.trim().toLowerCase();
       const password = document.getElementById('login-password').value.trim();
 
-      const adminMatch = state.admins.find(a => a.username.toLowerCase() === username && a.password === password);
+      const adminMatch = APP_MODE !== 'rider' && state.admins.find(a => a.username.toLowerCase() === username && a.password === password);
       if (adminMatch) {
         state.currentUser = {
           id: adminMatch.id,
@@ -1688,7 +1685,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
         return;
       }
 
-      const riderMatch = state.riders.find(r => r.username.toLowerCase() === username && r.password === password);
+      const riderMatch = APP_MODE !== 'admin' && state.riders.find(r => r.username.toLowerCase() === username && r.password === password);
       if (riderMatch) {
         // Rider is now genuinely logged in (stays not-ready until they explicitly toggle READY)
         riderMatch.isLoggedIn = true;
@@ -1715,7 +1712,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
       state.currentUser = null;
       document.getElementById('force-creds-modal').classList.add('hidden');
       persistState(true);
-      showToast('تم تسجيل الخروج بنجاح', 'info');
+      showToast('تم تسجيل الخروج بنجاح', 'info'); setTimeout(checkStaffHash, 150);
       navigateTo('home');
     }
 
@@ -1738,6 +1735,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
     // 8. RENDERING VIEWS (HOME, RESTAURANT, LIVE TRACKING, RIDER, ADMIN)
     // =========================================================================
     function renderAppCore() {
+      if (APP_MODE !== 'customer') state.view = APP_MODE; else if (state.view === 'admin' || state.view === 'rider') state.view = 'home';
       reconcileRiderAndOrderIntegrity();
       updateHeaderUI();
       const root = document.getElementById('app-root');
@@ -1919,14 +1917,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
               <div class="text-4xl group-hover:scale-110 transition-transform">🍨</div>
             </div>
 
-            <div onclick="openFoldersModal()" class="cursor-pointer bg-gradient-to-l from-gray-800 to-gray-950 rounded-3xl p-5 text-white shadow-card hover:shadow-card-hover transition-all flex items-center justify-between group border border-gray-700">
-              <div>
-                <span class="bg-brand-500 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">دليل شامل</span>
-                <h3 class="text-lg font-black mt-2">فولدرات ومنيوهات أكتوبر</h3>
-                <p class="text-xs text-gray-300 mt-0.5">تصفح كل مطعم بملفه والمنيو الكامل بالأسعار</p>
-              </div>
-              <div class="text-4xl group-hover:scale-110 transition-transform">📁</div>
-            </div>
+            
           </div>
         </section>
 
@@ -2015,7 +2006,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
         <article onclick="openRestaurant('${rest.id}')" class="group bg-white rounded-3xl border border-gray-100 shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden cursor-pointer flex flex-col">
           <div class="relative h-44 bg-gray-100 overflow-hidden">
             <img
-              src="${rest.image}"
+              src="${rest.image}" loading="lazy" decoding="async"
               alt="${rest.name}"
               onerror="this.onerror=null; this.src='https://placehold.co/600x320/ff5a00/ffffff?text=${encodeURIComponent(rest.name)}';"
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -2102,17 +2093,14 @@ const cloudCache = {orders:{},riders:{},menus:null};
               <span>العودة لكل مطاعم 6 أكتوبر</span>
             </button>
 
-            <button onclick="openFoldersModal('${rest.id}')" class="inline-flex items-center gap-1.5 text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-xl transition">
-              <i class="fa-solid fa-folder-open text-brand-500"></i>
-              <span>عرض كفولدر بيانات</span>
-            </button>
+            
           </div>
         </div>
 
         <section class="relative bg-gray-900 text-white">
           <div class="h-52 sm:h-64 w-full overflow-hidden relative">
             <img
-              src="${rest.image}"
+              src="${rest.image}" loading="lazy" decoding="async"
               alt="${rest.name}"
               onerror="this.onerror=null; this.src='https://placehold.co/1200x400/ff5a00/ffffff?text=${encodeURIComponent(rest.name)}';"
               class="w-full h-full object-cover opacity-55"
@@ -2351,6 +2339,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
                     <button onclick="clearCustomerActiveOrder()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl transition">
                       <i class="fa-solid fa-check ml-1"></i> طلب أوردر جديد
                     </button>
+                    <button onclick="openReceipt('${ord.id}')" class="bg-gray-900 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl">🧾 الإيصال</button>
                   ` : `
                     
                   `}
@@ -2655,16 +2644,14 @@ const cloudCache = {orders:{},riders:{},menus:null};
               <div>
                 <div class="flex flex-wrap items-center gap-2">
                   <h1 class="text-xl sm:text-2xl font-black">لوحة تحكم إدارة طيران - 6 أكتوبر</h1>
-                  <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">CCPulse LIVE</span>
+                  <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">CCPulse LIVE</span><span id="admin-sync-badge"></span>
                 </div>
                 <p class="text-xs text-gray-400 mt-1">مرحباً <strong>${state.currentUser.name}</strong> (@${state.currentUser.username})</p>
               </div>
             </div>
 
             <div class="flex items-center gap-2.5">
-              <button onclick="navigateTo('home')" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
-                واجهة العميل
-              </button>
+              
               <button onclick="logoutStaff()" class="px-4 py-2.5 rounded-2xl bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-xs font-bold transition">
                 <i class="fa-solid fa-right-from-bracket ml-1"></i> خروج
               </button>
@@ -2735,7 +2722,9 @@ const cloudCache = {orders:{},riders:{},menus:null};
               { id: 'products', label: 'إضافة منتجات وتعديل الصور', icon: 'fa-utensils' },
               { id: 'promos', label: 'البرومو كود', icon: 'fa-tags' },
               { id: 'riders', label: 'إضافة وإدارة الطيارين', icon: 'fa-motorcycle' },
-              { id: 'admins', label: 'الأدمن وتغيير الباسوورد', icon: 'fa-user-lock' }
+              { id: 'admins', label: 'الأدمن وتغيير الباسوورد', icon: 'fa-user-lock' },
+              { id: 'wallets', label: 'المحافظ الإلكترونية', icon: 'fa-wallet' },
+              { id: 'proofs', label: 'إثباتات التحويل', icon: 'fa-image' }
             ].map(tab => `
               <button onclick="switchAdminTab('${tab.id}')" class="flex items-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition ${state.adminTab === tab.id ? 'bg-brand-500 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100'}">
                 <i class="fa-solid ${tab.icon}"></i>
@@ -2755,6 +2744,8 @@ const cloudCache = {orders:{},riders:{},menus:null};
             ${state.adminTab === 'promos' ? renderAdminPromosTab() : ''}
             ${state.adminTab === 'riders' ? renderAdminRidersTab() : ''}
             ${state.adminTab === 'admins' ? renderAdminAccountsTab() : ''}
+            ${state.adminTab === 'wallets' ? renderAdminWalletsTab() : ''}
+            ${state.adminTab === 'proofs' ? renderAdminProofsTab() : ''}
           </div>
         </section>
       `;
@@ -2893,7 +2884,8 @@ const cloudCache = {orders:{},riders:{},menus:null};
 
     // --- ADMIN TAB 1: ORDERS MANAGEMENT WITH EXACT CLOCK TIME & LIVE ELAPSED TIME ---
     function renderAdminOrdersTab() {
-      const ordersList = [...state.orders].reverse();
+      const _q = (state.adminOrderQuery || '').trim().toLowerCase();
+      const ordersList = [...state.orders].reverse().filter(o => !_q || String(o.orderNumber).includes(_q) || String((o.address && o.address.phone) || '').includes(_q) || String(o.restaurantName || '').toLowerCase().includes(_q));
       const statusBadges = {
         pending: { label: 'تم الاستلام', cls: 'bg-amber-100 text-amber-800' },
         preparing: { label: 'جاري التجهيز', cls: 'bg-blue-100 text-blue-800' },
@@ -2909,6 +2901,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
             <div>
               <h2 class="text-lg font-black text-gray-900">سجل الطلبات الحية (${ordersList.length} طلب)</h2>
               <p class="text-xs text-gray-500">كل طلب يعرض وقت طلبه بالثانية والمدة المنقضية لحظياً وحالة الطيار</p>
+              <input type="search" value="${cleanStr(state.adminOrderQuery || '')}" oninput="state.adminOrderQuery = this.value; renderApp()" placeholder="🔍 ابحث برقم الأوردر أو الموبايل" class="mt-2 w-full sm:w-72 px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold outline-none focus:border-brand-500">
             </div>
             <button onclick="runAutoDispatchQueue(); renderApp(); showToast('تم تشغيل التوزيع التلقائي للطيارين READY', 'info');" class="bg-gray-900 hover:bg-gray-800 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shrink-0">
               <i class="fa-solid fa-wand-magic-sparkles ml-1 text-brand-400"></i> توزيع تلقائي للطيارين READY
@@ -3543,6 +3536,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
     // =========================================================================
     function switchAdminTab(tabId) {
       state.adminTab = tabId;
+      if (tabId === 'proofs') loadProofs();
       renderApp();
     }
 
@@ -4327,10 +4321,8 @@ const cloudCache = {orders:{},riders:{},menus:null};
 
         <div class="space-y-2">
           <div class="text-xs font-extrabold text-gray-800">طريقة الدفع</div>
-          <div class="grid grid-cols-3 gap-2">
-            ${[
-              { id: 'cash', label: 'كاش عند الاستلام', icon: 'fa-money-bill-wave' },
-              { id: 'card', label: 'فيزا / ماستر', icon: 'fa-credit-card' },
+          <div class="grid grid-cols-2 gap-2">${[ { id: 'cash', label: 'كاش عند الاستلام', icon: 'fa-money-bill-wave' },
+              
               { id: 'wallet', label: 'محفظة إلكترونية', icon: 'fa-wallet' }
             ].map(pm => `
               <button type="button" onclick="setPaymentMethod('${pm.id}')" class="p-2.5 rounded-2xl border text-center transition ${state.paymentMethod === pm.id ? 'bg-brand-50 border-brand-500 text-brand-700' : 'bg-white border-gray-200 text-gray-600'}">
@@ -4340,6 +4332,8 @@ const cloudCache = {orders:{},riders:{},menus:null};
             `).join('')}
           </div>
         </div>
+
+        ${state.paymentMethod === 'wallet' ? renderWalletBox(grandTotal) : ''}
 
         <div class="border-t border-gray-200 pt-3 space-y-1.5 text-xs">
           <div class="flex justify-between text-gray-600 font-semibold">
@@ -4392,6 +4386,11 @@ const cloudCache = {orders:{},riders:{},menus:null};
         document.getElementById('checkout-street')?.focus();
         return;
       }
+      if (state.paymentMethod === 'wallet') {
+        if (!state.walletSel || !(state.wallets[state.walletSel] && state.wallets[state.walletSel].numbers.length)) { showToast('اختار محفظة الأول', 'error'); return; }
+        if (!state.pendingProof) { showToast('لازم ترفع صورة التحويل الأول', 'error'); return; }
+        if (!db || !setDoc) { showToast('رفع صورة التحويل محتاج اتصال بالإنترنت، حاول تاني', 'error'); return; }
+      }
 
       state.mutationLock = true;
       try {
@@ -4414,7 +4413,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
           areaName: area.name,
           eta: rest.deliveryTime,
           address: cleanObj(state.addressDetails),
-          paymentLabel: paymentLabels[state.paymentMethod] || 'كاش',
+          paymentLabel: (state.paymentMethod === 'wallet' && state.walletSel) ? 'محفظة ' + WALLET_OPS[state.walletSel].name : (paymentLabels[state.paymentMethod] || 'كاش'),
           items: state.cart.map(i=>({...i,notes:cleanStr(i.notes||'')})),
           discount: discountAmount,
           promoCode: state.appliedPromoCode,
@@ -4431,6 +4430,7 @@ const cloudCache = {orders:{},riders:{},menus:null};
         };
 
         state.orders.push(newOrder);
+        if (state.paymentMethod === 'wallet' && state.pendingProof) { const pr = { orderId: newOrderId, orderNumber: newOrder.orderNumber, operator: state.walletSel, amount: totalAmount, img: state.pendingProof.data, ts: nowTs, customerName: state.customer ? state.customer.name : '', phone }; newOrder.hasProof = true; newOrder.walletOp = state.walletSel; setDoc(doc(db, 'proofs', newOrderId), pr).catch(e => { console.error(e); showToast('تعذر رفع صورة التحويل، ابعتها في الشات', 'error'); }); state.pendingProof = null; state.walletSel = ''; }
         state.activeCustomerOrderId = newOrderId;
         state.cart = [];
         state.appliedPromoCode = '';
@@ -4571,7 +4571,7 @@ function copyPromoCode(code){try{navigator.clipboard.writeText(code).then(()=>sh
 
 /* ===== cloud sync (per-order / per-rider diff writes) ===== */
 function snapObj(o){const r={};Object.keys(o).forEach(k=>r[k]=JSON.stringify(o[k]));return r;}
-function syncCloudCache(){cloudCache.orders={};cloudCache.riders={};state.orders.forEach(x=>cloudCache.orders[x.id]=snapObj(x));state.riders.forEach(x=>cloudCache.riders[x.id]=snapObj(x));cloudCache.menus=JSON.stringify(buildSharedPayload().restaurantsMenus);}
+function syncCloudCache(){cloudCache.orders={};cloudCache.riders={};state.orders.forEach(x=>cloudCache.orders[x.id]=snapObj(x));state.riders.forEach(x=>cloudCache.riders[x.id]=snapObj(x));cloudCache.menus=JSON.stringify(buildSharedPayload().restaurantsMenus);['admins','promoCodes','wallets'].forEach(k=>cloudCache.misc[k]=JSON.stringify(buildSharedPayload()[k]));}
 function buildCloudPayload(force){
   const p=buildSharedPayload();
   const diff=(list,cache,canDelete)=>{const o={},ids=new Set(list.map(x=>x.id));
@@ -4580,16 +4580,17 @@ function buildCloudPayload(force){
   p.orders=diff(state.orders,cloudCache.orders,false);p.riders=diff(state.riders,cloudCache.riders,true);
   const mj=JSON.stringify(p.restaurantsMenus);
   if(!force&&(cloudCache.menus===null||mj===cloudCache.menus))delete p.restaurantsMenus;else cloudCache.menus=mj;
+  ['admins','promoCodes','wallets'].forEach(k=>{const j=JSON.stringify(p[k]);if(!force&&(cloudCache.misc[k]===undefined||j===cloudCache.misc[k]))delete p[k];else cloudCache.misc[k]=j;});
   cloudCache.orders={};cloudCache.riders={};state.orders.forEach(x=>cloudCache.orders[x.id]=snapObj(x));state.riders.forEach(x=>cloudCache.riders[x.id]=snapObj(x));
   return p;
 }
-function remoteRender(){if(state.view==='admin'&&['products','promos','riders','admins'].includes(state.adminTab))return;renderApp();}
+function remoteRender(){if(state.view==='admin'&&['products','promos','riders','admins','wallets'].includes(state.adminTab))return;renderApp();}
 
 /* ===== render wrapper (keeps typing focus) ===== */
 function captureFocus(){const r=document.getElementById('app-root'),a=document.activeElement;if(!r||!a||!r.contains(a)||!/^(INPUT|TEXTAREA)$/.test(a.tagName)||a.type==='file')return null;return{i:[...r.querySelectorAll('input,textarea')].indexOf(a),s:a.selectionStart,e:a.selectionEnd,v:a.value};}
 function restoreFocus(f){if(!f)return;const el=document.getElementById('app-root').querySelectorAll('input,textarea')[f.i];if(el){if(el.value!==f.v)el.value=f.v;el.focus();try{el.setSelectionRange(f.s,f.e);}catch(e){}}}
-function renderApp(){const f=captureFocus();renderAppCore();restoreFocus(f);afterRender();}
-function afterRender(){document.querySelectorAll('[data-chat-box]').forEach(e=>e.scrollTop=e.scrollHeight);initLiveMap();syncRiderGpsWatcher();riderHeartbeat();runAutoDispatchQueue();
+let _rq=false;function renderApp(){if(_rq)return;_rq=true;requestAnimationFrame(()=>{_rq=false;const f=captureFocus();renderAppCore();restoreFocus(f);afterRender();});}
+function afterRender0(){document.querySelectorAll('[data-chat-box]').forEach(e=>e.scrollTop=e.scrollHeight);initLiveMap();syncRiderGpsWatcher();riderHeartbeat();runAutoDispatchQueue();
   const sb=document.getElementById('header-staff-btn');if(sb)sb.style.display=state.currentUser?'':'none';
   const al=document.getElementById('header-account-label');if(al)al.textContent=state.customer?state.customer.name.split(' ')[0]:'دخول / حساب جديد';}
 function closeCustomOrder(){const m=document.getElementById('cust-order-modal');if(m)m.remove();}
@@ -4632,6 +4633,55 @@ function riderSetPurchase(id){
   (o.messages=o.messages||[]).push({from:'rider',text:'سعر المشتريات '+n+' ج + التوصيل '+(o.deliveryFee||0)+' ج = الإجمالي '+o.total+' ج',ts:Date.now()});
   persistState(true);renderApp();showToast('تم تسجيل السعر وظهر للعميل','success');
 }
+function afterRender(){afterRender0();
+  if(APP_MODE!=='customer')document.title=APP_MODE==='admin'?'طيران | الإدارة':'طيران | الطيارين';
+  const sb=document.getElementById('admin-sync-badge');if(sb){const ok=state.syncMode==='firebase'&&navigator.onLine!==false;sb.textContent=ok?'☁️ متصل بـ Firebase':'⚠️ محلي فقط - غير متزامن';sb.className='text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border '+(ok?'bg-emerald-500/20 text-emerald-300 border-emerald-500/30':'bg-red-500/20 text-red-300 border-red-500/30');}
+  if(APP_MODE==='customer'&&state.view==='tracking'){const o=getCustomerActiveOrder();if(o&&o.status==='delivered'&&!localStorage.getItem('rcpt_'+o.id)){try{localStorage.setItem('rcpt_'+o.id,'1');}catch(e){}openReceipt(o.id);}}
+}
+function closeReceipt(){const m=document.getElementById('receipt-modal');if(m)m.remove();}
+function openReceipt(id){
+  const o=state.orders.find(x=>x.id===id);if(!o)return;closeReceipt();
+  const sub=o.items.reduce((t,i)=>t+i.price*i.qty,0),fee=Math.max(0,o.total-sub+(o.discount||0));
+  const row=(a,b,c)=>'<div class="flex justify-between gap-3 text-xs font-bold '+(c||'')+'"><span>'+a+'</span><span>'+b+'</span></div>';
+  const w=document.createElement('div');w.id='receipt-modal';w.className='fixed inset-0 z-[90] bg-black/60 flex items-start justify-center p-3 overflow-y-auto';
+  w.innerHTML='<div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3 my-4"><div class="text-center"><div class="text-3xl">🧾</div><h3 class="font-black text-lg">إيصال طلب #'+o.orderNumber+'</h3><div class="text-[11px] text-gray-500 font-bold">طيران • '+new Date(o.deliveredAt||o.createdAt).toLocaleString('ar-EG')+'</div></div>'
+   +'<div class="border-t border-dashed pt-3 space-y-1.5">'+row('من',o.restaurantName)+row('إلى',o.areaName+' - '+(o.address.street||''))+(o.riderName?row('الكابتن',o.riderName):'')+row('الدفع',o.paymentLabel)+'</div>'
+   +'<div class="border-t border-dashed pt-3 space-y-1.5">'+o.items.map(i=>row(i.qty+'× '+i.name,i.price?(i.price*i.qty)+' ج.م':'—')).join('')+'</div>'
+   +'<div class="border-t border-dashed pt-3 space-y-1.5">'+row('المجموع الفرعي',sub+' ج.م')+(o.discount>0?row('الخصم','- '+o.discount+' ج.م','text-emerald-600'):'')+row('التوصيل والخدمة',fee+' ج.م')+row('الإجمالي',o.total+' ج.م','text-base font-black')+'</div>'
+   +'<div class="text-center text-[11px] text-gray-400 font-bold">شكرًا لاختيارك طيران 🧡</div>'
+   +'<div class="flex gap-2 no-print"><button onclick="window.print()" class="flex-1 bg-brand-500 text-white font-black text-xs py-3 rounded-2xl">طباعة / حفظ PDF</button><button onclick="closeReceipt()" class="flex-1 bg-gray-100 font-black text-xs py-3 rounded-2xl">إغلاق</button></div></div>';
+  document.body.appendChild(w);
+}
+const WALLET_OPS={vodafone:{name:'فودافون كاش',c:'#e60000',t:'V'},orange:{name:'أورنج كاش',c:'#ff7900',t:'O'},etisalat:{name:'اتصالات كاش',c:'#0a8f4c',t:'e&'},we:{name:'وي باي',c:'#5c2d91',t:'WE'}};
+function walletLogo(k,size){const w=state.wallets[k]||{};size=size||'w-10 h-10';return w.logo?'<img src="'+cleanStr(w.logo)+'" class="'+size+' rounded-xl object-contain bg-white">':'<div class="'+size+' rounded-xl flex items-center justify-center text-white font-black text-sm shrink-0" style="background:'+WALLET_OPS[k].c+'">'+WALLET_OPS[k].t+'</div>';}
+function renderWalletBox(total){
+  const ks=Object.keys(WALLET_OPS).filter(k=>((state.wallets[k]||{}).numbers||[]).length);
+  if(!ks.length)return '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs font-bold text-amber-800">الدفع بالمحفظة الإلكترونية غير متاح حاليًا، اختار الدفع كاش.</div>';
+  const sel=ks.includes(state.walletSel)?state.walletSel:'';
+  let h='<div class="bg-gray-50 border border-gray-200 rounded-2xl p-3 space-y-3"><div class="text-xs font-extrabold text-gray-800">اختار المحفظة اللي هتحوّل منها</div><div class="grid grid-cols-2 gap-2">'+ks.map(k=>'<button type="button" onclick="selectWallet(\''+k+'\')" class="flex items-center gap-2 p-2 rounded-2xl border '+(sel===k?'border-brand-500 bg-brand-50':'border-gray-200 bg-white')+'">'+walletLogo(k)+'<span class="text-[11px] font-black">'+WALLET_OPS[k].name+'</span></button>').join('')+'</div>';
+  if(sel){h+='<div class="text-xs font-bold text-gray-700">حوّل <strong class="text-brand-600">'+total+' ج.م</strong> على أي رقم من دول:</div>'+state.wallets[sel].numbers.map(n=>'<div class="flex items-center justify-between bg-white border border-gray-200 rounded-xl px-3 py-2"><code class="font-black text-sm">'+n+'</code><button type="button" onclick="copyPromoCode(\''+n+'\')" class="text-[11px] font-black text-brand-600">نسخ</button></div>').join('')
+   +'<div class="text-xs font-extrabold text-gray-800">ارفع صورة (سكرين شوت) التحويل *</div><input type="file" accept="image/*" onchange="handleProofFile(this)" class="w-full text-[11px] font-bold">'
+   +(state.pendingProof?'<img src="'+state.pendingProof.data+'" class="w-24 h-24 object-cover rounded-xl border"><div class="text-[11px] font-black text-emerald-600">تم اختيار الصورة ✓</div>':'');}
+  return h+'</div>';
+}
+function selectWallet(k){state.walletSel=k;state.pendingProof=null;renderCartDrawer();}
+function handleProofFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);state.pendingProof={data:c.toDataURL('image/jpeg',0.6)};renderCartDrawer();};im.src=e.target.result;};r.readAsDataURL(f);}
+function renderAdminWalletsTab(){
+  return '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">'+Object.keys(WALLET_OPS).map(k=>{const w=state.wallets[k];return '<div class="bg-white rounded-3xl border border-gray-100 shadow-card p-5 space-y-3"><div class="flex items-center gap-3">'+walletLogo(k,'w-12 h-12')+'<h3 class="font-black text-base">'+WALLET_OPS[k].name+'</h3></div>'
+   +(w.numbers.length?w.numbers.map((n,i)=>'<div class="flex items-center justify-between bg-gray-50 rounded-xl px-3 py-2"><code class="font-black text-sm">'+n+'</code><button onclick="delWalletNumber(\''+k+'\','+i+')" class="text-red-500 text-xs font-black">حذف</button></div>').join(''):'<p class="text-xs text-gray-400 font-bold">مفيش أرقام (المحفظة مخفية عن العملاء)</p>')
+   +'<div class="flex gap-2"><input id="wn-'+k+'" type="tel" placeholder="01xxxxxxxxx" class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold"><button onclick="addWalletNumber(\''+k+'\')" class="bg-brand-500 text-white text-xs font-black px-4 rounded-xl">إضافة</button></div>'
+   +'<div class="flex gap-2"><input id="wl-'+k+'" value="'+cleanStr(w.logo)+'" placeholder="رابط اللوجو (اختياري)" class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold"><button onclick="setWalletLogo(\''+k+'\')" class="bg-gray-900 text-white text-xs font-black px-4 rounded-xl">حفظ</button></div></div>';}).join('')+'</div>';
+}
+function addWalletNumber(k){const v=(document.getElementById('wn-'+k).value||'').replace(/\D/g,'');if(!/^01[0125]\d{8}$/.test(v)){showToast('اكتب رقم موبايل مصري صحيح','error');return;}const w=state.wallets[k];if(w.numbers.includes(v)){showToast('الرقم موجود','error');return;}w.numbers.push(v);persistState(true);renderApp();}
+function delWalletNumber(k,i){state.wallets[k].numbers.splice(i,1);persistState(true);renderApp();}
+function setWalletLogo(k){state.wallets[k].logo=(document.getElementById('wl-'+k).value||'').trim();persistState(true);renderApp();}
+async function loadProofs(){if(!db||!getDocs)return;try{const sn=await getDocs(collection(db,'proofs'));state.proofs=sn.docs.map(d=>d.data()).sort((a,b)=>b.ts-a.ts);remoteRender();}catch(e){console.error(e);showToast('تعذر تحميل الإثباتات','error');}}
+function viewProof(i){const p=state.proofs[i];if(!p)return;const w=document.createElement('div');w.className='fixed inset-0 z-[95] bg-black/85 flex items-center justify-center p-3';w.onclick=()=>w.remove();w.innerHTML='<img src="'+p.img+'" class="max-h-full max-w-full rounded-xl">';document.body.appendChild(w);}
+function renderAdminProofsTab(){
+  const list=state.proofs;
+  return '<div class="bg-white rounded-3xl border border-gray-100 shadow-card p-5 space-y-4"><div class="flex items-center justify-between"><h2 class="text-lg font-black">إثباتات التحويل ('+list.length+')</h2><button onclick="loadProofs()" class="bg-gray-900 text-white text-xs font-extrabold px-4 py-2 rounded-xl">تحديث</button></div>'
+   +(list.length?'<div class="grid grid-cols-2 md:grid-cols-4 gap-3">'+list.map((p,i)=>'<div class="border border-gray-200 rounded-2xl overflow-hidden"><img src="'+p.img+'" onclick="viewProof('+i+')" loading="lazy" class="w-full h-40 object-cover cursor-pointer"><div class="p-2 text-[11px] font-bold space-y-0.5"><div>أوردر #'+p.orderNumber+' • '+p.amount+' ج</div><div>'+(WALLET_OPS[p.operator]?WALLET_OPS[p.operator].name:'')+'</div><div class="text-gray-400">'+new Date(p.ts).toLocaleString('ar-EG')+'</div></div></div>').join('')+'</div>':'<p class="text-xs text-gray-400 font-bold text-center py-8">لا توجد إثباتات بعد</p>')+'</div>';
+}
 function closeCustomerAuth(){const m=document.getElementById('cust-modal');if(m)m.remove();}
 function openCustomerAuth(mode){
   closeCustomerAuth();const c=state.customer,reg=mode==='register';
@@ -4653,11 +4703,11 @@ async function custAuthSubmit(mode){
     if(mode==='register'){const r=await AU.createUserWithEmailAndPassword(auth,email,pass);await AU.updateProfile(r.user,{displayName:name});}
     else await AU.signInWithEmailAndPassword(auth,email,pass);
     closeCustomerAuth();applyCustomerFromAuth();showToast('أهلاً بيك 👋','success');
-  }catch(e){const c=e.code||'';err(c.includes('email-already')?'الرقم ده مسجل قبل كده، سجّل دخول':c.includes('operation-not-allowed')?'لازم تفعّل Email/Password في Firebase':'الرقم أو الباسوورد غلط');}
+  }catch(e){const c=e.code||'';const M={'auth/email-already-in-use':'الرقم ده مسجل قبل كده، سجّل دخول','auth/operation-not-allowed':'تسجيل الحسابات متوقف مؤقتًا، كلّم الإدارة','auth/admin-restricted-operation':'تسجيل الحسابات متوقف مؤقتًا، كلّم الإدارة','auth/invalid-credential':'الرقم أو الباسوورد غلط','auth/wrong-password':'الرقم أو الباسوورد غلط','auth/user-not-found':'مفيش حساب بالرقم ده، اعمل حساب جديد','auth/weak-password':'الباسوورد ضعيف، اكتب 6 أحرف على الأقل','auth/network-request-failed':'مفيش اتصال بالإنترنت','auth/too-many-requests':'محاولات كتير، جرّب بعد شوية'};err((M[c]||'حصل خطأ، حاول تاني')+' ['+c+']');console.error(e);}
 }
 function applyCustomerFromAuth(){const u=auth&&auth.currentUser;if(u&&!u.isAnonymous){state.customer={uid:u.uid,name:cleanStr(u.displayName||'عميل'),phone:(u.email||'').split('@')[0]};state.addressDetails.phone=state.customer.phone;}else state.customer=null;persistState(false);renderApp();}
 async function custLogout(){try{await AU.signOut(auth);await AU.signInAnonymously(auth);}catch(e){}state.customer=null;state.activeCustomerOrderId=null;state.cart=[];persistState(false);closeCustomerAuth();renderApp();showToast('تم تسجيل الخروج','info');}
-function checkStaffHash(){if(location.hash==='#staff'&&!state.currentUser)openLoginModal();}
+function checkStaffHash(){if(APP_MODE!=='customer'&&!state.currentUser)openLoginModal();}
 window.addEventListener('hashchange',checkStaffHash);
 
 /* ===== dispatch ===== */
@@ -4711,23 +4761,24 @@ function syncRiderGpsWatcher(){
     },()=>showToast('فعّل صلاحية الموقع (GPS) عشان العميل يشوفك','error'),{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
   }else if(!need&&gpsWatchId!==null){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;}
 }
-let _map=null;
+let _map=null,_mapEl=null,_mk={},_mapKey='';
+const SAT='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const LBL='https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+function mapPin(key,ll,html,cls,tip){const ic=L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">'+html+'</div>',className:cls||'',iconSize:[34,34],iconAnchor:[17,17]});if(_mk[key])_mk[key].setLatLng(ll);else _mk[key]=L.marker(ll,{icon:ic}).addTo(_map);if(tip)_mk[key].bindTooltip(tip);}
 function initLiveMap(){
-  if(_map){_map.remove();_map=null;}
-  const el=document.getElementById('live-map');if(!el||typeof L==='undefined')return;
+  const ph=document.getElementById('live-map');if(!ph||typeof L==='undefined')return;
   const ord=getCustomerActiveOrder();if(!ord)return;
-  const rc=xyToLatLng(RESTAURANT_COORDS[ord.restaurantId]||{x:52,y:48});
-  const ar=OCTOBER_AREAS.find(a=>a.id===ord.areaId)||getCurrentArea();const cc=xyToLatLng(ar.coords);
-  _map=L.map(el).setView([cc.lat,cc.lng],13);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(_map);
-  const pts=ord.type==='custom'?[[cc.lat,cc.lng]]:[[rc.lat,rc.lng],[cc.lat,cc.lng]];
-  if(ord.type!=='custom')L.marker(pts[0]).addTo(_map).bindPopup('🏪 '+ord.restaurantName);
-  L.marker([cc.lat,cc.lng]).addTo(_map).bindPopup('🏠 موقعك (تقريبي)');
-  if(ord.riderLoc&&['picked_up','on_the_way'].includes(ord.status)){
-    L.marker([ord.riderLoc.lat,ord.riderLoc.lng],{icon:L.divIcon({html:'<div style="font-size:26px">🛵</div>',className:'',iconSize:[30,30]})}).addTo(_map).bindPopup('🛵 '+(ord.riderName||'الطيار'));
-    pts.push([ord.riderLoc.lat,ord.riderLoc.lng]);
-  }
-  if(pts.length>1)_map.fitBounds(pts,{padding:[30,30]});
+  if(!_mapEl){_mapEl=document.createElement('div');_mapEl.style.cssText='width:100%;height:100%';}
+  ph.appendChild(_mapEl);
+  const rc=xyToLatLng(RESTAURANT_COORDS[ord.restaurantId]||{x:52,y:48}),ar=OCTOBER_AREAS.find(a=>a.id===ord.areaId)||getCurrentArea(),cc=xyToLatLng(ar.coords);
+  if(!_map){_map=L.map(_mapEl,{zoomControl:true}).setView([cc.lat,cc.lng],14);L.tileLayer(SAT,{maxZoom:19,attribution:'Tiles © Esri'}).addTo(_map);L.tileLayer(LBL,{maxZoom:19}).addTo(_map);}
+  _map.invalidateSize();
+  const custom=ord.type==='custom',live=ord.riderLoc&&['picked_up','on_the_way'].includes(ord.status),pts=[[cc.lat,cc.lng]];
+  mapPin('home',[cc.lat,cc.lng],'🏠','','موقعك (تقريبي)');
+  if(!custom){mapPin('rest',[rc.lat,rc.lng],'🏪','',ord.restaurantName);pts.push([rc.lat,rc.lng]);}else if(_mk.rest){_map.removeLayer(_mk.rest);delete _mk.rest;}
+  if(live){mapPin('rider',[ord.riderLoc.lat,ord.riderLoc.lng],'🛵','rider-marker',ord.riderName||'الطيار');pts.push([ord.riderLoc.lat,ord.riderLoc.lng]);}else if(_mk.rider){_map.removeLayer(_mk.rider);delete _mk.rider;}
+  const key=ord.id+'|'+pts.length;
+  if(key!==_mapKey){_mapKey=key;if(pts.length>1)_map.fitBounds(pts,{padding:[40,40],maxZoom:17});else _map.setView(pts[0],15);}
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
