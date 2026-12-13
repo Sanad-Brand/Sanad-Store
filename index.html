@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>طيران | توصيل أكل 6 أكتوبر</title><script>window.APP_MODE=/\/admin(\.html)?\/?$/i.test(location.pathname)?'admin':/\/rider(\.html)?\/?$/i.test(location.pathname)?'rider':'customer';document.documentElement.dataset.mode=APP_MODE;</script><style>html[data-mode=admin] header,html[data-mode=admin] footer,html[data-mode=rider] header,html[data-mode=rider] footer{display:none!important}html[data-mode=customer] #server-status-badge,html[data-mode=customer] #header-staff-btn{display:none!important}#server-status-badge{display:none!important}.rider-marker{transition:transform 1s linear}@media print{body>*:not(#receipt-modal){display:none!important}#receipt-modal{position:static!important;background:#fff!important}.no-print{display:none!important}}</style>
+  <title>طيران | توصيل أكل 6 أكتوبر</title><script>window.APP_MODE=/staff/i.test(location.hash+location.search+location.pathname)?'staff':'customer';document.documentElement.dataset.mode=APP_MODE;addEventListener('hashchange',function(){if(/staff/i.test(location.hash+location.search+location.pathname)!==(APP_MODE==='staff'))location.reload();});</script><style>html[data-mode=staff] header,html[data-mode=staff] footer,html[data-mode=admin] header,html[data-mode=admin] footer,html[data-mode=rider] header,html[data-mode=rider] footer{display:none!important}html[data-mode=customer] #server-status-badge,html[data-mode=customer] #header-staff-btn{display:none!important}#server-status-badge{display:none!important}.rider-marker{transition:transform 1s linear}@media print{body>*:not(#receipt-modal){display:none!important}#receipt-modal{position:static!important;background:#fff!important}.no-print{display:none!important}}</style>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Cairo & Tajawal -->
@@ -1735,7 +1735,7 @@ const cloudCache = {orders:{},riders:{},menus:null,misc:{}};
     // 8. RENDERING VIEWS (HOME, RESTAURANT, LIVE TRACKING, RIDER, ADMIN)
     // =========================================================================
     function renderAppCore() {
-      if (APP_MODE !== 'customer') state.view = APP_MODE; else if (state.view === 'admin' || state.view === 'rider') state.view = 'home';
+      if (APP_MODE !== 'customer') state.view = (state.currentUser && state.currentUser.role === 'rider') ? 'rider' : 'admin'; else if (state.view === 'admin' || state.view === 'rider') state.view = 'home';
       reconcileRiderAndOrderIntegrity();
       updateHeaderUI();
       const root = document.getElementById('app-root');
@@ -4634,7 +4634,7 @@ function riderSetPurchase(id){
   persistState(true);renderApp();showToast('تم تسجيل السعر وظهر للعميل','success');
 }
 function afterRender(){afterRender0();
-  if(APP_MODE!=='customer')document.title=APP_MODE==='admin'?'طيران | الإدارة':'طيران | الطيارين';
+  if(APP_MODE!=='customer')document.title='طيران | Staff';
   const sb=document.getElementById('admin-sync-badge');if(sb){const ok=state.syncMode==='firebase'&&navigator.onLine!==false;sb.textContent=ok?'☁️ متصل بـ Firebase':'⚠️ محلي فقط - غير متزامن';sb.className='text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border '+(ok?'bg-emerald-500/20 text-emerald-300 border-emerald-500/30':'bg-red-500/20 text-red-300 border-red-500/30');}
   if(APP_MODE==='customer'&&state.view==='tracking'){const o=getCustomerActiveOrder();if(o&&o.status==='delivered'&&!localStorage.getItem('rcpt_'+o.id)){try{localStorage.setItem('rcpt_'+o.id,'1');}catch(e){}openReceipt(o.id);}}
 }
