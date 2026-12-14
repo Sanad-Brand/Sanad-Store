@@ -1102,7 +1102,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const p = state.products.find(x => x.id === productId);
       if (!p || p.sold) return;
       const sr = document.querySelector('input[name="detailSelectedSize"]:checked');
-      state.cart.push({ cartId: 'item_' + Date.now(), productId: p.id, name: p.name, size: sr ? sr.value : (p.sizes[0] || 'M'), extra: p.fabric, price: getFinalProductPrice(p), qty: 1 });
+      state.cart.push({ cartId: 'item_' + Date.now(), productId: p.id, name: p.name, size: sr ? sr.value : (p.sizes[0] || 'M'), extra: p.fabric, originalPrice: Number(p.price), productDiscountPercent: Number(p.discount) || 0, productDiscountAmount: Number(p.price) - getFinalProductPrice(p), price: getFinalProductPrice(p), qty: 1 });
       saveState(); renderCart(); closeProductDetailModal(); toggleCartDrawer(true);
       showToast(`تمت إضافة "${p.name}" للحقيبة`, 'success');
     }
@@ -1243,7 +1243,21 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           city: order.city || '',
           street: order.street || '',
           customer_address: [order.governorate, order.city, order.street].filter(Boolean).join(' - '),
-          order_items: order.items.map((item, index) => `${index + 1}) ${item.name} | ${item.size || 'بدون مقاس'} | كمية: ${item.qty} | سعر القطعة: ${Number(item.price).toLocaleString('en-US')} ج.م | الإجمالي: ${(Number(item.price) * Number(item.qty)).toLocaleString('en-US')} ج.م`).join('\\n'),
+          order_items: order.items.map((item, index) => {
+            const product = state.products.find(p => p.id === item.productId);
+            const original = Number(item.originalPrice ?? product?.price ?? item.price);
+            const finalPrice = Number(item.price) || 0;
+            const discountAmount = Number(item.productDiscountAmount ?? Math.max(0, original - finalPrice));
+            const discountPercent = Number(item.productDiscountPercent ?? (original > 0 ? Math.round(discountAmount / original * 100) : 0));
+            return [
+              `${index + 1}. ${item.name}`,
+              `المقاس: ${item.size || '—'} | الكمية: ${item.qty}`,
+              `السعر قبل الخصم: ${original.toLocaleString('en-US')} ج.م`,
+              discountAmount > 0 ? `خصم المنتج: ${discountPercent}% (-${discountAmount.toLocaleString('en-US')} ج.م)` : 'خصم المنتج: لا يوجد',
+              `سعر القطعة بعد الخصم: ${finalPrice.toLocaleString('en-US')} ج.م`,
+              `إجمالي الصنف: ${(finalPrice * Number(item.qty || 1)).toLocaleString('en-US')} ج.م`
+            ].join(' | ');
+          }).join('\\n\\n'),
           subtotal: Number(order.subtotal || 0).toLocaleString('en-US'),
           discount: Number(order.discount || 0).toLocaleString('en-US'),
           promo_code: order.promoCode || '—',
