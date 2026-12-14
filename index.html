@@ -570,14 +570,14 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           <div id="tab-messaging" class="hidden admin-tab-panel space-y-6 pb-12">
             <div class="bg-zahya-espresso border border-zahya-rose/25 rounded-3xl p-5 sm:p-7 space-y-4">
               <h3 class="font-amiri text-2xl font-bold text-white">رسالة / إيميل للعميل</h3>
-              <p class="text-xs text-amber-300/90">تنبيه: النسخة الحالية تسجّل الرسالة فقط ولا ترسلها فعلياً. للإرسال الحقيقي اربطي خدمة مثل EmailJS أو Firebase Functions.</p>
+              <p class="text-xs text-amber-300/90">الإرسال الفعلي مفعّل عبر قالب تأكيد الطلب الحالي؛ لذلك ستظهر الرسالة بتنسيق القالب، ويُعرض العنوان داخل بيانات الرسالة. لا يمكن تخصيص تصميم أو عنوان مستقل قبل توفير قالب إضافي في EmailJS.</p>
               <form onsubmit="sendManualCustomerEmail(event)" class="space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input type="email" id="manualEmailTo" required placeholder="إيميل العميل" class="inp-d" />
                   <input type="text" id="manualEmailSubject" required placeholder="عنوان الرسالة" class="inp-d" />
                 </div>
                 <textarea id="manualEmailBody" rows="3" required placeholder="نص الرسالة..." class="inp-d"></textarea>
-                <button type="submit" class="btn-zahya px-6 py-2.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-bold text-xs">تسجيل الرسالة</button>
+                <button type="submit" class="btn-zahya px-6 py-2.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-bold text-xs">إرسال الإيميل</button>
               </form>
             </div>
             <div class="bg-zahya-espresso border border-zahya-rose/25 rounded-3xl p-5 sm:p-7 space-y-4">
@@ -1593,6 +1593,23 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       if (error) { console.error('Order status update failed:', error); showToast('فشل حفظ حالة الطلب على السيرفر.', 'error'); return; }
       Object.assign(o, updated); saveState(); renderAdminOrdersList();
       recordAdminAction('تحديث حالة أوردر', `تغيير حالة الأوردر #${id} إلى "${status}"`);
+      if (o.customerEmail && o.customerEmail !== 'guest@zahya.com') {
+        const statusMail = {
+          order_id: o.id, customer_name: o.customerName || 'عميل زاهية',
+          customer_email: o.customerEmail, customer_phone: o.customerPhone || '',
+          order_items: (o.items || []).map(item => `${item.name} × ${item.qty}`).join('\\n'),
+          total: Number(o.total || 0).toLocaleString('en-US'),
+          order_status: status
+        };
+        try {
+          await sendZahyaEmail(EMAILJS_ORDER_CONFIRMATION_TEMPLATE, statusMail);
+          state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: o.customerEmail, subject: `تحديث حالة الطلب #${id}: ${status}`, status: 'sent' });
+        } catch (mailErr) {
+          console.error('Order status email failed:', mailErr);
+          state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: o.customerEmail, subject: `تحديث حالة الطلب #${id}: ${status}`, status: 'failed' });
+        }
+        saveState(); renderEmailDispatchLog();
+      }
       showToast(`تم تحديث حالة #${id} إلى ${status}`, 'success');
     }
 
@@ -1727,9 +1744,9 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const subject = document.getElementById('manualEmailSubject').value.trim();
       const body = document.getElementById('manualEmailBody').value.trim();
       try {
-        await sendZahyaEmail(EMAILJS_ADMIN_ORDER_TEMPLATE, {
-          order_id: 'رسالة من إدارة زاهية', customer_name: 'عميل زاهية', customer_email: to,
-          customer_phone: '', order_items: body, total: '', order_status: subject
+        await sendZahyaEmail(EMAILJS_ORDER_CONFIRMATION_TEMPLATE, {
+          order_id: subject, customer_name: 'رسالة من إدارة زاهية', customer_email: to,
+          customer_phone: '', order_items: body, total: '', order_status: 'رسالة من إدارة زاهية'
         });
         state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to, subject, status: 'sent' });
         saveState(); recordAdminAction('إرسال إيميل للعميل', `تم إرسال "${subject}" إلى ${to}`);
