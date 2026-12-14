@@ -12,6 +12,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet" />
   <!-- Font Awesome 6 for Official Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Firebase SDKs (Real Google OAuth + Cloud Database Sync) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
     tailwind.config = {
@@ -148,27 +152,30 @@
     }
 
     /* ==========================================
-       3D INTERACTIVE HANGER RACK STYLES
+       3D LUXURY ATELIER SHOWCASE & MOBILE TOUCH STAGE
     ========================================== */
-    .rack-rail {
-      background: linear-gradient(180deg, #3a312f 0%, #1E1918 45%, #5c4b47 75%, #1E1918 100%);
-      box-shadow: 0 10px 25px rgba(30, 25, 24, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.25);
-    }
-    .rack-bracket {
-      background: linear-gradient(135deg, #C5A059, #8d6d31);
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
-    }
-    .hanger-unit {
-      transform-origin: 50% 6px;
-      will-change: transform;
+    .atelier-stage {
+      perspective: 1400px;
       touch-action: pan-y;
+      user-select: none;
     }
-    .garment-card-shadow {
-      box-shadow: 0 18px 35px -12px rgba(30, 25, 24, 0.22), 0 4px 12px rgba(216, 167, 167, 0.2);
-      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+    .atelier-card {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, filter 0.55s ease, box-shadow 0.45s ease;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
     }
-    .hanger-unit:hover .garment-card-shadow {
-      box-shadow: 0 26px 45px -10px rgba(30, 25, 24, 0.34), 0 0 0 2px #D8A7A7;
+    .atelier-card.is-center {
+      box-shadow: 0 28px 60px -15px rgba(30, 25, 24, 0.28), 0 0 0 2px rgba(216, 167, 167, 0.75);
+    }
+    .atelier-pedestal {
+      background: radial-gradient(ellipse at center, rgba(216, 167, 167, 0.45) 0%, rgba(197, 160, 89, 0.15) 45%, transparent 72%);
+    }
+    @keyframes ribbonWave {
+      0%, 100% { transform: rotate(-2deg) scale(1); }
+      50% { transform: rotate(2deg) scale(1.03); }
+    }
+    .ribbon-float {
+      animation: ribbonWave 4s ease-in-out infinite;
     }
 
     /* Diagonal SOLD Stamp Seal */
@@ -310,193 +317,152 @@
 <body class="min-h-screen flex flex-col selection:bg-zahya-rose selection:text-zahya-charcoal">
 
   <!-- =========================================================
-       CUSTOM ANIMATED TOAST / NOTIFICATION CONTAINER
+       GLOBAL TOAST NOTIFICATIONS CONTAINER
   ========================================================= -->
-  <div id="toastContainer" class="fixed bottom-5 left-5 z-[9999] flex flex-col gap-3 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-4 left-4 z-[200] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
 
   <!-- =========================================================
-       TOP LUXURY HEADER & SMART SEARCH
+       STICKY LUXURY HEADER (BRANDING, SEARCH, ACCOUNT, CART)
   ========================================================= -->
-  <header class="sticky top-0 z-40 bg-zahya-cream/90 backdrop-blur-xl border-b border-zahya-rose/30 shadow-sm transition-all">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+  <header class="sticky top-0 z-40 bg-zahya-cream/90 backdrop-blur-xl border-b border-zahya-rose/35 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Brand Logo & Name -->
+      <a href="#home" onclick="resetHashToHome()" class="flex items-center gap-2.5 shrink-0 group">
+        <div id="headerLogoContainer" class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-zahya-beige to-zahya-roseLight border border-zahya-rose/60 p-1 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M50 14 C50 8, 58 8, 58 15 C58 20, 50 22, 50 27 L20 46 Q50 52 80 46 L50 27" fill="none" stroke="#1E1918" stroke-width="4" stroke-linecap="round"/>
+            <path d="M36 28 C25 22, 22 32, 32 35 C37 36, 40 31, 42 29 Z" fill="#D8A7A7" stroke="#8C5A5A" stroke-width="1.5"/>
+            <path d="M42 29 C50 20, 58 25, 52 33 C48 37, 44 33, 42 29 Z" fill="#D8A7A7" stroke="#8C5A5A" stroke-width="1.5"/>
+            <circle cx="42" cy="29" r="3.5" fill="#B87A7A"/>
+            <text x="50" y="74" text-anchor="middle" font-family="Amiri, serif" font-weight="700" font-size="28" fill="#1E1918">زَاهِيَة</text>
+            <text x="50" y="90" text-anchor="middle" font-family="Playfair Display, serif" font-size="11" letter-spacing="3" fill="#5A4542">ZAHYA</text>
+          </svg>
+        </div>
+        <div>
+          <h1 id="brandTitleDisplay" class="font-amiri text-lg sm:text-2xl font-bold text-zahya-charcoal leading-none">زَاهِيَة | ZAHYA</h1>
+          <span class="text-[10px] tracking-[0.2em] text-zahya-roseDark font-playfair uppercase hidden sm:block">FASHION HOUSE</span>
+        </div>
+      </a>
 
-      <!-- Brand Logo + Editable Site Title -->
-      <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-        <a href="#home" onclick="resetHashToHome()" class="flex items-center gap-2.5 group">
-          <div id="headerLogoContainer" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-zahya-beige to-zahya-roseLight p-1.5 border border-zahya-rose/50 shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform">
-            <!-- Custom Zahya Hanger + Ribbon SVG Emblem -->
-            <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
-              <defs>
-                <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#E8BABA" />
-                  <stop offset="50%" stop-color="#C98A8A" />
-                  <stop offset="100%" stop-color="#9E6262" />
-                </linearGradient>
-              </defs>
-              <!-- Hanger Hook -->
-              <path d="M60 12 C60 5, 71 5, 71 14 C71 20, 60 23, 60 30" fill="none" stroke="#1E1918" stroke-width="3.5" stroke-linecap="round"/>
-              <!-- Hanger Shoulders -->
-              <path d="M60 30 L18 56 C14 58, 16 64, 21 64 L99 64 C104 64, 106 58, 102 56 Z" fill="none" stroke="#1E1918" stroke-width="3.5" stroke-linejoin="round"/>
-              <!-- Satin Bow -->
-              <path d="M60 32 C46 20, 32 25, 36 37 C39 45, 52 38, 60 34 Z" fill="url(#ribbonGrad)"/>
-              <path d="M60 32 C74 20, 88 25, 84 37 C81 45, 68 38, 60 34 Z" fill="url(#ribbonGrad)"/>
-              <path d="M56 35 L45 52 L52 50 L59 37 Z" fill="url(#ribbonGrad)"/>
-              <path d="M64 35 L75 52 L68 50 L61 37 Z" fill="url(#ribbonGrad)"/>
-              <circle cx="60" cy="33" r="4.5" fill="#B87A7A"/>
-              <!-- Hanging Paper Tag -->
-              <rect x="22" y="62" width="76" height="44" rx="10" fill="#F5E6D8" stroke="#D8A7A7" stroke-width="2"/>
-              <text x="60" y="88" text-anchor="middle" font-family="Amiri, serif" font-weight="700" font-size="24" fill="#1E1918">زَاهِيَة</text>
-              <text x="60" y="101" text-anchor="middle" font-family="Playfair Display, serif" font-size="8" letter-spacing="3" fill="#6E5652">ZAHYA</text>
-            </svg>
-          </div>
-          <div>
-            <h1 id="brandTitleDisplay" class="font-amiri font-bold text-xl sm:text-2xl text-zahya-charcoal leading-tight tracking-wide">
-              زَاهِيَة | ZAHYA
-            </h1>
-            <p class="text-[10px] sm:text-xs text-zahya-roseDark font-semibold tracking-widest uppercase">
-              Fashion House • دار أزياء
-            </p>
-          </div>
-        </a>
-      </div>
-
-      <!-- Smart Semantic & Code Search Bar -->
-      <div class="relative flex-1 max-w-md hidden md:block">
-        <div class="kinetic-wrapper relative">
+      <!-- Desktop Smart Search Bar -->
+      <div class="hidden md:block relative flex-1 max-w-md mx-2">
+        <div class="relative">
           <input
             type="text"
             id="smartSearchInput"
-            data-kinetic="true"
-            placeholder="ابحثي بالاسم، كود القطعة (ZH-101)، أو الوصف (سواريه، قطن...)"
-            class="w-full bg-white/90 border border-zahya-rose/50 focus:border-zahya-charcoal rounded-full py-2.5 pr-11 pl-10 text-sm text-zahya-charcoal placeholder:text-zahya-charcoal/45 shadow-inner focus:outline-none transition-all"
             oninput="handleSmartSearch(this.value)"
-            onfocus="handleSmartSearch(this.value)"
+            placeholder="ابحثي بالاسم، كود القطعة (ZH-101)، أو المناسبة..."
+            class="w-full rounded-full bg-white/90 border border-zahya-rose/50 focus:border-zahya-charcoal px-4 py-2 pr-10 pl-8 text-xs focus:outline-none shadow-inner"
           />
-          <i class="fa-solid fa-wand-magic-sparkles absolute right-4 top-1/2 -translate-y-1/2 text-zahya-roseDark text-sm"></i>
-          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-3.5 top-1/2 -translate-y-1/2 text-zahya-charcoal/50 hover:text-zahya-charcoal text-xs">
+          <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-zahya-roseDark text-xs"></i>
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-zahya-charcoal text-xs">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
-        <div id="searchDropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-zahya-rose/40 overflow-hidden z-50">
-          <div id="searchResultsList" class="max-h-72 overflow-y-auto divide-y divide-zahya-beige"></div>
+        <div id="searchDropdown" class="hidden absolute top-full mt-2 inset-x-0 bg-white rounded-2xl shadow-2xl border border-zahya-rose/40 overflow-hidden z-50 max-h-72 overflow-y-auto">
+          <div id="searchResultsList" class="divide-y divide-zahya-beige"></div>
         </div>
       </div>
 
-      <!-- Action Buttons: Account, Sound, Customize, Bag -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
-        <!-- Customer Account / Google Connect Button -->
-        <button
-          id="headerAccountBtn"
-          onclick="openCustomerAccountModal()"
-          class="btn-zahya px-3 sm:px-4 py-2 rounded-full bg-white border border-zahya-rose/50 text-zahya-charcoal text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm hover:bg-zahya-beige"
-        >
-          <i class="fa-brands fa-google text-zahya-roseDark text-xs"></i>
-          <span id="headerAccountLabel" class="max-w-[90px] sm:max-w-[130px] truncate">حسابي / دخول</span>
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" onclick="toggleAudioMute()" title="تفعيل/كتم المؤثرات الصوتية" class="btn-zahya w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-zahya-rose/45 text-zahya-charcoal flex items-center justify-center text-xs sm:text-sm shadow-sm">
+          <i id="soundIcon" class="fa-solid fa-volume-high text-zahya-roseDark"></i>
         </button>
 
-        <!-- Sound Effects Toggle (Hanger Clink Audio) -->
-        <button
-          id="soundToggleBtn"
-          onclick="toggleSound()"
-          title="تفعيل/كتم صوت الشماعات الواقعي"
-          class="btn-zahya w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-zahya-beige/80 border border-zahya-rose/40 flex items-center justify-center text-zahya-charcoal hover:bg-zahya-roseLight shrink-0"
-        >
-          <i id="soundIcon" class="fa-solid fa-volume-high text-sm text-zahya-roseDark"></i>
+        <!-- Custom Design Button -->
+        <button onclick="openCustomizeModal()" class="btn-zahya px-2.5 sm:px-3.5 py-2 rounded-full bg-zahya-beige border border-zahya-rose/50 text-zahya-charcoal text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-scissors text-zahya-roseDark"></i>
+          <span class="hidden sm:inline">تفصيل خاص</span>
         </button>
 
-        <!-- Customize Studio Quick Trigger -->
-        <button
-          onclick="openCustomizeModal()"
-          class="btn-zahya px-3 sm:px-4 py-2 rounded-full bg-gradient-to-r from-zahya-rose to-zahya-roseDark text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm shrink-0"
-        >
-          <i class="fa-solid fa-scissors"></i>
-          <span class="hidden lg:inline">صممي قطعتك</span>
-          <span class="lg:hidden">تفصيل</span>
+        <!-- Customer Account / Google Connect -->
+        <button onclick="openCustomerAccountModal()" class="btn-zahya px-2.5 sm:px-3.5 py-2 rounded-full bg-white border border-zahya-rose/50 text-zahya-charcoal text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-sm">
+          <i class="fa-brands fa-google text-zahya-roseDark"></i>
+          <span id="headerAccountLabel" class="max-w-[75px] sm:max-w-none truncate">حسابي / دخول</span>
         </button>
 
         <!-- Shopping Bag Button -->
-        <button
-          onclick="toggleCartDrawer(true)"
-          class="btn-zahya relative w-9 h-9 sm:w-auto sm:px-4 sm:py-2 rounded-full bg-zahya-charcoal text-zahya-cream flex items-center justify-center gap-2 text-xs sm:text-sm font-bold shrink-0"
-        >
+        <button onclick="toggleCartDrawer(true)" class="btn-zahya relative px-3 sm:px-4 py-2 rounded-full bg-zahya-charcoal text-white text-xs font-bold flex items-center gap-1.5 shadow-md">
           <i class="fa-solid fa-bag-shopping text-zahya-rose"></i>
           <span class="hidden sm:inline">الحقيبة</span>
-          <span id="cartCountBadge" class="absolute -top-1.5 -left-1.5 sm:static bg-zahya-rose text-zahya-charcoal text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center">
-            0
-          </span>
+          <span id="cartCountBadge" class="px-1.5 py-0.2 rounded-full bg-zahya-rose text-zahya-charcoal text-[10px] font-black">0</span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Search Bar -->
-    <div class="px-3 pb-2.5 md:hidden relative">
+    <!-- Mobile Smart Search Bar -->
+    <div class="md:hidden px-3 pb-2.5 relative">
       <div class="relative">
         <input
           type="text"
           id="smartSearchInputMobile"
-          data-kinetic="true"
-          placeholder="ابحثي بالاسم، الكود (ZH-101)، أو سواريه / قطن..."
-          class="w-full bg-white/95 border border-zahya-rose/50 rounded-full py-2 pr-10 pl-8 text-xs text-zahya-charcoal focus:outline-none"
           oninput="handleSmartSearch(this.value)"
+          placeholder="ابحثي بالاسم، كود القطعة، أو نوع القماش..."
+          class="w-full rounded-full bg-white border border-zahya-rose/50 px-3.5 py-2 pr-9 text-xs focus:outline-none"
         />
-        <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-zahya-roseDark text-xs"></i>
+        <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-zahya-roseDark text-xs"></i>
       </div>
-      <div id="searchDropdownMobile" class="hidden absolute left-3 right-3 top-full mt-1 bg-white rounded-2xl shadow-2xl border border-zahya-rose/40 overflow-hidden z-50">
-        <div id="searchResultsListMobile" class="max-h-64 overflow-y-auto divide-y divide-zahya-beige"></div>
+      <div id="searchDropdownMobile" class="hidden absolute top-full mt-1 inset-x-3 bg-white rounded-2xl shadow-2xl border border-zahya-rose/40 overflow-hidden z-50 max-h-64 overflow-y-auto">
+        <div id="searchResultsListMobile" class="divide-y divide-zahya-beige"></div>
       </div>
     </div>
   </header>
 
   <!-- =========================================================
-       MAIN STOREFRONT: HERO + INTERACTIVE 3D HANGER RACK
+       MAIN STOREFRONT: HERO + 3D LUXURY ATELIER SHOWCASE
   ========================================================= -->
   <main id="home" class="flex-1">
     <!-- Luxury Boutique Hero Strip -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-4 text-center">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-zahya-rose/40 text-xs font-bold text-zahya-roseDark mb-3 shadow-sm animate-float">
-        <i class="fa-solid fa-sparkles"></i>
-        <span>تجربة تسوق تفاعلية — حرّكي الشماعات واضغطي على أي قطعة للتفاصيل</span>
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-9 pb-3 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-zahya-rose/40 text-[11px] sm:text-xs font-bold text-zahya-roseDark mb-2.5 shadow-sm animate-float">
+        <i class="fa-solid fa-crown text-zahya-gold"></i>
+        <span>صالة عرض زَاهِيَة التفاعلية — اسحبي يميناً أو يساراً لتصفح القطع</span>
       </div>
       <h2 class="font-amiri text-3xl sm:text-5xl font-bold text-zahya-charcoal leading-tight">
-        أناقتك تتدلى على شماعات <span class="text-zahya-roseDark">زَاهِيَة</span>
+        أناقتك في صالة عرض <span class="text-zahya-roseDark">زَاهِيَة</span>
       </h2>
-      <p class="text-xs sm:text-sm text-zahya-charcoal/70 max-w-xl mx-auto mt-2">
-        تصفحي أحدث تصميماتنا المعلقة بحركة فيزيائية حقيقية وأصوات تفاعلية، أو صممي قطعتك الخاصة بالمقاس والقماش اللي تختاريه.
+      <p class="text-xs sm:text-sm text-zahya-charcoal/70 max-w-xl mx-auto mt-1.5 px-2">
+        تصفحي أحدث تصميماتنا في عرض ثلاثي الأبعاد سلس مصمم خصيصاً للموبايل، أو صممي قطعتك الخاصة بالمقاس والقماش اللي تختاريه.
       </p>
 
-      <!-- Category Filter Pills & Shake Rack Trigger -->
-      <div class="flex flex-wrap items-center justify-center gap-2 mt-5">
-        <button onclick="filterRackCategory('all')" data-cat="all" class="cat-pill active px-4 py-1.5 rounded-full text-xs font-bold bg-zahya-charcoal text-white shadow-sm transition-all">
-          كل الشماعات
+      <!-- Category Filter Pills -->
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+        <button onclick="filterRackCategory('all')" data-cat="all" class="cat-pill active px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold bg-zahya-charcoal text-white shadow-sm transition-all">
+          كل التشكيلة
         </button>
-        <button onclick="filterRackCategory('dresses')" data-cat="dresses" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-white/80 text-zahya-charcoal border border-zahya-rose/40 hover:bg-zahya-roseLight transition-all">
+        <button onclick="filterRackCategory('dresses')" data-cat="dresses" class="cat-pill px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-zahya-charcoal border border-zahya-rose/40 hover:bg-zahya-roseLight transition-all">
           فساتين سواريه وميدي
         </button>
-        <button onclick="filterRackCategory('sets')" data-cat="sets" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-white/80 text-zahya-charcoal border border-zahya-rose/40 hover:bg-zahya-roseLight transition-all">
+        <button onclick="filterRackCategory('sets')" data-cat="sets" class="cat-pill px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-zahya-charcoal border border-zahya-rose/40 hover:bg-zahya-roseLight transition-all">
           أطقم كاجوال وصيفي
         </button>
-        <button onclick="filterRackCategory('abayas')" data-cat="abayas" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-white/80 text-zahya-charcoal border border-zahya-rose/40 hover:bg-zahya-roseLight transition-all">
+        <button onclick="filterRackCategory('abayas')" data-cat="abayas" class="cat-pill px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-zahya-charcoal border border-zahya-rose/40 hover:bg-zahya-roseLight transition-all">
           عبايات وكارديجان
-        </button>
-        <button onclick="shakeAllHangers()" class="btn-zahya px-4 py-1.5 rounded-full text-xs font-bold bg-zahya-roseLight text-zahya-charcoal border border-zahya-rose flex items-center gap-1.5">
-          <i class="fa-solid fa-wind text-zahya-roseDark"></i>
-          <span>هزّ الاستاند</span>
         </button>
       </div>
     </section>
 
-    <!-- 3D Interactive Clothing Rack Stage -->
-    <section class="relative max-w-7xl mx-auto px-2 sm:px-6 pt-6 pb-16 overflow-hidden">
-      <!-- Top Brass & Charcoal Metallic Hanging Rail -->
-      <div class="relative mx-2 sm:mx-6">
-        <div class="rack-bracket w-5 h-7 rounded-t-lg absolute -top-4 right-4 z-10"></div>
-        <div class="rack-bracket w-5 h-7 rounded-t-lg absolute -top-4 left-4 z-10"></div>
-        <div class="rack-rail h-4 sm:h-5 w-full rounded-full relative z-20"></div>
+    <!-- 3D Interactive Luxury Atelier Stage (Smooth Mobile Swipe & Desktop Carousel) -->
+    <section class="relative max-w-7xl mx-auto px-2 sm:px-6 pt-2 pb-12 overflow-hidden">
+      <div id="atelierStage" class="atelier-stage relative h-[430px] sm:h-[470px] w-full flex items-center justify-center">
+        <!-- Cards injected dynamically in 3D orbit -->
       </div>
 
-      <!-- Horizontal Scrollable / Interactive Hangers Track -->
-      <div id="hangersTrack" class="flex items-start gap-5 sm:gap-7 overflow-x-auto px-4 sm:px-8 pt-1 pb-10 -mt-2 scroll-smooth">
-        <!-- Hanger units dynamically rendered by JS -->
+      <!-- Stage Pedestal Glow & Navigation Controls -->
+      <div class="atelier-pedestal h-6 max-w-md mx-auto -mt-4 rounded-full pointer-events-none"></div>
+
+      <div class="flex items-center justify-center gap-4 mt-3">
+        <button onclick="stepAtelierCarousel(-1)" aria-label="القطعة السابقة" class="btn-zahya w-11 h-11 rounded-full bg-white border border-zahya-rose/50 text-zahya-charcoal flex items-center justify-center shadow-md hover:bg-zahya-roseLight">
+          <i class="fa-solid fa-chevron-right text-sm"></i>
+        </button>
+
+        <div id="atelierDots" class="flex items-center gap-1.5"></div>
+
+        <button onclick="stepAtelierCarousel(1)" aria-label="القطعة التالية" class="btn-zahya w-11 h-11 rounded-full bg-white border border-zahya-rose/50 text-zahya-charcoal flex items-center justify-center shadow-md hover:bg-zahya-roseLight">
+          <i class="fa-solid fa-chevron-left text-sm"></i>
+        </button>
       </div>
     </section>
   </main>
@@ -656,18 +622,24 @@
             <i class="fa-brands fa-google text-2xl text-zahya-roseDark"></i>
           </div>
           <h3 class="font-amiri text-3xl font-bold text-zahya-charcoal">حسابك الدائم في زَاهِيَة</h3>
-          <p class="text-xs text-zahya-charcoal/70 mt-1">سجلي بجوجل واحفظي بياناتك وفواتيرك وتابعي أوردراتك وافتحي البطاقة المحظوظة</p>
+          <p class="text-xs text-zahya-charcoal/70 mt-1">سجلي بحساب Google الحقيقي لحفظ بياناتك وفواتيرك ومتابعة أوردراتك من أي جهاز</p>
         </div>
 
-        <button type="button" onclick="triggerGoogleQuickFill()" class="btn-zahya w-full py-3 px-4 rounded-2xl bg-white border-2 border-zahya-charcoal/15 hover:border-zahya-rose flex items-center justify-center gap-3 text-sm font-bold text-zahya-charcoal shadow-sm mb-5">
+        <button type="button" id="realGoogleSignInBtn" onclick="signInWithRealGoogle()" class="btn-zahya w-full py-3.5 px-4 rounded-2xl bg-white border-2 border-zahya-charcoal/20 hover:border-zahya-rose flex items-center justify-center gap-3 text-sm font-bold text-zahya-charcoal shadow-md mb-4">
           <svg class="w-5 h-5" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
             <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
             <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
             <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
           </svg>
-          <span>المتابعة السريعة باستخدام Google</span>
+          <span>تسجيل الدخول المباشر بحساب Google</span>
         </button>
+
+        <div class="relative flex py-2 items-center mb-4">
+          <div class="flex-grow border-t border-zahya-rose/40"></div>
+          <span class="flex-shrink mx-3 text-[11px] font-bold text-zahya-charcoal/55">أو أكملي / عدّلي بيانات ملفك الشخصي</span>
+          <div class="flex-grow border-t border-zahya-rose/40"></div>
+        </div>
 
         <form onsubmit="saveCustomerProfile(event)" class="space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -1035,6 +1007,9 @@
           </button>
           <button onclick="switchAdminTab('staff')" data-tab="staff" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-zahya-espresso text-zahya-beige border border-zahya-rose/20">
             <i class="fa-solid fa-user-shield ml-1.5"></i> صلاحيات الأدمنز (RBAC)
+          </button>
+          <button onclick="switchAdminTab('cloud')" data-tab="cloud" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-zahya-espresso text-zahya-beige border border-zahya-rose/20">
+            <i class="fa-solid fa-cloud-bolt ml-1.5 text-zahya-gold"></i> ربط Google Auth والسحابة
           </button>
         </div>
 
@@ -1452,379 +1427,369 @@
           </div>
         </div>
 
+        <!-- =========================================================
+             TAB 5: REAL FIREBASE GOOGLE OAUTH & CLOUD DATABASE CONFIG
+        ========================================================= -->
+        <div id="tab-cloud" class="hidden admin-tab-panel pb-16">
+          <div class="bg-zahya-espresso border border-zahya-rose/25 rounded-3xl p-6 max-w-2xl space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-amiri text-2xl font-bold text-white">تفعيل تسجيل الدخول الحقيقي بـ Google + قاعدة البيانات</h3>
+                <p class="text-xs text-zahya-beige/65 mt-1">ضعي بيانات مشروعك المجاني من Firebase Console لتفعيل نافذة Google OAuth الحقيقية ومزامنة الأوردرات أونلاين.</p>
+              </div>
+              <span id="firebaseStatusBadge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                وضع محلي (بانتظار المفاتيح)
+              </span>
+            </div>
+
+            <form onsubmit="saveFirebaseConfig(event)" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-zahya-beige mb-1">Firebase API Key *</label>
+                  <input type="text" id="fbApiKey" required placeholder="AIzaSy..." class="w-full rounded-xl bg-zahya-charcoal border border-zahya-rose/30 px-3 py-2 text-xs text-white font-mono" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zahya-beige mb-1">Auth Domain *</label>
+                  <input type="text" id="fbAuthDomain" required placeholder="zahya-app.firebaseapp.com" class="w-full rounded-xl bg-zahya-charcoal border border-zahya-rose/30 px-3 py-2 text-xs text-white font-mono" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zahya-beige mb-1">Project ID *</label>
+                  <input type="text" id="fbProjectId" required placeholder="zahya-app" class="w-full rounded-xl bg-zahya-charcoal border border-zahya-rose/30 px-3 py-2 text-xs text-white font-mono" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zahya-beige mb-1">App ID *</label>
+                  <input type="text" id="fbAppId" required placeholder="1:123456:web:abcdef" class="w-full rounded-xl bg-zahya-charcoal border border-zahya-rose/30 px-3 py-2 text-xs text-white font-mono" />
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="submit" class="btn-zahya px-5 py-2.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-black text-xs">
+                  حفظ وتفعيل Google OAuth الحقيقي
+                </button>
+                <button type="button" onclick="clearFirebaseConfig()" class="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-zahya-beige">
+                  إيقاف الربط السحابي
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
 
   <!-- =========================================================
-       APPLICATION LOGIC (PHYSICS ENGINE, WEB AUDIO, STATE, RBAC)
+       APPLICATION LOGIC (3D ATELIER CAROUSEL, REAL GOOGLE OAUTH, WEB AUDIO, STATE)
   ========================================================= -->
   <script>
     /* =====================================================================
-       1. WEB AUDIO API SYNTHESIZER (REALISTIC HANGER CLINK & WHOOSH SOUNDS)
+       1. EGYPTIAN GOVERNORATES & CITIES DATASET (ALL 27 GOVERNORATES)
+    ===================================================================== */
+    const EGYPT_LOCATIONS = {
+      'القاهرة': ['مدينة نصر', 'مصر الجديدة', 'المعادي', 'التجمع الخامس', 'الرحاب ومدينتي', 'الزمالك', 'وسط البلد', 'شبرا', 'حلوان', 'المقطم', 'عين شمس', 'العباسية'],
+      'الجيزة': ['الشيخ زايد', '6 أكتوبر', 'الدقي', 'المهندسين', 'الهرم', 'فيصل', 'حدائق الأهرام', 'العجوزة', 'البدرشين', 'العياط'],
+      'الإسكندرية': ['سموحة', 'سيدي جابر', 'لوران', 'سان ستيفانو', 'محطة الرمل', 'العجمي', 'المنتزه', 'ميامي', 'برج العرب', 'كفر عبده'],
+      'الدقهلية': ['المنصورة', 'طلخا', 'ميت غمر', 'السنبلاوين', 'بلقاس', 'دكرنس', 'شربين', 'المنزلة'],
+      'الشرقية': ['الزقازيق', 'العاشر من رمضان', 'منيا القمح', 'بلبيس', 'فاقوس', 'أبو حماد', 'ههيا'],
+      'المنوفية': ['شبين الكوم', 'السادات', 'منوف', 'أشمون', 'الباجور', 'قويسنا', 'تلا'],
+      'الغربية': ['طنطا', 'المحلة الكبرى', 'كفر الزيات', 'زفتى', 'السنطة', 'سمنود'],
+      'القليوبية': ['بنها', 'شبرا الخيمة', 'العبور', 'قليوب', 'الخانكة', 'طوخ', 'القناطر الخيرية'],
+      'البحيرة': ['دمنهور', 'كفر الدوار', 'إيتاي البارود', 'كوم حمادة', 'رشيد', 'أبو المطامير'],
+      'كفر الشيخ': ['كفر الشيخ', 'دسوق', 'فوه', 'بيلا', 'الحامول', 'بلطيم'],
+      'دمياط': ['دمياط', 'دمياط الجديدة', 'رأس البر', 'فارسكور', 'الزرقا'],
+      'بورسعيد': ['حي الشرق', 'حي الزهور', 'حي الضواحي', 'بورفؤاد', 'حي المناخ'],
+      'الإسماعيلية': ['الإسماعيلية', 'فايد', 'القنطرة شرق', 'القنطرة غرب', 'التل الكبير'],
+      'السويس': ['السويس', 'الأربعين', 'عتاقة', 'فيصل', 'الجناين'],
+      'الفيوم': ['الفيوم', 'سنورس', 'إطسا', 'طامية', 'أبشواي'],
+      'بني سويف': ['بني سويف', 'الواسطى', 'ناصر', 'ببا', 'الفشن'],
+      'المنيا': ['المنيا', 'ملوي', 'سمالوط', 'بني مزار', 'مغاغة', 'أبو قرقاص'],
+      'أسيوط': ['أسيوط', 'ديروط', 'منفلوط', 'القوصية', 'أبنوب', 'أبو تيج'],
+      'سوهاج': ['سوهاج', 'جرجا', 'طما', 'طهطا', 'أخميم', 'البلينا'],
+      'قنا': ['قنا', 'نجع حمادي', 'دشنا', 'قوص', 'أبو تشت'],
+      'الأقصر': ['الأقصر', 'إسنا', 'أرمنت', 'البياضية', 'القرنة'],
+      'أسوان': ['أسوان', 'كوم أمبو', 'إدفو', 'دراو', 'أبو سمبل'],
+      'البحر الأحمر': ['الغردقة', 'الجونة', 'سفاجا', 'القصير', 'مرسى علم', 'رأس غارب'],
+      'مطروح': ['مرسى مطروح', 'الساحل الشمالي', 'العلمين', 'الحمام', 'سيوة'],
+      'شمال سيناء': ['العريش', 'الشيخ زويد', 'رفح', 'بئر العبد'],
+      'جنوب سيناء': ['شرم الشيخ', 'دهب', 'نويبع', 'طور سيناء', 'سانت كاترين'],
+      'الوادي الجديد': ['الخارجة', 'الداخلة', 'الفرافرة', 'باريس']
+    };
+
+    /* =====================================================================
+       2. DEFAULT STORE DATA & PERSISTENT STATE
+    ===================================================================== */
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'p_101',
+        code: 'ZH-101',
+        name: 'فستان زاهية حرير كشمير ملكي',
+        category: 'dresses',
+        price: 1650,
+        discount: 15,
+        colorHex: '#D8A7A7',
+        colorName: 'كشمير وردي ناعم',
+        image: '',
+        soldOut: false,
+        sizes: ['XS', 'S', 'M', 'L', 'XL'],
+        details: 'فستان سواريه ومناسبات مصنوع من الحرير الساتان الناعم بلمعة هادئة وقَصّة انسيابية تبرز جمال القوام مع حزام خصر قابل للتعديل. مناسب للخطوبة والسهرات الراقية.'
+      },
+      {
+        id: 'p_102',
+        code: 'ZH-102',
+        name: 'طقم كتان صيفي بيج لؤلؤي',
+        category: 'sets',
+        price: 1180,
+        discount: 0,
+        colorHex: '#E6CCB2',
+        colorName: 'بيج رملي دافئ',
+        image: '',
+        soldOut: false,
+        sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+        details: 'طقم عملي وأنيق مكون من بلوزة بأزرار صدفية وبنطلون واسع مريح من الكتان المصري المعالج ضد الانكماش. مثالي للخروجات الصباحية والعمل.'
+      },
+      {
+        id: 'p_103',
+        code: 'ZH-103',
+        name: 'عباية استقبال مطرزة بالذهبي',
+        category: 'abayas',
+        price: 1890,
+        discount: 20,
+        colorHex: '#3D2E2C',
+        colorName: 'إسبريسو داكن',
+        image: '',
+        soldOut: false,
+        sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+        details: 'عباية فاخرة من الكريب الملكي الأسود المائل للبني الداكن مع تطريز يدوي بخيوط ذهبية على الأكمام والصدر. تمنحك حضوراً ملكياً في الاستقبال والمناسبات.'
+      },
+      {
+        id: 'p_104',
+        code: 'ZH-104',
+        name: 'فستان ميدي شيفون أوف وايت',
+        category: 'dresses',
+        price: 1350,
+        discount: 0,
+        colorHex: '#F3DFDF',
+        colorName: 'وردي لؤلؤي فاتح',
+        image: '',
+        soldOut: true,
+        sizes: ['XS', 'S', 'M', 'L'],
+        details: 'فستان ميدي مبطن بالكامل من الشيفون الحريري الخفيف بأكمام منفوشة ناعمة وكسرات رقيقة. قطعة محدودة الإصدار من دار أزياء زَاهِيَة.'
+      },
+      {
+        id: 'p_105',
+        code: 'ZH-105',
+        name: 'كارديجان كشمير خفيف برباط',
+        category: 'abayas',
+        price: 980,
+        discount: 10,
+        colorHex: '#B87A7A',
+        colorName: 'روز عتيق',
+        image: '',
+        soldOut: false,
+        sizes: ['S', 'M', 'L', 'XL'],
+        details: 'كارديجان مفتوح انسيابي يمكن تنسيقه مع الفساتين أو الأطقم الكاجوال، خامة ناعمة ومريحة طوال اليوم.'
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      branding: {
+        title: 'زَاهِيَة | ZAHYA',
+        customIcon: null
+      },
+      products: DEFAULT_PRODUCTS,
+      activeCategory: 'all',
+      cart: [],
+      orders: [],
+      customer: null,
+      promos: [
+        { code: 'ZAHYA10', type: 'percent', value: 10, active: true },
+        { code: 'WELCOME100', type: 'fixed', value: 100, active: true }
+      ],
+      luckyConfig: {
+        milestone: 2,
+        rewardCode: 'LUCKY25'
+      },
+      automation: {
+        adminAlertEnabled: true,
+        adminAlertEmail: 'owner@zahya-fashion.com',
+        autoMsgEnabled: false,
+        intervalMins: 1440,
+        template: 'وحشتينا في دار زَاهِيَة | ZAHYA! تشكيلة جديدة وصلت الآن بخصومات حصرية لعملائنا المميزين.',
+        logs: []
+      },
+      social: {
+        fb: { url: '', show: false },
+        ig: { url: '', show: false },
+        tt: { url: '', show: false },
+        gm: { url: '', show: false }
+      },
+      admins: [
+        {
+          username: 'Mohamed Gamal',
+          password: '09009090',
+          role: 'owner',
+          permissions: ['orders', 'products', 'promos', 'messaging', 'branding', 'social', 'staff', 'cloud']
+        }
+      ],
+      currentAdmin: null,
+      analytics: {
+        dateKey: new Date().toDateString(),
+        visits: 0,
+        orders: 0
+      }
+    };
+
+    let state = loadState();
+    let appliedCheckoutPromo = null;
+    let editingOrderId = null;
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('zahya_erp_state_v3') || 'null');
+        const loggedAdmin = JSON.parse(sessionStorage.getItem('zahya_logged_admin') || 'null');
+        if (!saved) {
+          return { ...DEFAULT_STATE, currentAdmin: loggedAdmin };
+        }
+        return {
+          ...DEFAULT_STATE,
+          ...saved,
+          branding: { ...DEFAULT_STATE.branding, ...(saved.branding || {}) },
+          luckyConfig: { ...DEFAULT_STATE.luckyConfig, ...(saved.luckyConfig || {}) },
+          automation: { ...DEFAULT_STATE.automation, ...(saved.automation || {}) },
+          social: { ...DEFAULT_STATE.social, ...(saved.social || {}) },
+          analytics: { ...DEFAULT_STATE.analytics, ...(saved.analytics || {}) },
+          admins: saved.admins && saved.admins.length ? saved.admins : DEFAULT_STATE.admins,
+          currentAdmin: loggedAdmin
+        };
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      try {
+        const toSave = { ...state, currentAdmin: null };
+        localStorage.setItem('zahya_erp_state_v3', JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       3. WEB AUDIO SYNTHESIS ENGINE (BOUTIQUE CHIMES & CLICKS)
     ===================================================================== */
     let audioCtx = null;
-    let soundEnabled = true;
-
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
+    let isAudioMuted = false;
 
     function playHangerClink(intensity = 0.5) {
-      if (!soundEnabled) return;
+      if (isAudioMuted) return;
       try {
-        initAudio();
-        if (!audioCtx) return;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
 
         const now = audioCtx.currentTime;
-        const vol = Math.min(0.22, Math.max(0.03, intensity * 0.18));
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1180 + intensity * 420, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.14);
 
-        // Metallic/Wooden hanger chime frequencies
-        const freqs = [1850 + Math.random() * 250, 3120 + Math.random() * 300];
-        freqs.forEach((f, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = idx === 0 ? 'triangle' : 'sine';
-          osc.frequency.setValueAtTime(f, now);
-          osc.frequency.exponentialRampToValueAtTime(f * 0.72, now + 0.14);
+        gain.gain.setValueAtTime(0.06 * intensity, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
 
-          gain.gain.setValueAtTime(vol / (idx + 1), now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.16);
-        });
-      } catch (e) {
-        // Ignore audio autoplay block until first click
-      }
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      } catch (e) {}
     }
 
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
+    function toggleAudioMute() {
+      isAudioMuted = !isAudioMuted;
       const icon = document.getElementById('soundIcon');
-      icon.className = soundEnabled
-        ? 'fa-solid fa-volume-high text-sm text-zahya-roseDark'
-        : 'fa-solid fa-volume-xmark text-sm text-gray-400';
-      if (soundEnabled) {
-        initAudio();
-        playHangerClink(0.8);
-        showToast('تم تفعيل صوت الشماعات التفاعلي', 'info');
-      } else {
-        showToast('تم كتم المؤثرات الصوتية', 'info');
+      if (icon) {
+        icon.className = isAudioMuted
+          ? 'fa-solid fa-volume-xmark text-gray-400'
+          : 'fa-solid fa-volume-high text-zahya-roseDark';
       }
+      showToast(isAudioMuted ? 'تم كتم المؤثرات الصوتية' : 'تم تفعيل المؤثرات الصوتية', 'info');
     }
 
     /* =====================================================================
-       2. CUSTOM ANIMATED TOAST NOTIFICATIONS
+       4. DYNAMIC FAVICON GENERATOR & TOAST NOTIFICATIONS
     ===================================================================== */
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-
-      const styles = {
-        success: {
-          bg: 'bg-zahya-charcoal border-zahya-rose text-white',
-          icon: 'fa-circle-check text-zahya-rose'
-        },
-        error: {
-          bg: 'bg-red-950 border-red-400 text-red-100 shake-error',
-          icon: 'fa-triangle-exclamation text-red-400'
-        },
-        info: {
-          bg: 'bg-zahya-espresso border-zahya-gold text-zahya-cream',
-          icon: 'fa-sparkles text-zahya-gold'
-        }
-      };
-      const cfg = styles[type] || styles.success;
-
-      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-2xl backdrop-blur-xl toast-enter ${cfg.bg}`;
-      toast.innerHTML = `
-        <i class="fa-solid ${cfg.icon} text-lg shrink-0"></i>
-        <p class="text-xs sm:text-sm font-bold leading-snug flex-1">${message}</p>
-      `;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(-30px)';
-        toast.style.transition = 'all 0.35s ease';
-        setTimeout(() => toast.remove(), 360);
-      }, 3600);
-    }
-
-    /* =====================================================================
-       3. KINETIC LETTER-RISE TYPING EFFECT ON INPUTS
-    ===================================================================== */
-    function attachKineticTyping() {
-      document.querySelectorAll('input[data-kinetic="true"]').forEach((input) => {
-        if (input.dataset.kineticBound) return;
-        input.dataset.kineticBound = '1';
-
-        input.addEventListener('input', (e) => {
-          // Subtle physical scale pulse on input field
-          input.style.transform = 'translateY(-1px)';
-          clearTimeout(input._kTimer);
-          input._kTimer = setTimeout(() => {
-            input.style.transform = 'translateY(0)';
-          }, 110);
-
-          // Floating rising character particle near the input
-          const val = input.value;
-          if (!val) return;
-          const lastChar = val.slice(-1);
-          if (lastChar.trim() === '') return;
-
-          const rect = input.getBoundingClientRect();
-          const floater = document.createElement('span');
-          floater.textContent = lastChar;
-          floater.className = 'fixed pointer-events-none font-amiri font-bold text-lg text-zahya-roseDark z-[9999] kinetic-char';
-          const offsetX = Math.min(rect.width - 40, Math.max(24, val.length * 8));
-          floater.style.left = `${rect.right - offsetX}px`;
-          floater.style.top = `${rect.top - 10}px`;
-          document.body.appendChild(floater);
-          setTimeout(() => floater.remove(), 390);
-        });
-      });
-    }
-
-    /* =====================================================================
-       4. DYNAMIC BROWSER FAVICON GENERATOR (SYNCED WITH ZAHYA LOGO)
-    ===================================================================== */
-    function updateBrowserFavicon(customDataUrl = null) {
+    function updateBrowserFavicon(customDataUrl) {
       let link = document.querySelector("link[rel~='icon']");
       if (!link) {
         link = document.createElement('link');
         link.rel = 'icon';
         document.head.appendChild(link);
       }
-
       if (customDataUrl) {
         link.href = customDataUrl;
         return;
       }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="30" fill="#FAF3EC" stroke="#B87A7A" stroke-width="4"/>
+        <text x="32" y="42" text-anchor="middle" font-family="serif" font-weight="bold" font-size="30" fill="#1E1918">ز</text>
+      </svg>`;
+      link.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }
 
-      const canvas = document.createElement('canvas');
-      canvas.width = 64;
-      canvas.height = 64;
-      const ctx = canvas.getContext('2d');
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        success: 'bg-zahya-charcoal text-white border-emerald-400',
+        error: 'bg-red-950 text-red-100 border-red-400',
+        info: 'bg-zahya-espresso text-zahya-cream border-zahya-rose'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-red-400',
+        info: 'fa-sparkles text-zahya-rose'
+      };
 
-      // Warm Beige Circle
-      ctx.fillStyle = '#F5E6D8';
-      ctx.beginPath();
-      ctx.arc(32, 32, 30, 0, Math.PI * 2);
-      ctx.fill();
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto toast-enter flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl text-xs font-bold ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
 
-      // Dusty Rose Border
-      ctx.strokeStyle = '#C48B8B';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      // Arabic Z / Zahya Calligraphy Mark
-      ctx.fillStyle = '#1E1918';
-      ctx.font = 'bold 30px Amiri, serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('ز', 32, 34);
-
-      link.href = canvas.toDataURL('image/png');
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-20px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 320);
+      }, 3600);
     }
 
     /* =====================================================================
-       5. STATE & PERSISTENCE (PRODUCTS, ADMIN ACCOUNTS, ANALYTICS, SOCIAL)
+       5. KINETIC LETTER-RISE TYPING EFFECT
     ===================================================================== */
-    const DEFAULT_PRODUCTS = [
-      {
-        id: 'p1',
-        code: 'ZH-101',
-        name: 'فستان زَاهِيَة السواريه الكشمير',
-        category: 'dresses',
-        price: 1850,
-        discount: 15,
-        colorHex: '#D8A7A7',
-        colorName: 'كشمير ملكي',
-        soldOut: false,
-        sizes: ['S', 'M', 'L', 'XL'],
-        image: '',
-        details: 'فستان سهرة وسواريه مصمم من الشيفون الحريري المبطن بالكامل مع فيونكة ساتان يدوية عند الخصر. مناسب للمناسبات والخطوبة، قَصّة انسيابية تمنحك إطلالة ملكية مريحة. يُغسل غسيلاً جافاً للحفاظ على نعومة القماش.'
-      },
-      {
-        id: 'p2',
-        code: 'ZH-102',
-        name: 'طقم لينن صيفي أوف وايت',
-        category: 'sets',
-        price: 1250,
-        discount: 0,
-        colorHex: '#EDE0D4',
-        colorName: 'أوف وايت كريمي',
-        soldOut: false,
-        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-        image: '',
-        details: 'طقم كاجوال يومي من قطعتين (بلوزة واسعة بأكمام منفوشة + بنطلون هاي ويست) مصنوع من الكتان المصري الطبيعي 100% البارد على البشرة. مثالي للخروجات الصباحية والجامعة والعمل.'
-      },
-      {
-        id: 'p3',
-        code: 'ZH-103',
-        name: 'عباية استقبال مطرزة بالذهبي',
-        category: 'abayas',
-        price: 1600,
-        discount: 20,
-        colorHex: '#2B211E',
-        colorName: 'أسود فحمي × ذهبي',
-        soldOut: false,
-        sizes: ['M', 'L', 'XL', 'XXL'],
-        image: '',
-        details: 'عباية فاخرة من الكريب السعودي الأصلي مع تطريز يدوي بخيوط ذهبية هادئة على الأكمام والصدر. تصميم واسع وأنيق يناسب السهرات الرمضانية والاستقبالات.'
-      },
-      {
-        id: 'p4',
-        code: 'ZH-104',
-        name: 'فستان ميدي حرير روز جولد',
-        category: 'dresses',
-        price: 1490,
-        discount: 0,
-        colorHex: '#C48B8B',
-        colorName: 'روز جولد',
-        soldOut: true,
-        sizes: ['S', 'M', 'L'],
-        image: '',
-        details: 'فستان ميدي بكسرات بليسيه ناعمة من الحرير الساتان بلون الروز جولد المميز لدار زَاهِيَة. نفدت الكمية بالكامل نظراً للإقبال الشديد.'
-      },
-      {
-        id: 'p5',
-        code: 'ZH-105',
-        name: 'كارديجان كشمير خفيف برباط',
-        category: 'abayas',
-        price: 980,
-        discount: 10,
-        colorHex: '#DFB6B6',
-        colorName: 'وردي باودر',
-        soldOut: false,
-        sizes: ['S', 'M', 'L', 'XL'],
-        image: '',
-        details: 'كارديجان عملي وأنيق من القطن المخلوط بالفيسكوز الناعم، مزود بحزام خصر قابل للتعديل ليناسب جميع الأجسام.'
-      }
-    ];
-
-    const DEFAULT_ADMINS = [
-      {
-        username: 'Mohamed Gamal',
-        password: '09009090',
-        role: 'owner',
-        permissions: ['orders', 'products', 'promos', 'messaging', 'branding', 'social', 'staff']
-      }
-    ];
-
-    /* Complete 27 Egyptian Governorates & Major Cities/Districts */
-    const EGYPT_LOCATIONS = {
-      'القاهرة': ['مدينة نصر', 'مصر الجديدة', 'المعادي', 'التجمع الخامس', 'الرحاب ومدينتي', 'الزمالك', 'وسط البلد', 'شبرا', 'حلوان', 'عين شمس', 'المرج', 'المقطم'],
-      'الجيزة': ['الدقي', 'المهندسين', 'الشيخ زايد', '6 أكتوبر', 'الهرم', 'فيصل', 'حدائق الأهرام', 'إمبابة', 'البدرشين', 'العياط'],
-      'الإسكندرية': ['سموحة', 'سيدي جابر', 'محطة الرمل', 'لوران', 'ميامي', 'المنتزه', 'العجمي', 'برج العرب'],
-      'القليوبية': ['شبين القناطر', 'بنها', 'طوخ', 'قليوب', 'شبرا الخيمة', 'الخانكة', 'العبور', 'القناطر الخيرية', 'كفر شكر'],
-      'الدقهلية': ['المنصورة', 'طلخا', 'ميت غمر', 'السنبلاوين', 'دكرنس', 'بلقاس', 'شربين'],
-      'الشرقية': ['الزقازيق', 'العاشر من رمضان', 'بلبيس', 'منيا القمح', 'فاقوس', 'أبو حماد', 'ههيا'],
-      'الغربية': ['طنطا', 'المحلة الكبرى', 'كفر الزيات', 'زفتى', 'السنطة', 'سمنود'],
-      'المنوفية': ['شبين الكوم', 'منوف', 'أشمون', 'الباجور', 'قويسنا', 'السادات', 'تلا'],
-      'البحيرة': ['دمنهور', 'كفر الدوار', 'إيتاي البارود', 'كوم حمادة', 'رشيد', 'أبو حمص'],
-      'كفر الشيخ': ['كفر الشيخ', 'دسوق', 'فوه', 'بلطيم', 'بيلا', 'سيدي سالم'],
-      'دمياط': ['دمياط', 'دمياط الجديدة', 'رأس البر', 'فارسكور', 'الزرقا'],
-      'بورسعيد': ['حي الشرق', 'حي المناخ', 'حي الزهور', 'بورفؤاد'],
-      'الإسماعيلية': ['الإسماعيلية', 'فايد', 'القنطرة شرق', 'القنطرة غرب', 'التل الكبير'],
-      'السويس': ['السويس', 'الأربعين', 'عتاقة', 'فيصل'],
-      'الفيوم': ['الفيوم', 'سنورس', 'إطسا', 'طامية', 'أبشواي'],
-      'بني سويف': ['بني سويف', 'الواسطى', 'ناصر', 'إهناسيا', 'ببا', 'الفشن'],
-      'المنيا': ['المنيا', 'ملوي', 'سمالوط', 'بني مزار', 'مغاغة', 'أبو قرقاص'],
-      'أسيوط': ['أسيوط', 'ديروط', 'منفلوط', 'القوصية', 'أبنوب', 'أبو تيج'],
-      'سوهاج': ['سوهاج', 'جرجا', 'طما', 'طهطا', 'أخميم', 'البلينا'],
-      'قنا': ['قنا', 'نجع حمادي', 'دشنا', 'قوص', 'أبو تشت'],
-      'الأقصر': ['الأقصر', 'إسنا', 'أرمنت', 'القرنة'],
-      'أسوان': ['أسوان', 'كوم أمبو', 'إدفو', 'دراو'],
-      'البحر الأحمر': ['الغردقة', 'سفاجا', 'القصير', 'مرسى علم', 'رأس غارب'],
-      'مطروح': ['مرسى مطروح', 'العلمين', 'الحمام', 'سيوة'],
-      'شمال سيناء': ['العريش', 'الشيخ زويد', 'بئر العبد'],
-      'جنوب سيناء': ['شرم الشيخ', 'دهب', 'الطور', 'نويبع'],
-      'الوادي الجديد': ['الخارجة', 'الداخلة', 'الفرافرة']
-    };
-
-    const DEFAULT_PROMOS = [
-      { code: 'ZAHYA10', type: 'percent', value: 10, active: true },
-      { code: 'LUCKY25', type: 'percent', value: 25, active: true }
-    ];
-
-    let state = {
-      products: JSON.parse(localStorage.getItem('zahya_products')) || DEFAULT_PRODUCTS,
-      admins: JSON.parse(localStorage.getItem('zahya_admins')) || DEFAULT_ADMINS,
-      currentAdmin: JSON.parse(sessionStorage.getItem('zahya_logged_admin')) || null,
-      customer: JSON.parse(localStorage.getItem('zahya_customer_profile')) || null,
-      orders: JSON.parse(localStorage.getItem('zahya_orders')) || [],
-      promos: JSON.parse(localStorage.getItem('zahya_promos')) || DEFAULT_PROMOS,
-      luckyConfig: JSON.parse(localStorage.getItem('zahya_lucky_cfg')) || { milestone: 2, rewardCode: 'LUCKY25' },
-      automation: JSON.parse(localStorage.getItem('zahya_automation')) || {
-        adminAlertEmail: 'owner@zahya-fashion.com',
-        adminAlertEnabled: true,
-        autoMsgEnabled: false,
-        intervalMins: 1440,
-        template: 'وحشتينا في دار زَاهِيَة | ZAHYA! تشكيلة جديدة وصلت على شماعاتنا بخصومات حصرية لعملائنا المميزين.',
-        logs: []
-      },
-      branding: JSON.parse(localStorage.getItem('zahya_branding')) || {
-        title: 'زَاهِيَة | ZAHYA',
-        customIcon: null
-      },
-      social: JSON.parse(localStorage.getItem('zahya_social')) || {
-        fb: { url: '', show: false },
-        ig: { url: '', show: false },
-        tt: { url: '', show: false },
-        gm: { url: '', show: false }
-      },
-      cart: JSON.parse(localStorage.getItem('zahya_cart')) || [],
-      analytics: JSON.parse(localStorage.getItem('zahya_analytics')) || {
-        dateKey: new Date().toDateString(),
-        visits: 0,
-        orders: 0
-      },
-      activeCategory: 'all'
-    };
-
-    let appliedCheckoutPromo = null;
-    let editingOrderId = null;
-
-    function saveState() {
-      localStorage.setItem('zahya_products', JSON.stringify(state.products));
-      localStorage.setItem('zahya_admins', JSON.stringify(state.admins));
-      localStorage.setItem('zahya_customer_profile', JSON.stringify(state.customer));
-      localStorage.setItem('zahya_orders', JSON.stringify(state.orders));
-      localStorage.setItem('zahya_promos', JSON.stringify(state.promos));
-      localStorage.setItem('zahya_lucky_cfg', JSON.stringify(state.luckyConfig));
-      localStorage.setItem('zahya_automation', JSON.stringify(state.automation));
-      localStorage.setItem('zahya_branding', JSON.stringify(state.branding));
-      localStorage.setItem('zahya_social', JSON.stringify(state.social));
-      localStorage.setItem('zahya_cart', JSON.stringify(state.cart));
-      localStorage.setItem('zahya_analytics', JSON.stringify(state.analytics));
+    function attachKineticTyping() {
+      document.querySelectorAll('input[data-kinetic="true"]').forEach(input => {
+        if (input.dataset.kineticBound) return;
+        input.dataset.kineticBound = '1';
+        input.addEventListener('input', () => {
+          input.style.transform = 'translateY(-1px)';
+          setTimeout(() => { input.style.transform = 'translateY(0)'; }, 110);
+        });
+      });
     }
 
     /* =====================================================================
-       6. DAILY ANALYTICS & MIDNIGHT (12:00 AM) AUTO-RESET
+       6. DAILY ANALYTICS & MIDNIGHT AUTO-RESET (00:00)
     ===================================================================== */
     function checkAndTrackDailyAnalytics() {
       const todayKey = new Date().toDateString();
       if (state.analytics.dateKey !== todayKey) {
-        state.analytics = { dateKey: todayKey, visits: 0, orders: 0 };
-      }
-      // Count real visit once per browser session
-      if (!sessionStorage.getItem('zahya_session_counted')) {
+        state.analytics = { dateKey: todayKey, visits: 1, orders: 0 };
+      } else {
         state.analytics.visits += 1;
-        sessionStorage.setItem('zahya_session_counted', '1');
       }
       saveState();
       updateAnalyticsUI();
+      startMidnightCountdownTimer();
     }
 
     function updateAnalyticsUI() {
@@ -1840,30 +1805,33 @@
       state.analytics = { dateKey: new Date().toDateString(), visits: 0, orders: 0 };
       saveState();
       updateAnalyticsUI();
-      showToast('تم تصفير زيارات وأوردرات اليوم بنجاح (محاكاة منتصف الليل)', 'info');
+      showToast('تم تصفير عدادات الزيارات وأوردرات اليوم بنجاح', 'success');
     }
 
-    setInterval(() => {
-      const now = new Date();
-      const midnight = new Date(now);
-      midnight.setHours(24, 0, 0, 0);
-      const diff = midnight - now;
-      if (diff <= 1000) {
-        state.analytics = { dateKey: new Date().toDateString(), visits: 0, orders: 0 };
-        saveState();
-        updateAnalyticsUI();
-      }
-      const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
-      const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-      const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-      const cd = document.getElementById('midnightCountdown');
-      if (cd) cd.textContent = `${hrs}:${mins}:${secs}`;
-    }, 1000);
+    function startMidnightCountdownTimer() {
+      setInterval(() => {
+        const now = new Date();
+        const todayKey = now.toDateString();
+        if (state.analytics.dateKey !== todayKey) {
+          state.analytics = { dateKey: todayKey, visits: 0, orders: 0 };
+          saveState();
+          updateAnalyticsUI();
+        }
+        const midnight = new Date(now);
+        midnight.setHours(24, 0, 0, 0);
+        const diff = Math.max(0, midnight - now);
+        const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+        const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+        const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        const el = document.getElementById('midnightCountdown');
+        if (el) el.textContent = `${hrs}:${mins}:${secs}`;
+      }, 1000);
+    }
 
     /* =====================================================================
-       7. 3D PHYSICS HANGER ENGINE (PENDULUM SIMULATION + RENDERING)
+       7. 3D LUXURY ATELIER SHOWCASE ENGINE (SMOOTH MOBILE SWIPE + 3D STAGE)
     ===================================================================== */
-    let hangerPhysicsBodies = [];
+    let activeAtelierIndex = 0;
 
     function generateGarmentSVG(colorHex, category) {
       const shade = colorHex || '#D8A7A7';
@@ -1885,194 +1853,221 @@
             <rect x="54" y="92" width="72" height="7" rx="3" fill="#C5A059"/>
           </svg>`;
       }
-      // Default Luxury Dress Silhouette
       return `
         <svg viewBox="0 0 180 210" class="w-full h-full drop-shadow-md">
           <path d="M64 24 L44 52 L58 60 L66 46 L68 88 L38 196 L142 196 L112 88 L114 46 L122 60 L136 52 L116 24 Q90 38 64 24 Z" fill="${shade}" stroke="#1E1918" stroke-width="2"/>
-          <!-- Satin Waist Ribbon -->
           <path d="M67 86 Q90 92 113 86 L115 94 Q90 100 65 94 Z" fill="#1E1918" opacity="0.75"/>
           <path d="M72 95 L62 188 M90 96 L90 192 M108 95 L118 188" stroke="#1E1918" stroke-width="1" opacity="0.25"/>
         </svg>`;
     }
 
-    function renderHangersRack() {
-      const track = document.getElementById('hangersTrack');
-      const filtered = state.activeCategory === 'all'
+    function getFilteredProducts() {
+      return state.activeCategory === 'all'
         ? state.products
         : state.products.filter(p => p.category === state.activeCategory);
+    }
 
-      hangerPhysicsBodies = [];
-      track.innerHTML = '';
+    function renderHangersRack() {
+      const stage = document.getElementById('atelierStage');
+      const dotsBox = document.getElementById('atelierDots');
+      const filtered = getFilteredProducts();
+
+      stage.innerHTML = '';
+      dotsBox.innerHTML = '';
 
       if (filtered.length === 0) {
-        track.innerHTML = `<div class="py-12 text-center text-sm text-zahya-charcoal/60">لا توجد قطع في هذا القسم حالياً</div>`;
+        stage.innerHTML = `<div class="py-12 text-center text-sm text-zahya-charcoal/60">لا توجد قطع في هذا القسم حالياً</div>`;
         return;
       }
+
+      if (activeAtelierIndex >= filtered.length) activeAtelierIndex = 0;
 
       filtered.forEach((product, idx) => {
         const finalPrice = product.discount > 0
           ? Math.round(product.price * (1 - product.discount / 100))
           : product.price;
 
-        const unit = document.createElement('div');
-        unit.className = 'hanger-unit relative flex flex-col items-center w-60 sm:w-64 shrink-0 cursor-pointer group';
-        unit.dataset.index = idx;
-
         const visualMarkup = product.image
-          ? `<img src="${product.image}" alt="${product.name}" onerror="this.style.display='none'" class="w-full h-full object-cover rounded-xl" />`
+          ? `<img src="${product.image}" alt="${product.name}" onerror="this.style.display='none'" class="w-full h-full object-cover rounded-2xl" />`
           : generateGarmentSVG(product.colorHex, product.category);
 
-        unit.innerHTML = `
-          <!-- Realistic Metal Hook + Satin Bow Hanger Top -->
-          <div class="w-36 h-16 relative flex flex-col items-center pointer-events-none -mb-2 z-10">
-            <svg viewBox="0 0 140 65" class="w-full h-full overflow-visible">
-              <!-- Hook wrapping the rail -->
-              <path d="M70 2 C70 -5, 82 -5, 82 5 C82 12, 70 15, 70 22" fill="none" stroke="#1E1918" stroke-width="4" stroke-linecap="round"/>
-              <!-- Wooden/Matte Hanger Arms -->
-              <path d="M70 22 L12 56 C8 58, 10 63, 16 63 L124 63 C130 63, 132 58, 128 56 Z" fill="#2D2422" stroke="#C5A059" stroke-width="1.5"/>
-              <!-- Signature Zahya Dusty Rose Ribbon -->
-              <path d="M70 24 C55 12, 42 18, 46 29 C49 36, 62 30, 70 26 Z" fill="#D8A7A7"/>
-              <path d="M70 24 C85 12, 98 18, 94 29 C91 36, 78 30, 70 26 Z" fill="#D8A7A7"/>
-              <circle cx="70" cy="25" r="4.5" fill="#B87A7A"/>
-            </svg>
+        const card = document.createElement('div');
+        card.className = 'atelier-card absolute w-[265px] sm:w-[300px] bg-white/95 backdrop-blur-xl rounded-[28px] p-4 border border-zahya-rose/50 cursor-pointer flex flex-col justify-between';
+        card.dataset.idx = idx;
+
+        card.innerHTML = `
+          ${product.soldOut ? `<div class="sold-stamp">SOLD</div>` : ''}
+
+          <!-- Top Signature Ribbon & Code -->
+          <div class="flex items-center justify-between gap-1 mb-2 z-10">
+            <span class="px-2.5 py-0.5 rounded-full bg-zahya-beige text-[11px] font-black text-zahya-charcoal border border-zahya-rose/30">
+              ${product.code}
+            </span>
+            ${product.discount > 0 ? `
+              <span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-black animate-pulse">
+                خصم ${product.discount}%
+              </span>
+            ` : `<span class="text-[10px] text-zahya-roseDark font-bold flex items-center gap-1"><i class="fa-solid fa-ribbon ribbon-float"></i> زَاهِيَة</span>`}
           </div>
 
-          <!-- Hanging Garment Card -->
-          <div class="garment-card-shadow relative w-full bg-white/95 backdrop-blur-md rounded-3xl p-3.5 border border-zahya-rose/40 flex flex-col justify-between overflow-hidden">
-            ${product.soldOut ? `<div class="sold-stamp">SOLD</div>` : ''}
+          <!-- Garment Visual Showcase -->
+          <div class="relative h-52 sm:h-56 w-full rounded-2xl bg-gradient-to-b from-zahya-cream via-zahya-beige/50 to-zahya-roseLight/40 p-3 flex items-center justify-center overflow-hidden">
+            ${visualMarkup}
+          </div>
 
-            <!-- Top Badges: Product Code + Discount -->
-            <div class="flex items-center justify-between gap-1 mb-2 z-10">
-              <span class="px-2.5 py-0.5 rounded-full bg-zahya-beige text-[11px] font-bold text-zahya-charcoal border border-zahya-rose/30">
-                ${product.code}
+          <!-- Product Title, Sizes & Price -->
+          <div class="mt-3 text-right">
+            <h4 class="font-bold text-sm sm:text-base text-zahya-charcoal line-clamp-1">
+              ${product.name}
+            </h4>
+
+            <div class="flex flex-wrap gap-1 mt-1.5">
+              ${product.sizes.map(s => `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-zahya-cream border border-zahya-rose/30 text-zahya-charcoal/80">${s}</span>`).join('')}
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-zahya-beige flex items-center justify-between">
+              <div>
+                <span class="font-black text-base sm:text-lg text-zahya-charcoal">${finalPrice.toLocaleString()} ج.م</span>
+                ${product.discount > 0 ? `<span class="block text-[11px] text-gray-400 line-through">${product.price.toLocaleString()} ج.م</span>` : ''}
+              </div>
+              <span class="px-3 py-1.5 rounded-full bg-zahya-charcoal text-zahya-rose text-[11px] font-bold flex items-center gap-1.5 shadow-sm">
+                <span>التفاصيل</span>
+                <i class="fa-solid fa-arrow-left text-[10px]"></i>
               </span>
-              ${product.discount > 0 ? `
-                <span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-black animate-pulse">
-                  خصم ${product.discount}%
-                </span>
-              ` : `<span class="text-[10px] text-zahya-roseDark font-bold">جديد زَاهِيَة</span>`}
-            </div>
-
-            <!-- Garment Visual Area -->
-            <div class="relative h-48 sm:h-52 w-full rounded-2xl bg-gradient-to-b from-zahya-cream to-zahya-beige/60 p-3 flex items-center justify-center overflow-hidden">
-              ${visualMarkup}
-            </div>
-
-            <!-- Product Info -->
-            <div class="mt-3 text-right">
-              <h4 class="font-bold text-sm sm:text-base text-zahya-charcoal line-clamp-1 group-hover:text-zahya-roseDark transition-colors">
-                ${product.name}
-              </h4>
-
-              <!-- Available Sizes Pills -->
-              <div class="flex flex-wrap gap-1 mt-1.5">
-                ${product.sizes.map(s => `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-zahya-cream border border-zahya-rose/30 text-zahya-charcoal/80">${s}</span>`).join('')}
-              </div>
-
-              <!-- Price & Action -->
-              <div class="mt-3 pt-2.5 border-t border-zahya-beige flex items-center justify-between">
-                <div>
-                  <span class="font-black text-base sm:text-lg text-zahya-charcoal">${finalPrice.toLocaleString()} ج.م</span>
-                  ${product.discount > 0 ? `<span class="block text-[11px] text-gray-400 line-through">${product.price.toLocaleString()} ج.م</span>` : ''}
-                </div>
-                <span class="w-9 h-9 rounded-full bg-zahya-charcoal text-zahya-rose flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <i class="fa-solid fa-eye text-xs"></i>
-                </span>
-              </div>
             </div>
           </div>
         `;
 
-        // Physics body state for this hanger
-        const body = {
-          el: unit,
-          angle: (Math.random() - 0.5) * 6,
-          velocity: 0,
-          lastClinkTime: 0
-        };
-        hangerPhysicsBodies.push(body);
-
-        // Hover impulse + clink sound
-        unit.addEventListener('mouseenter', (e) => {
-          const dir = e.movementX >= 0 ? 1 : -1;
-          body.velocity += dir * 1.45;
-          playHangerClink(0.45);
-        });
-
-        // Touch swipe impulse
-        let touchStartX = 0;
-        unit.addEventListener('touchstart', (e) => {
-          touchStartX = e.touches[0].clientX;
-        }, { passive: true });
-        unit.addEventListener('touchmove', (e) => {
-          const dx = e.touches[0].clientX - touchStartX;
-          body.velocity += dx * 0.035;
-          touchStartX = e.touches[0].clientX;
-        }, { passive: true });
-
-        // Open Full Details Modal on click
-        unit.addEventListener('click', () => {
-          playHangerClink(0.75);
-          openProductDetailModal(product.id);
-        });
-
-        track.appendChild(unit);
-      });
-    }
-
-    function shakeAllHangers() {
-      initAudio();
-      playHangerClink(0.95);
-      hangerPhysicsBodies.forEach((b, i) => {
-        setTimeout(() => {
-          b.velocity += (i % 2 === 0 ? 1 : -1) * (2.6 + Math.random() * 1.2);
-          if (i % 2 === 0) playHangerClink(0.4);
-        }, i * 65);
-      });
-    }
-
-    // Spring-Pendulum Physics Loop (60fps)
-    function animateHangersLoop() {
-      const stiffness = 0.045;
-      const damping = 0.935;
-
-      for (let i = 0; i < hangerPhysicsBodies.length; i++) {
-        const b = hangerPhysicsBodies[i];
-        const force = -stiffness * b.angle;
-        b.velocity = (b.velocity + force) * damping;
-        b.angle += b.velocity;
-
-        // Neighbor collision transfer (hangers bumping into each other)
-        if (i < hangerPhysicsBodies.length - 1) {
-          const next = hangerPhysicsBodies[i + 1];
-          if (Math.abs(b.angle - next.angle) > 8.5) {
-            const avgVel = (b.velocity + next.velocity) * 0.5;
-            b.velocity = avgVel * 0.85;
-            next.velocity = -avgVel * 0.85;
-            const now = performance.now();
-            if (now - b.lastClinkTime > 380) {
-              playHangerClink(0.35);
-              b.lastClinkTime = now;
-            }
+        card.addEventListener('click', () => {
+          if (idx === activeAtelierIndex) {
+            playHangerClink(0.75);
+            openProductDetailModal(product.id);
+          } else {
+            activeAtelierIndex = idx;
+            playHangerClink(0.45);
+            updateAtelierPositions();
           }
-        }
+        });
 
-        b.el.style.transform = `rotate(${b.angle.toFixed(2)}deg)`;
-      }
-      requestAnimationFrame(animateHangersLoop);
+        stage.appendChild(card);
+
+        // Pagination dot
+        const dot = document.createElement('button');
+        dot.className = 'h-2 rounded-full transition-all duration-300';
+        dot.ariaLabel = `عرض ${product.name}`;
+        dot.onclick = () => {
+          activeAtelierIndex = idx;
+          playHangerClink(0.45);
+          updateAtelierPositions();
+        };
+        dotsBox.appendChild(dot);
+      });
+
+      updateAtelierPositions();
+    }
+
+    function updateAtelierPositions() {
+      const cards = document.querySelectorAll('#atelierStage .atelier-card');
+      const dots = document.querySelectorAll('#atelierDots button');
+      const total = cards.length;
+      if (total === 0) return;
+
+      const isMobile = window.innerWidth < 640;
+      const spreadX = isMobile ? 145 : 235;
+
+      cards.forEach((card, i) => {
+        // Circular shortest offset
+        let offset = i - activeAtelierIndex;
+        if (offset > total / 2) offset -= total;
+        if (offset < -total / 2) offset += total;
+
+        const absOff = Math.abs(offset);
+        if (absOff === 0) {
+          card.classList.add('is-center');
+          card.style.transform = 'translateX(0px) translateZ(60px) scale(1) rotateY(0deg)';
+          card.style.opacity = '1';
+          card.style.filter = 'blur(0px)';
+          card.style.zIndex = '30';
+          card.style.pointerEvents = 'auto';
+        } else if (absOff === 1) {
+          card.classList.remove('is-center');
+          const dir = offset > 0 ? -1 : 1; // RTL visual direction
+          card.style.transform = `translateX(${dir * spreadX}px) translateZ(-60px) scale(0.84) rotateY(${dir * -14}deg)`;
+          card.style.opacity = '0.82';
+          card.style.filter = 'blur(0.5px)';
+          card.style.zIndex = '20';
+          card.style.pointerEvents = 'auto';
+        } else if (absOff === 2) {
+          card.classList.remove('is-center');
+          const dir = offset > 0 ? -1 : 1;
+          card.style.transform = `translateX(${dir * spreadX * 1.65}px) translateZ(-160px) scale(0.68) rotateY(${dir * -24}deg)`;
+          card.style.opacity = '0.35';
+          card.style.filter = 'blur(1.5px)';
+          card.style.zIndex = '10';
+          card.style.pointerEvents = 'auto';
+        } else {
+          card.classList.remove('is-center');
+          card.style.transform = 'translateX(0px) translateZ(-260px) scale(0.5)';
+          card.style.opacity = '0';
+          card.style.zIndex = '1';
+          card.style.pointerEvents = 'none';
+        }
+      });
+
+      dots.forEach((d, i) => {
+        if (i === activeAtelierIndex) {
+          d.className = 'h-2.5 w-7 rounded-full bg-zahya-charcoal transition-all duration-300';
+        } else {
+          d.className = 'h-2 w-2 rounded-full bg-zahya-rose/60 hover:bg-zahya-roseDark transition-all duration-300';
+        }
+      });
+    }
+
+    function stepAtelierCarousel(step) {
+      const filtered = getFilteredProducts();
+      if (filtered.length === 0) return;
+      activeAtelierIndex = (activeAtelierIndex + step + filtered.length) % filtered.length;
+      playHangerClink(0.5);
+      updateAtelierPositions();
+    }
+
+    // Smooth Mobile Touch Swipe & Desktop Drag on Atelier Stage
+    function bindAtelierSwipeGestures() {
+      const stage = document.getElementById('atelierStage');
+      if (!stage) return;
+      let startX = 0;
+      let isDragging = false;
+
+      stage.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        isDragging = true;
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 38) {
+          // In RTL: swipe left moves forward, swipe right moves back
+          stepAtelierCarousel(dx < 0 ? -1 : 1);
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', updateAtelierPositions);
     }
 
     function filterRackCategory(cat) {
       state.activeCategory = cat;
+      activeAtelierIndex = 0;
       document.querySelectorAll('.cat-pill').forEach(btn => {
         if (btn.dataset.cat === cat) {
-          btn.className = 'cat-pill active px-4 py-1.5 rounded-full text-xs font-bold bg-zahya-charcoal text-white shadow-sm transition-all';
+          btn.className = 'cat-pill active px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold bg-zahya-charcoal text-white shadow-sm transition-all';
         } else {
-          btn.className = 'cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-white/80 text-zahya-charcoal border border-zahya-rose/40 hover:bg-zahya-roseLight transition-all';
+          btn.className = 'cat-pill px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-zahya-charcoal border border-zahya-rose/40 hover:bg-zahya-roseLight transition-all';
         }
       });
       renderHangersRack();
-      shakeAllHangers();
+      playHangerClink(0.65);
     }
 
     /* =====================================================================
@@ -2518,8 +2513,81 @@
     }
 
     /* =====================================================================
-       10C. CUSTOMER ACCOUNT (GOOGLE CONNECT), 24H EDIT & LUCKY CARD
+       10C. REAL GOOGLE OAUTH (FIREBASE AUTH + FIRESTORE) & CUSTOMER ACCOUNT
     ===================================================================== */
+    let firebaseAppInstance = null;
+    let firebaseAuthInstance = null;
+    let firebaseDbInstance = null;
+
+    function initFirebaseFromSavedConfig() {
+      const rawCfg = localStorage.getItem('zahya_firebase_config');
+      const badge = document.getElementById('firebaseStatusBadge');
+      if (!rawCfg) return;
+
+      try {
+        const cfg = JSON.parse(rawCfg);
+        if (!cfg.apiKey || !cfg.authDomain || !cfg.projectId) return;
+
+        if (!firebase.apps.length) {
+          firebaseAppInstance = firebase.initializeApp(cfg);
+        } else {
+          firebaseAppInstance = firebase.app();
+        }
+        firebaseAuthInstance = firebase.auth();
+        firebaseDbInstance = firebase.firestore();
+
+        if (badge) {
+          badge.textContent = 'متصل بـ Google OAuth والسحابة';
+          badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        }
+
+        // Listen to real Google Auth session state
+        firebaseAuthInstance.onAuthStateChanged(async (user) => {
+          if (user) {
+            let extraData = {};
+            try {
+              const doc = await firebaseDbInstance.collection('customers').doc(user.uid).get();
+              if (doc.exists) extraData = doc.data();
+            } catch (err) {}
+
+            state.customer = {
+              uid: user.uid,
+              name: extraData.name || user.displayName || 'عميلة زَاهِيَة',
+              email: user.email,
+              photoURL: user.photoURL || '',
+              phone: extraData.phone || (state.customer && state.customer.phone) || '',
+              dob: extraData.dob || (state.customer && state.customer.dob) || '',
+              gender: extraData.gender || (state.customer && state.customer.gender) || 'أنثى',
+              isGoogleVerified: true
+            };
+            saveState();
+            updateHeaderAccountUI();
+          }
+        });
+      } catch (err) {
+        console.warn('Firebase init error:', err);
+      }
+    }
+
+    function saveFirebaseConfig(e) {
+      e.preventDefault();
+      const cfg = {
+        apiKey: document.getElementById('fbApiKey').value.trim(),
+        authDomain: document.getElementById('fbAuthDomain').value.trim(),
+        projectId: document.getElementById('fbProjectId').value.trim(),
+        appId: document.getElementById('fbAppId').value.trim()
+      };
+      localStorage.setItem('zahya_firebase_config', JSON.stringify(cfg));
+      initFirebaseFromSavedConfig();
+      showToast('تم حفظ مفاتيح Firebase وتفعيل Google OAuth الحقيقي!', 'success');
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem('zahya_firebase_config');
+      showToast('تم إيقاف الربط السحابي', 'info');
+      location.reload();
+    }
+
     function updateHeaderAccountUI() {
       const label = document.getElementById('headerAccountLabel');
       if (!label) return;
@@ -2528,13 +2596,19 @@
 
     function openCustomerAccountModal() {
       document.getElementById('customerAccountModal').classList.remove('hidden');
-      if (state.customer) {
+      if (state.customer && state.customer.phone && state.customer.dob) {
         document.getElementById('customerLoginSection').classList.add('hidden');
         document.getElementById('customerDashboardSection').classList.remove('hidden');
         renderCustomerDashboard();
       } else {
         document.getElementById('customerLoginSection').classList.remove('hidden');
         document.getElementById('customerDashboardSection').classList.add('hidden');
+        if (state.customer) {
+          document.getElementById('custProfName').value = state.customer.name || '';
+          document.getElementById('custProfEmail').value = state.customer.email || '';
+          document.getElementById('custProfPhone').value = state.customer.phone || '';
+          document.getElementById('custProfDob').value = state.customer.dob || '';
+        }
       }
       attachKineticTyping();
     }
@@ -2543,36 +2617,85 @@
       document.getElementById('customerAccountModal').classList.add('hidden');
     }
 
-    function triggerGoogleQuickFill() {
-      showToast('جاري الاتصال بحساب Google...', 'info');
-      setTimeout(() => {
-        if (!document.getElementById('custProfEmail').value) {
-          document.getElementById('custProfEmail').value = 'zahya.client@gmail.com';
+    async function signInWithRealGoogle() {
+      if (!firebaseAuthInstance) {
+        showToast('يرجى إدخال بياناتك الحقيقية في الخانات بالأسفل، أو تفعيل مفاتيح Firebase من لوحة الأدمن (#Staff > ربط Google Auth) لفتح نافذة Google الرسمية.', 'info');
+        document.getElementById('custProfName').focus();
+        return;
+      }
+
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await firebaseAuthInstance.signInWithPopup(provider);
+        const user = result.user;
+
+        let savedProfile = {};
+        if (firebaseDbInstance) {
+          const snap = await firebaseDbInstance.collection('customers').doc(user.uid).get();
+          if (snap.exists) savedProfile = snap.data();
         }
-        if (!document.getElementById('custProfName').value) {
-          document.getElementById('custProfName').value = 'نور الهدى محمد';
+
+        state.customer = {
+          uid: user.uid,
+          name: savedProfile.name || user.displayName || '',
+          email: user.email,
+          photoURL: user.photoURL || '',
+          phone: savedProfile.phone || '',
+          dob: savedProfile.dob || '',
+          gender: savedProfile.gender || 'أنثى',
+          isGoogleVerified: true
+        };
+        saveState();
+        updateHeaderAccountUI();
+
+        if (!state.customer.phone || !state.customer.dob) {
+          document.getElementById('custProfName').value = state.customer.name;
+          document.getElementById('custProfEmail').value = state.customer.email;
+          document.getElementById('custProfEmail').readOnly = true;
+          showToast(`أهلاً بكِ يا ${state.customer.name}! أكملي رقم الهاتف وتاريخ الميلاد لحفظ حسابك.`, 'success');
+        } else {
+          openCustomerAccountModal();
+          showToast(`تم تسجيل الدخول بحساب Google بنجاح (${state.customer.email})`, 'success');
         }
-        showToast('تم ربط بيانات Google! أكملي رقم الهاتف وتاريخ الميلاد لحفظ حسابك.', 'success');
-      }, 450);
+      } catch (err) {
+        showToast('تعذر إتمام تسجيل الدخول بـ Google: ' + (err.message || 'حاولي مرة أخرى'), 'error');
+      }
     }
 
-    function saveCustomerProfile(e) {
+    async function saveCustomerProfile(e) {
       e.preventDefault();
-      state.customer = {
+      const profileData = {
+        uid: (state.customer && state.customer.uid) || 'local_' + Date.now(),
         name: document.getElementById('custProfName').value.trim(),
         email: document.getElementById('custProfEmail').value.trim().toLowerCase(),
         phone: document.getElementById('custProfPhone').value.trim(),
         dob: document.getElementById('custProfDob').value,
-        gender: document.getElementById('custProfGender').value
+        gender: document.getElementById('custProfGender').value,
+        photoURL: (state.customer && state.customer.photoURL) || '',
+        isGoogleVerified: Boolean(state.customer && state.customer.isGoogleVerified)
       };
+
+      state.customer = profileData;
       saveState();
+
+      if (firebaseDbInstance && profileData.isGoogleVerified) {
+        try {
+          await firebaseDbInstance.collection('customers').doc(profileData.uid).set(profileData, { merge: true });
+        } catch (err) {}
+      }
+
       updateHeaderAccountUI();
       openCustomerAccountModal();
       showToast(`أهلاً بكِ يا ${state.customer.name}! تم حفظ حسابك بذاكرة دائمة.`, 'success');
     }
 
-    function logoutCustomer() {
+    async function logoutCustomer() {
+      if (firebaseAuthInstance) {
+        try { await firebaseAuthInstance.signOut(); } catch (err) {}
+      }
       state.customer = null;
+      document.getElementById('custProfEmail').readOnly = false;
       saveState();
       updateHeaderAccountUI();
       openCustomerAccountModal();
@@ -2921,6 +3044,13 @@
 
       // Populate dashboard sections
       document.getElementById('settingSiteTitle').value = state.branding.title;
+      const savedFb = JSON.parse(localStorage.getItem('zahya_firebase_config') || 'null');
+      if (savedFb) {
+        document.getElementById('fbApiKey').value = savedFb.apiKey || '';
+        document.getElementById('fbAuthDomain').value = savedFb.authDomain || '';
+        document.getElementById('fbProjectId').value = savedFb.projectId || '';
+        document.getElementById('fbAppId').value = savedFb.appId || '';
+      }
       document.getElementById('luckyMilestoneInput').value = state.luckyConfig.milestone;
       document.getElementById('luckyRewardCodeInput').value = state.luckyConfig.rewardCode;
       document.getElementById('adminEmailAlertToggle').checked = state.automation.adminAlertEnabled;
@@ -3391,17 +3521,18 @@
        12. INITIALIZATION ON WINDOW LOAD
     ===================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
+      initFirebaseFromSavedConfig();
       applyBrandingToDOM();
       checkAndTrackDailyAnalytics();
       initEgyptGovernorates();
       updateHeaderAccountUI();
       renderHangersRack();
+      bindAtelierSwipeGestures();
       renderPublicSocialLinks();
       renderCart();
       attachKineticTyping();
       checkStaffHashRoute();
       startAutomatedMessageScheduler();
-      requestAnimationFrame(animateHangersLoop);
     });
   </script>
 </body>
