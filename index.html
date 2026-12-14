@@ -38,7 +38,23 @@
     };
   </script>
 <!-- Supabase Connection -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    const EMAILJS_SERVICE_ID = 'service_7geuwvn';
+    const EMAILJS_PUBLIC_KEY = 'GnUNRKGKajRbqz138';
+    const EMAILJS_ORDER_CONFIRMATION_TEMPLATE = 'template_vpfer09';
+    const EMAILJS_ADMIN_ORDER_TEMPLATE = 'template_ip4r6r9';
+    let emailJsReady = false;
+    window.addEventListener('load', () => {
+      if (window.emailjs) { emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); emailJsReady = true; }
+      else console.error('EmailJS SDK failed to load');
+    });
+    async function sendZahyaEmail(templateId, params) {
+      if (!emailJsReady || !window.emailjs) throw new Error('EmailJS لم يتم تحميله بعد. حدّث الصفحة وحاول مرة أخرى.');
+      return emailjs.send(EMAILJS_SERVICE_ID, templateId, params);
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
@@ -748,7 +764,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       cart: [], orders: [], customer: null, customersList: [],
       promoCodes: [ { code:'ZAHYA10', type:'percent', value:10 }, { code:'WELCOME100', type:'fixed', value:100 } ],
       luckyConfig: { milestone: 3, rewardCode: 'LUCKY20', percent: 20 },
-      automation: { adminAlertEnabled:true, adminAlertEmail:'orders@zahya-fashion.com', autoMsgEnabled:false, intervalMins:60, template:'أهلاً بكِ في زَاهِيَة | ZAHYA — تشكيلة جديدة وأكواد خصم حصرية بانتظارك!' },
+      automation: { adminAlertEnabled:true, adminAlertEmail:'medoatlm83@gmail.com', autoMsgEnabled:false, intervalMins:60, template:'أهلاً بكِ في زَاهِيَة | ZAHYA — تشكيلة جديدة وأكواد خصم حصرية بانتظارك!' },
       emailLogs: [],
       social: { whatsapp:{url:'',enabled:false}, facebook:{url:'',enabled:false}, instagram:{url:'',enabled:false}, tiktok:{url:'',enabled:false}, gmail:{url:'',enabled:false} },
       // كلمة المرور مخزنة كـ Hash (SHA-256 + salt) وليست نصاً صريحاً. غيّريها بعد أول دخول.
@@ -1215,7 +1231,24 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         const { error } = await supabaseClient.from('orders').insert({ order_code: order.id, data: order, status: order.status });
         if (error) { console.error('Order insert failed:', error); showToast('فشل حفظ الطلب: ' + (error.message || error.code || 'خطأ غير معروف'), 'error'); return; }
         state.orders.unshift(order); state.analytics.orders += 1;
-        if (state.automation.adminAlertEnabled) state.emailLogs.unshift({ time: ts, to: state.automation.adminAlertEmail, subject: `أوردر جديد #${order.id} بقيمة ${t.total} ج.م` });
+        const emailVars = {
+          order_id: order.id, customer_name: order.customerName, customer_email: order.customerEmail,
+          customer_phone: order.customerPhone,
+          order_items: order.items.map(item => `${item.name} × ${item.qty} — ${(Number(item.price) * Number(item.qty)).toLocaleString('en-US')} EGP`).join('\n'),
+          total: Number(order.total).toLocaleString('en-US'), order_status: order.status
+        };
+        const mailJobs = [];
+        if (order.customerEmail && order.customerEmail !== 'guest@zahya.com') {
+          mailJobs.push(sendZahyaEmail(EMAILJS_ORDER_CONFIRMATION_TEMPLATE, emailVars)
+            .then(() => state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: order.customerEmail, subject: `تأكيد الطلب #${order.id}`, status: 'sent' }))
+            .catch(err => { console.error('Customer confirmation email failed:', err); state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: order.customerEmail, subject: `تأكيد الطلب #${order.id}`, status: 'failed' }); }));
+        }
+        if (state.automation.adminAlertEnabled && state.automation.adminAlertEmail) {
+          mailJobs.push(sendZahyaEmail(EMAILJS_ADMIN_ORDER_TEMPLATE, emailVars)
+            .then(() => state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: state.automation.adminAlertEmail, subject: `أوردر جديد #${order.id}`, status: 'sent' }))
+            .catch(err => { console.error('Admin order email failed:', err); state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: state.automation.adminAlertEmail, subject: `إشعار أوردر #${order.id}`, status: 'failed' }); }));
+        }
+        Promise.all(mailJobs).then(() => { saveState(); renderEmailDispatchLog(); });
         showToast(`تم استلام أوردرك #${order.id} بنجاح!`, 'success');
       }
       cartBackup = null; editingOrderId = null; state.cart = []; appliedCheckoutPromo = null;
@@ -1688,12 +1721,25 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     }
 
     /* ---------- الرسائل ---------- */
-    function sendManualCustomerEmail(e) {
+    async function sendManualCustomerEmail(e) {
       e.preventDefault(); if (!requireAdmin('messaging')) return;
-      const to = document.getElementById('manualEmailTo').value.trim(), subject = document.getElementById('manualEmailSubject').value.trim();
-      state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to, subject }); saveState();
-      recordAdminAction('تسجيل رسالة للعميل', `رسالة "${subject}" إلى ${to} (مسجّلة فقط)`);
-      renderEmailDispatchLog(); e.target.reset(); showToast('تم تسجيل الرسالة (لم تُرسل فعلياً بدون خدمة إيميل)', 'info');
+      const to = document.getElementById('manualEmailTo').value.trim();
+      const subject = document.getElementById('manualEmailSubject').value.trim();
+      const body = document.getElementById('manualEmailBody').value.trim();
+      try {
+        await sendZahyaEmail(EMAILJS_ADMIN_ORDER_TEMPLATE, {
+          order_id: 'رسالة من إدارة زاهية', customer_name: 'عميل زاهية', customer_email: to,
+          customer_phone: '', order_items: body, total: '', order_status: subject
+        });
+        state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to, subject, status: 'sent' });
+        saveState(); recordAdminAction('إرسال إيميل للعميل', `تم إرسال "${subject}" إلى ${to}`);
+        renderEmailDispatchLog(); e.target.reset(); showToast('تم إرسال الإيميل بنجاح ❤️', 'success');
+      } catch (err) {
+        console.error('Manual EmailJS send failed:', err);
+        state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to, subject, status: 'failed' });
+        saveState(); renderEmailDispatchLog();
+        showToast('فشل إرسال الإيميل: ' + (err?.text || err?.message || 'راجعي إعدادات القالب'), 'error');
+      }
     }
     function saveAutomationSettings() {
       if (!requireAdmin('messaging')) return;
