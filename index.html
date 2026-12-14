@@ -1848,7 +1848,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const host = document.getElementById('governorateShippingFeesEditor');
       if (!host) return;
       const fees = state.branding.governorateShippingFees || {};
-      host.innerHTML = Object.keys(GOVERNORATE_CITIES).map((gov, index) => {
+      host.innerHTML = Object.keys(EGYPT_LOCATIONS).map((gov, index) => {
         const value = Object.prototype.hasOwnProperty.call(fees, gov) ? fees[gov] : '';
         return `<label class="text-xs text-zahya-beige"><span class="block mb-1.5">${esc(gov)}</span><input type="number" min="0" step="1" data-governorate-shipping="${esc(gov)}" value="${esc(String(value))}" placeholder="افتراضي: ${Number(state.branding.shippingFee) || 0} ج.م" class="inp-d !py-2" /></label>`;
       }).join('');
