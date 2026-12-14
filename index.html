@@ -92,19 +92,37 @@
       transform: rotate(-16deg);
       border: 3px solid #B91C1C;
       color: #B91C1C;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       letter-spacing: 0.22em;
       box-shadow: 0 6px 18px rgba(185, 28, 28, 0.25);
     }
 
-    /* 3D Luxury Atelier Stage */
-    .atelier-stage {
-      perspective: 1200px;
-      touch-action: pan-y;
+    /* PowerPoint Stage Entrance & Typewriter Cursor */
+    @keyframes pptStageZoom {
+      0% { opacity: 0; transform: scale(0.92) translateY(24px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .atelier-card {
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease;
-      will-change: transform, opacity;
+    .ppt-stage-enter {
+      animation: pptStageZoom 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes pptSlideUp {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .ppt-item-1 { opacity: 0; animation: pptSlideUp 0.4s ease 0.08s forwards; }
+    .ppt-item-2 { opacity: 0; animation: pptSlideUp 0.4s ease 0.18s forwards; }
+    .ppt-item-3 { opacity: 0; animation: pptSlideUp 0.4s ease 0.28s forwards; }
+    .ppt-item-4 { opacity: 0; animation: pptSlideUp 0.4s ease 0.38s forwards; }
+
+    .typing-cursor::after {
+      content: '▋';
+      color: #B57B73;
+      animation: blinkCursor 0.75s infinite;
+      margin-right: 2px;
+    }
+    @keyframes blinkCursor {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
     }
 
     /* Custom Scrollbar */
@@ -134,64 +152,38 @@
   <div id="toastContainer" class="fixed top-4 left-4 right-4 sm:right-auto sm:left-6 z-[200] flex flex-col gap-2.5 pointer-events-none max-w-sm"></div>
 
   <!-- =========================================================
-       TOP NAVIGATION HEADER
+       STICKY LUXURY HEADER (BRAND + SMART SEARCH + ACCOUNT + BAG)
   ========================================================= -->
-  <header class="sticky top-0 z-40 bg-zahya-cream/90 backdrop-blur-md border-b border-zahya-rose/30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
-      <!-- Brand Logo & Title -->
-      <a href="#home" class="flex items-center gap-2.5 sm:gap-3 shrink-0 group">
-        <div id="headerLogoContainer" class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-zahya-beige to-zahya-roseLight border border-zahya-rose/60 flex items-center justify-center shadow-sm overflow-hidden transition-transform group-hover:scale-105">
-          <!-- Custom SVG Hanger + Bow Emblem -->
-          <svg viewBox="0 0 100 100" class="w-8 h-8">
-            <path d="M50 18 C50 11, 60 11, 60 18 C60 23, 50 25, 50 31" fill="none" stroke="#231C1A" stroke-width="4" stroke-linecap="round"/>
-            <path d="M18 56 Q50 32 82 56" fill="none" stroke="#231C1A" stroke-width="4.5" stroke-linecap="round"/>
-            <path d="M50 34 C38 24, 28 32, 38 40 C28 48, 38 54, 50 42 C62 54, 72 48, 62 40 C72 32, 62 24, 50 34 Z" fill="#D9A7A0" stroke="#B57B73" stroke-width="1.5"/>
-            <text x="50" y="78" text-anchor="middle" font-family="Amiri, serif" font-weight="bold" font-size="22" fill="#231C1A">زَاهِيَة</text>
-          </svg>
+  <header class="sticky top-0 z-40 bg-zahya-cream/95 backdrop-blur-md border-b border-zahya-rose/35 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <a href="#home" class="flex items-center gap-3 shrink-0">
+        <div id="headerLogoContainer" class="w-11 h-11 rounded-2xl bg-zahya-charcoal text-zahya-rose border border-zahya-rose/50 flex items-center justify-center font-amiri font-bold text-2xl shadow-md overflow-hidden">
+          ز
         </div>
         <div>
-          <h1 id="brandTitleDisplay" class="font-amiri text-lg sm:text-2xl font-bold text-zahya-charcoal leading-none">زَاهِيَة | ZAHYA</h1>
-          <span class="text-[10px] tracking-[0.2em] text-zahya-roseDark font-bold uppercase block mt-0.5">FASHION HOUSE</span>
+          <h1 id="brandTitleDisplay" class="font-amiri text-xl sm:text-2xl font-bold text-zahya-charcoal leading-none">زَاهِيَة | ZAHYA</h1>
+          <span class="text-[9px] sm:text-[10px] tracking-[0.2em] text-zahya-roseDark font-bold uppercase block mt-0.5">FASHION HOUSE</span>
         </div>
       </a>
 
-      <!-- Smart Search Bar (Desktop) -->
-      <div class="hidden md:flex flex-1 max-w-md relative">
-        <div class="relative w-full">
+      <!-- Desktop Smart Search -->
+      <div class="hidden md:block flex-1 max-w-md relative">
+        <div class="relative">
           <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-zahya-roseDark text-xs"></i>
-          <input
-            type="text"
-            id="smartSearchInput"
-            oninput="handleSmartSearch(this.value)"
-            onfocus="handleSmartSearch(this.value)"
-            placeholder="ابحثي بالاسم، كود القطعة (ZH-101)، أو الوصف..."
-            class="w-full rounded-full bg-white/90 border border-zahya-rose/45 pr-9 pl-4 py-2 text-xs focus:outline-none focus:border-zahya-roseDark shadow-inner"
-          />
+          <input type="text" oninput="handleSmartSearch(this.value, false)" placeholder="ابحثي بالاسم، كود القطعة (ZH-101)، أو الوصف..." class="w-full rounded-full bg-white border border-zahya-rose/50 pr-9 pl-4 py-2 text-xs focus:outline-none focus:border-zahya-roseDark shadow-inner" />
         </div>
-        <div id="smartSearchDropdown" class="hidden absolute top-full mt-2 right-0 left-0 bg-white border border-zahya-rose/40 rounded-2xl shadow-2xl p-2 z-50 max-h-72 overflow-y-auto"></div>
+        <div id="smartSearchDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white border border-zahya-rose/40 rounded-2xl shadow-2xl p-2 z-50 max-h-72 overflow-y-auto space-y-1"></div>
       </div>
 
-      <!-- Header Action Buttons -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
-        <!-- Sound Toggle -->
-        <button onclick="toggleAtelierSound()" id="soundToggleBtn" title="تفعيل/كتم المؤثرات الصوتية" class="btn-zahya w-9 h-9 rounded-full bg-white border border-zahya-rose/40 text-zahya-charcoal flex items-center justify-center text-xs shadow-sm">
-          <i id="soundIcon" class="fa-solid fa-volume-high text-zahya-roseDark"></i>
+      <!-- Action Buttons: Account Login & Shopping Bag -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="openCustomerAccountModal()" class="btn-zahya px-3.5 sm:px-4 py-2 rounded-full bg-white border border-zahya-rose/50 text-zahya-charcoal text-xs font-bold flex items-center gap-2 shadow-sm hover:border-zahya-charcoal">
+          <i class="fa-regular fa-user text-zahya-roseDark"></i>
+          <span id="headerAccountLabel">حسابي / دخول</span>
         </button>
 
-        <!-- Custom Design Studio Button -->
-        <button onclick="openCustomizeModal()" class="btn-zahya px-2.5 sm:px-3.5 py-2 rounded-full bg-zahya-roseLight border border-zahya-rose text-zahya-charcoal text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-wand-magic-sparkles text-zahya-roseDark"></i>
-          <span class="hidden sm:inline">تفصيل خاص</span>
-        </button>
-
-        <!-- Customer Account Button -->
-        <button onclick="openCustomerAccountModal()" class="btn-zahya px-2.5 sm:px-3.5 py-2 rounded-full bg-white border border-zahya-rose/50 text-zahya-charcoal text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-user text-zahya-roseDark"></i>
-          <span id="headerAccountLabel" class="max-w-[75px] sm:max-w-none truncate">حسابي / دخول</span>
-        </button>
-
-        <!-- Shopping Bag Button -->
-        <button onclick="toggleCartDrawer(true)" class="btn-zahya relative px-3 sm:px-4 py-2 rounded-full bg-zahya-charcoal text-white text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-md">
+        <button onclick="toggleCartDrawer(true)" class="btn-zahya relative px-3.5 sm:px-4 py-2 rounded-full bg-zahya-charcoal text-white text-xs font-bold flex items-center gap-2 shadow-md">
           <i class="fa-solid fa-bag-shopping text-zahya-rose"></i>
           <span class="hidden sm:inline">الحقيبة</span>
           <span id="cartBadgeCount" class="px-1.5 py-0.2 rounded-full bg-zahya-rose text-zahya-charcoal text-[10px] font-black">0</span>
@@ -199,24 +191,18 @@
       </div>
     </div>
 
-    <!-- Mobile Smart Search Strip -->
-    <div class="md:hidden px-3 pb-2.5 relative">
+    <!-- Mobile Smart Search Bar -->
+    <div class="md:hidden px-4 pb-2.5 relative">
       <div class="relative">
         <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-zahya-roseDark text-xs"></i>
-        <input
-          type="text"
-          id="mobileSmartSearchInput"
-          oninput="handleSmartSearch(this.value, true)"
-          placeholder="ابحثي بالاسم أو كود القطعة (ZH-101)..."
-          class="w-full rounded-full bg-white border border-zahya-rose/40 pr-9 pl-4 py-1.5 text-xs focus:outline-none"
-        />
+        <input type="text" oninput="handleSmartSearch(this.value, true)" placeholder="ابحثي بالاسم أو كود القطعة..." class="w-full rounded-full bg-white border border-zahya-rose/50 pr-9 pl-4 py-2 text-xs focus:outline-none" />
       </div>
-      <div id="mobileSmartSearchDropdown" class="hidden absolute top-full mt-1 right-3 left-3 bg-white border border-zahya-rose/40 rounded-2xl shadow-2xl p-2 z-50 max-h-64 overflow-y-auto"></div>
+      <div id="mobileSmartSearchDropdown" class="hidden absolute left-4 right-4 mt-1.5 bg-white border border-zahya-rose/40 rounded-2xl shadow-2xl p-2 z-50 max-h-64 overflow-y-auto space-y-1"></div>
     </div>
   </header>
 
   <!-- =========================================================
-       MAIN STOREFRONT: ANNOUNCEMENT BAR + HERO + 3D ATELIER SHOWCASE
+       MAIN STOREFRONT: ANNOUNCEMENT BAR + HERO + BOUTIQUE CATALOG GRID
   ========================================================= -->
   <main id="home" class="flex-1">
     <!-- Dynamic Owner-Controlled Announcement Banner -->
@@ -225,20 +211,20 @@
     </div>
 
     <!-- Luxury Boutique Hero Strip -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-9 pb-3 text-center">
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-4 text-center">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-zahya-rose/40 text-[11px] sm:text-xs font-bold text-zahya-roseDark mb-2.5 shadow-sm animate-float">
         <i class="fa-solid fa-crown text-zahya-gold"></i>
-        <span id="heroBadgeText">صالة عرض زَاهِيَة التفاعلية — اسحبي يميناً أو يساراً لتصفح القطع</span>
+        <span id="heroBadgeText">تشكيلة زَاهِيَة الحصرية — اضغطي على أي قطعة لعرضها بكامل التفاصيل</span>
       </div>
       <h2 id="heroHeadlineText" class="font-amiri text-3xl sm:text-5xl font-bold text-zahya-charcoal leading-tight">
-        أناقتك في صالة عرض <span class="text-zahya-roseDark">زَاهِيَة</span>
+        أناقتك في دار أزياء <span class="text-zahya-roseDark">زَاهِيَة</span>
       </h2>
       <p id="heroSubtitleText" class="text-xs sm:text-sm text-zahya-charcoal/70 max-w-xl mx-auto mt-1.5 px-2">
-        تصفحي أحدث تصميماتنا في عرض ثلاثي الأبعاد سلس مصمم خصيصاً للموبايل، أو صممي قطعتك الخاصة بالمقاس والقماش اللي تختاريه.
+        تصفحي أحدث تصميماتنا الراقية، أو اطلبي تفصيل قطعتك الخاصة بالمقاس والقماش اللي تختاريه.
       </p>
 
       <!-- Category Filter Pills -->
-      <div id="categoryFilterBar" class="flex flex-wrap items-center justify-center gap-2 mt-4">
+      <div id="categoryFilterBar" class="flex flex-wrap items-center justify-center gap-2 mt-5">
         <button onclick="filterAtelierCategory('الكل')" data-cat="الكل" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-zahya-charcoal text-white shadow-sm">الكل</button>
         <button onclick="filterAtelierCategory('عبايات')" data-cat="عبايات" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-white text-zahya-charcoal border border-zahya-rose/40">عبايات</button>
         <button onclick="filterAtelierCategory('فساتين')" data-cat="فساتين" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-white text-zahya-charcoal border border-zahya-rose/40">فساتين</button>
@@ -246,46 +232,16 @@
       </div>
     </section>
 
-    <!-- 3D LUXURY ATELIER SHOWCASE CAROUSEL -->
-    <section class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
-      <div class="relative bg-gradient-to-b from-zahya-beige/60 via-white/70 to-zahya-beige/80 border border-zahya-rose/40 rounded-[2rem] p-4 sm:p-8 shadow-xl overflow-hidden">
-        <!-- Decorative Top Boutique Rail -->
-        <div class="flex items-center justify-between mb-3 px-2">
-          <span class="text-[11px] font-bold text-zahya-roseDark flex items-center gap-1.5">
-            <i class="fa-solid fa-hand-pointer"></i>
-            <span>اسحبي البطاقات أو اضغطي لعرض التفاصيل الكاملة</span>
-          </span>
-          <span id="atelierCounterBadge" class="px-3 py-1 rounded-full bg-zahya-charcoal text-zahya-rose text-[11px] font-mono font-bold">1 / 3</span>
-        </div>
-
-        <!-- 3D Stage Container -->
-        <div id="atelierStage" class="atelier-stage relative h-[430px] sm:h-[470px] flex items-center justify-center select-none">
-          <!-- Populated dynamically by renderHangersRack() -->
-        </div>
-
-        <!-- Stage Navigation Controls -->
-        <div class="flex items-center justify-center gap-4 mt-4">
-          <button onclick="stepAtelier(-1)" aria-label="القطعة السابقة" class="btn-zahya w-11 h-11 rounded-full bg-white border border-zahya-rose/50 text-zahya-charcoal shadow-md flex items-center justify-center">
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
-          <div id="atelierDots" class="flex items-center gap-2"></div>
-          <button onclick="stepAtelier(1)" aria-label="القطعة التالية" class="btn-zahya w-11 h-11 rounded-full bg-white border border-zahya-rose/50 text-zahya-charcoal shadow-md flex items-center justify-center">
-            <i class="fa-solid fa-chevron-left"></i>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Quick Grid Overview Below Showcase -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-amiri text-2xl font-bold text-zahya-charcoal">تشكيلة زَاهِيَة الكاملة</h3>
-        <button onclick="openCustomizeModal()" class="text-xs font-bold text-zahya-roseDark hover:underline flex items-center gap-1">
+    <!-- STANDARD MODERN CLOTHING CATALOG GRID (COMPACT CARDS) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <h3 class="font-amiri text-2xl sm:text-3xl font-bold text-zahya-charcoal">تشكيلة زَاهِيَة المتاحة</h3>
+        <button onclick="openCustomizeModal()" class="text-xs font-bold text-zahya-roseDark hover:underline flex items-center gap-1.5 bg-white/80 px-3.5 py-2 rounded-full border border-zahya-rose/40 shadow-sm">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
           <span>عايزة تصميم بمواصفاتك؟ اطلبي تفصيل خاص</span>
-          <i class="fa-solid fa-arrow-left"></i>
         </button>
       </div>
-      <div id="catalogGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div id="catalogGridContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
         <!-- Populated by JS -->
       </div>
     </section>
@@ -312,14 +268,21 @@
   </footer>
 
   <!-- =========================================================
-       MODAL 1: PRODUCT A-TO-Z DETAILS MODAL
+       MODAL 1: FULL-SCREEN POWERPOINT STAGE PRODUCT SHOWCASE
   ========================================================= -->
-  <div id="productDetailModal" class="hidden fixed inset-0 z-50 bg-zahya-charcoal/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-    <div class="bg-zahya-cream border border-zahya-rose/50 rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl relative my-auto vault-animate">
-      <button onclick="closeProductDetailModal()" class="btn-zahya absolute top-4 left-4 z-20 w-9 h-9 rounded-full bg-white text-zahya-charcoal border border-zahya-rose/40 flex items-center justify-center shadow">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      <div id="productDetailContent" class="p-5 sm:p-8"></div>
+  <div id="productDetailModal" class="hidden fixed inset-0 z-50 bg-zahya-espresso/90 backdrop-blur-xl flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
+    <div class="bg-gradient-to-br from-zahya-cream via-white to-zahya-beige border-2 border-zahya-rose/60 rounded-[2rem] max-w-5xl w-full min-h-[82vh] sm:min-h-[75vh] overflow-hidden shadow-2xl relative my-auto ppt-stage-enter flex flex-col">
+      <!-- Top Presentation Bar -->
+      <div class="flex items-center justify-between px-5 sm:px-8 py-4 border-b border-zahya-rose/30 bg-white/70">
+        <div class="flex items-center gap-2 text-xs font-bold text-zahya-roseDark">
+          <i class="fa-solid fa-display"></i>
+          <span>عرض تفصيلي شامل للقطعة • ZAHYA SHOWCASE</span>
+        </div>
+        <button onclick="closeProductDetailModal()" class="btn-zahya w-10 h-10 rounded-full bg-zahya-charcoal text-white flex items-center justify-center shadow-md">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="productDetailContent" class="flex-1 p-5 sm:p-10 flex flex-col justify-center"></div>
     </div>
   </div>
 
@@ -390,38 +353,61 @@
 
         <div class="bg-zahya-beige/70 rounded-2xl p-3.5 flex items-center justify-between border border-zahya-rose/30">
           <div>
-            <span class="text-xs text-zahya-charcoal/70 block">التكلفة التقديرية للتفصيل الخاص:</span>
-            <span id="customDesignPriceDisplay" class="font-black text-lg text-zahya-charcoal">1,450 ج.م</span>
+            <span class="text-xs font-bold text-zahya-charcoal block">التكلفة التقديرية للتفصيل الخاص:</span>
+            <span class="text-[11px] text-zahya-charcoal/65">شاملة القماش والتنفيذ حسب المقاس</span>
           </div>
-          <button type="submit" class="btn-zahya px-5 py-3 rounded-xl bg-zahya-charcoal text-white font-bold text-xs sm:text-sm flex items-center gap-2">
-            <i class="fa-solid fa-bag-shopping text-zahya-rose"></i>
-            <span>إضافة التصميم للحقيبة</span>
-          </button>
+          <span id="customDesignPriceDisplay" class="font-black text-base text-zahya-roseDark">1,450 ج.م</span>
         </div>
+
+        <button type="submit" class="btn-zahya w-full py-3.5 rounded-2xl bg-zahya-charcoal text-white font-bold text-sm shadow-lg">
+          إضافة التصميم الخاص إلى الحقيبة
+        </button>
       </form>
     </div>
   </div>
 
   <!-- =========================================================
-       MODAL 3: CUSTOMER ACCOUNT, 24H ORDER TRACKER & LUCKY CARD
+       MODAL 3: CUSTOMER ACCOUNT (SIGN IN + REGISTER + DASHBOARD)
   ========================================================= -->
   <div id="customerAccountModal" class="hidden fixed inset-0 z-50 bg-zahya-charcoal/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-    <div class="bg-zahya-cream border border-zahya-rose/50 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl relative my-auto vault-animate">
-      <button onclick="closeCustomerAccountModal()" class="btn-zahya absolute top-4 left-4 z-20 w-9 h-9 rounded-full bg-white text-zahya-charcoal border border-zahya-rose/40 flex items-center justify-center">
+    <div class="bg-zahya-cream border border-zahya-rose/50 rounded-3xl max-w-2xl w-full shadow-2xl relative my-auto vault-animate overflow-hidden">
+      <button onclick="closeCustomerAccountModal()" class="btn-zahya absolute top-4 left-4 w-9 h-9 rounded-full bg-white text-zahya-charcoal border border-zahya-rose/40 flex items-center justify-center z-10">
         <i class="fa-solid fa-xmark"></i>
       </button>
 
-      <!-- A. CUSTOMER PROFILE REGISTRATION / LOGIN VIEW -->
+      <!-- A. CUSTOMER LOGIN OR NEW REGISTRATION VIEW -->
       <div id="customerLoginSection" class="p-6 sm:p-10 max-w-xl mx-auto">
-        <div class="text-center mb-6">
+        <div class="text-center mb-5">
           <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-zahya-beige to-zahya-roseLight border border-zahya-rose flex items-center justify-center mb-3 shadow-md">
             <i class="fa-solid fa-user-check text-2xl text-zahya-roseDark"></i>
           </div>
-          <h3 class="font-amiri text-3xl font-bold text-zahya-charcoal">حسابك الدائم في زَاهِيَة</h3>
-          <p class="text-xs text-zahya-charcoal/70 mt-1">سجلي بياناتك لحفظ فواتيرك ومتابعة أوردراتك وتفعيل البطاقة المحظوظة بذاكرة دائمة</p>
+          <h3 class="font-amiri text-3xl font-bold text-zahya-charcoal">بوابة حسابات عملاء زَاهِيَة</h3>
+          <p class="text-xs text-zahya-charcoal/70 mt-1">سجلي الدخول لحسابك السابق أو أنشئي حساباً جديداً بذاكرة دائمة</p>
         </div>
 
-        <form onsubmit="saveCustomerProfile(event)" class="space-y-3.5">
+        <!-- Mode Switcher Tabs: Returning Customer Login vs New Account -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-zahya-beige/80 border border-zahya-rose/40 mb-5">
+          <button type="button" onclick="switchCustomerAuthMode('login')" id="authModeBtn-login" class="py-2.5 rounded-xl text-xs font-bold bg-zahya-charcoal text-white shadow-sm transition-all">
+            <i class="fa-solid fa-right-to-bracket ml-1"></i> تسجيل الدخول لحسابي
+          </button>
+          <button type="button" onclick="switchCustomerAuthMode('register')" id="authModeBtn-register" class="py-2.5 rounded-xl text-xs font-bold text-zahya-charcoal transition-all">
+            <i class="fa-solid fa-user-plus ml-1"></i> إنشاء حساب جديد
+          </button>
+        </div>
+
+        <!-- 1. Returning Customer Sign-In Form -->
+        <form id="customerSignInForm" onsubmit="loginExistingCustomer(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold mb-1.5">البريد الإلكتروني أو رقم الهاتف المسجل *</label>
+            <input type="text" id="custLoginIdentifier" required placeholder="أدخلي الإيميل أو رقم الموبايل المسجل به مسبقاً" class="w-full rounded-xl bg-white border border-zahya-rose/50 px-4 py-3 text-sm focus:outline-none focus:border-zahya-roseDark" />
+          </div>
+          <button type="submit" class="btn-zahya w-full py-3.5 rounded-2xl bg-zahya-charcoal text-white font-bold text-sm shadow-lg">
+            دخول لحسابي واسترجاع فواتيري
+          </button>
+        </form>
+
+        <!-- 2. New Customer Registration Form -->
+        <form id="customerRegisterForm" onsubmit="saveCustomerProfile(event)" class="hidden space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-xs font-bold mb-1">الاسم بالكامل *</label>
@@ -1148,9 +1134,9 @@
       branding: {
         title: 'زَاهِيَة | ZAHYA',
         customIcon: null,
-        heroBadge: 'صالة عرض زَاهِيَة التفاعلية — اسحبي يميناً أو يساراً لتصفح القطع',
-        heroHeadline: 'أناقتك في صالة عرض زَاهِيَة',
-        heroSubtitle: 'تصفحي أحدث تصميماتنا في عرض ثلاثي الأبعاد سلس مصمم خصيصاً للموبايل، أو صممي قطعتك الخاصة بالمقاس والقماش اللي تختاريه.',
+        heroBadge: 'تشكيلة زَاهِيَة الحصرية — اضغطي على أي قطعة لعرضها بكامل التفاصيل',
+        heroHeadline: 'أناقتك في دار أزياء زَاهِيَة',
+        heroSubtitle: 'تصفحي أحدث تصميماتنا الراقية، أو اطلبي تفصيل قطعتك الخاصة بالمقاس والقماش اللي تختاريه.',
         customDesignPrice: 1450,
         bgColor: '#FAF3EC',
         fontScale: '100%',
@@ -1169,7 +1155,7 @@
           sizes: ['S', 'M', 'L', 'XL'],
           fabric: 'كريب ملكي ناعم مع تطريز يدوي بلون الكشمير',
           colors: ['كشمير هادئ', 'بيج رملي', 'أسود فحمي'],
-          description: 'قطعة مصممة بانسيابية عالية تمنحك حضوراً راقياً في المناسبات والسهرات، مع قصة أكمام مريحة وتشطيب داخلي متقن.'
+          description: 'قطعة مصممة بانسيابية عالية تمنحك حضوراً راقياً في المناسبات والسهرات، مع قصة أكمام مريحة وتطريز يدوي متقن على الأطراف وتشطيب داخلي فاخر يناسب جميع الأذواق.'
         },
         {
           id: 'ZH-102',
@@ -1181,7 +1167,7 @@
           sizes: ['XS', 'S', 'M', 'L'],
           fabric: 'حرير طبيعي لامع بطانة قطنية مريحة',
           colors: ['لؤلؤي دافئ', 'شمبانيا'],
-          description: 'تصميم أنثوي ناعم بحركة انسيابية جذابة عند المشي، مناسب لحفلات الاستقبال والأمسيات الخاصة.'
+          description: 'تصميم أنثوي ناعم بحركة انسيابية جذابة عند المشي، مزود ببطانة قطنية ناعمة تضمن الراحة التامة طوال السهرة ومناسب لحفلات الاستقبال والأمسيات الخاصة.'
         },
         {
           id: 'ZH-103',
@@ -1193,12 +1179,13 @@
           sizes: ['M', 'L', 'XL', 'XXL'],
           fabric: 'كتان مصري فاخر بارد ومسامي',
           colors: ['أوف وايت', 'كافيه فاتح'],
-          description: 'طقم عملي أنيق مكون من قطعة علوية وبنطال واسع بقصة عصرية مريحة طوال اليوم.'
+          description: 'طقم عملي أنيق مكون من قطعة علوية وبنطال واسع بقصة عصرية مريحة طوال اليوم، مصنوع من أجود أنواع الكتان المصري المعالج ضد الانكماش.'
         }
       ],
       cart: [],
       orders: [],
       customer: null,
+      customersList: [],
       promoCodes: [
         { code: 'ZAHYA10', type: 'percent', value: 10 },
         { code: 'WELCOME100', type: 'fixed', value: 100 }
@@ -1244,7 +1231,7 @@
     let editingOrderId = null;
     let pendingCustomIconDataUrl = null;
     let activeAtelierCategory = 'الكل';
-    let activeAtelierIndex = 0;
+    let typewriterTimerId = null;
     let soundEnabled = true;
     let audioCtx = null;
     let autoMsgTimerId = null;
@@ -1272,6 +1259,7 @@
           automation: { ...DEFAULT_STATE.automation, ...(saved.automation || {}) },
           social: { ...DEFAULT_STATE.social, ...(saved.social || {}) },
           analytics: { ...DEFAULT_STATE.analytics, ...(saved.analytics || {}) },
+          customersList: Array.isArray(saved.customersList) ? saved.customersList : [],
           admins: Array.isArray(saved.admins) && saved.admins.length ? saved.admins : DEFAULT_STATE.admins,
           adminAuditLogs: Array.isArray(saved.adminAuditLogs) ? saved.adminAuditLogs : [],
           currentAdmin: isSessionValid ? loggedAdmin : null
@@ -1294,17 +1282,46 @@
     }
 
     /* =====================================================================
-       3. WEB AUDIO & TOAST NOTIFICATIONS
+       3. NOTIFICATIONS, WEB AUDIO, KINETIC INPUTS & DAILY ANALYTICS
     ===================================================================== */
-    function playChimeTone(freq = 520, duration = 0.08) {
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const styles = {
+        success: 'bg-zahya-charcoal text-white border-emerald-400',
+        error: 'bg-red-950 text-white border-red-400',
+        info: 'bg-zahya-espresso text-zahya-cream border-zahya-rose'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-red-400',
+        info: 'fa-sparkles text-zahya-rose'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto border-r-4 ${styles[type] || styles.info} rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 text-xs font-bold vault-animate`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        el.style.transition = 'all 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function playChimeTone(freq = 560, duration = 0.08) {
       if (!soundEnabled) return;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -1313,133 +1330,73 @@
       } catch (e) {}
     }
 
-    function toggleAtelierSound() {
-      soundEnabled = !soundEnabled;
-      const icon = document.getElementById('soundIcon');
-      if (icon) {
-        icon.className = soundEnabled ? 'fa-solid fa-volume-high text-zahya-roseDark' : 'fa-solid fa-volume-xmark text-gray-400';
-      }
-      showToast(soundEnabled ? 'تم تفعيل المؤثرات الصوتية' : 'تم كتم الصوت', 'info');
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const colors = {
-        success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-100',
-        error: 'bg-red-950/95 border-red-400/50 text-red-100',
-        info: 'bg-zahya-espresso/95 border-zahya-rose/50 text-zahya-cream'
-      };
-      const icons = {
-        success: 'fa-circle-check text-emerald-400',
-        error: 'fa-triangle-exclamation text-red-400',
-        info: 'fa-sparkles text-zahya-rose'
-      };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto border rounded-2xl px-4 py-3 shadow-2xl text-xs font-bold flex items-center gap-2.5 vault-animate ${colors[type] || colors.info}`;
-      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
-      container.appendChild(el);
-      playChimeTone(type === 'error' ? 240 : 620, 0.1);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-8px)';
-        el.style.transition = 'all 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 3400);
-    }
-
-    /* =====================================================================
-       4. KINETIC LETTER-RISE INPUT FEEDBACK
-    ===================================================================== */
     function attachKineticTyping() {
       document.querySelectorAll('input[data-kinetic="true"]').forEach(input => {
         if (input.dataset.kineticBound) return;
         input.dataset.kineticBound = '1';
-        const preview = document.createElement('div');
-        preview.className = 'text-[11px] text-zahya-roseDark font-bold min-h-[16px] mt-1 px-1 flex flex-wrap gap-0.5 pointer-events-none';
-        input.parentNode.appendChild(preview);
-
         input.addEventListener('input', () => {
-          const val = input.value;
-          if (!val) {
-            preview.innerHTML = '';
-            return;
-          }
-          const chars = Array.from(val.slice(-24));
-          preview.innerHTML = chars.map((ch, idx) =>
-            `<span class="${idx === chars.length - 1 ? 'kinetic-char' : ''}">${ch === ' ' ? '&nbsp;' : ch}</span>`
-          ).join('');
+          input.classList.remove('kinetic-char');
+          void input.offsetWidth;
+          input.classList.add('kinetic-char');
+          playChimeTone(680, 0.03);
         });
       });
     }
 
-    /* =====================================================================
-       5. DAILY ANALYTICS (CUSTOMERS ONLY — RESETS AT 12:00 MIDNIGHT)
-    ===================================================================== */
-    function isStaffContextActive() {
-      return window.location.hash.toLowerCase() === '#staff' || Boolean(state.currentAdmin);
-    }
-
     function checkAndTrackDailyAnalytics() {
-      const todayKey = new Date().toDateString();
-      if (state.analytics.dateKey !== todayKey) {
-        state.analytics.dateKey = todayKey;
-        state.analytics.visits = 0;
-        state.analytics.orders = 0;
-        saveState();
+      const today = new Date().toDateString();
+      if (state.analytics.dateKey !== today) {
+        state.analytics = { dateKey: today, visits: 0, orders: 0 };
       }
-      if (!isStaffContextActive() && !sessionStorage.getItem('zahya_counted_visit_' + todayKey)) {
+      const isStaffRoute = window.location.hash.toLowerCase() === '#staff';
+      if (!isStaffRoute && !state.currentAdmin && !sessionStorage.getItem('zahya_customer_counted')) {
         state.analytics.visits += 1;
-        sessionStorage.setItem('zahya_counted_visit_' + todayKey, '1');
-        saveState();
+        sessionStorage.setItem('zahya_customer_counted', '1');
       }
+      saveState();
       updateAnalyticsUI();
-      startMidnightResetTicker();
+      startMidnightResetCountdown();
     }
 
     function updateAnalyticsUI() {
       const vEl = document.getElementById('statTodayVisits');
       const oEl = document.getElementById('statTodayOrders');
       const pEl = document.getElementById('statTotalProducts');
-      if (vEl) vEl.textContent = state.analytics.visits;
-      if (oEl) oEl.textContent = state.analytics.orders;
+      if (vEl) vEl.textContent = state.analytics.visits || 0;
+      if (oEl) oEl.textContent = state.analytics.orders || 0;
       if (pEl) pEl.textContent = state.products.length;
     }
 
     function manualResetDailyStats() {
-      state.analytics.dateKey = new Date().toDateString();
-      state.analytics.visits = 0;
-      state.analytics.orders = 0;
+      state.analytics = { dateKey: new Date().toDateString(), visits: 0, orders: 0 };
       saveState();
       updateAnalyticsUI();
-      recordAdminAction('تصفير عدادات اليوم', 'تم تصفير عدادات الزيارات والأوردرات يدوياً');
+      recordAdminAction('تصفير إحصائيات اليوم', 'تم تصفير عدادات الزيارات والأوردرات يدوياً');
       showToast('تم تصفير عدادات اليوم بنجاح', 'success');
     }
 
-    function startMidnightResetTicker() {
+    function startMidnightResetCountdown() {
+      const el = document.getElementById('midnightCountdown');
+      if (!el) return;
       setInterval(() => {
         const now = new Date();
-        const todayKey = now.toDateString();
-        if (state.analytics.dateKey !== todayKey) {
-          state.analytics.dateKey = todayKey;
-          state.analytics.visits = 0;
-          state.analytics.orders = 0;
+        const midnight = new Date(now);
+        midnight.setHours(24, 0, 0, 0);
+        const diff = midnight - now;
+        if (diff <= 1000 && state.analytics.dateKey !== new Date().toDateString()) {
+          state.analytics = { dateKey: new Date().toDateString(), visits: 0, orders: 0 };
           saveState();
           updateAnalyticsUI();
         }
-        const midnight = new Date(now);
-        midnight.setHours(24, 0, 0, 0);
-        const diff = Math.max(0, midnight - now);
-        const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
-        const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-        const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-        const el = document.getElementById('midnightCountdown');
-        if (el) el.textContent = `${hrs}:${mins}:${secs}`;
+        const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        el.textContent = `${h}:${m}:${s}`;
       }, 1000);
     }
 
     /* =====================================================================
-       6. 3D LUXURY ATELIER SHOWCASE & CATALOG RENDERING
+       6. STANDARD CLOTHING CATALOG GRID (COMPACT CARDS)
     ===================================================================== */
     function getFilteredProducts() {
       if (activeAtelierCategory === 'الكل') return state.products;
@@ -1448,7 +1405,6 @@
 
     function filterAtelierCategory(cat) {
       activeAtelierCategory = cat;
-      activeAtelierIndex = 0;
       document.querySelectorAll('.cat-pill').forEach(btn => {
         if (btn.dataset.cat === cat) {
           btn.className = 'cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-zahya-charcoal text-white shadow-sm';
@@ -1460,154 +1416,100 @@
       playChimeTone(580, 0.06);
     }
 
-    function stepAtelier(dir) {
-      const items = getFilteredProducts();
-      if (!items.length) return;
-      activeAtelierIndex = (activeAtelierIndex + dir + items.length) % items.length;
-      renderHangersRack();
-      playChimeTone(480 + activeAtelierIndex * 40, 0.07);
-    }
-
     function getFinalProductPrice(p) {
       const disc = Number(p.discount) || 0;
       return disc > 0 ? Math.round(p.price * (1 - disc / 100)) : p.price;
     }
 
     function renderHangersRack() {
-      const stage = document.getElementById('atelierStage');
-      const dots = document.getElementById('atelierDots');
-      const counter = document.getElementById('atelierCounterBadge');
-      const items = getFilteredProducts();
-
-      if (!stage) return;
-      if (!items.length) {
-        stage.innerHTML = '<p class="text-sm text-zahya-charcoal/60">لا توجد قطع في هذا القسم حالياً.</p>';
-        if (dots) dots.innerHTML = '';
-        if (counter) counter.textContent = '0 / 0';
-        return;
-      }
-
-      if (activeAtelierIndex >= items.length) activeAtelierIndex = 0;
-      if (counter) counter.textContent = `${activeAtelierIndex + 1} / ${items.length}`;
-
-      stage.innerHTML = items.map((p, idx) => {
-        let offset = idx - activeAtelierIndex;
-        if (offset > Math.floor(items.length / 2)) offset -= items.length;
-        if (offset < -Math.floor(items.length / 2)) offset += items.length;
-
-        const isCenter = offset === 0;
-        const abs = Math.abs(offset);
-        const translateX = offset * (window.innerWidth < 640 ? 155 : 250);
-        const scale = isCenter ? 1 : Math.max(0.72, 1 - abs * 0.16);
-        const rotateY = offset * -14;
-        const opacity = abs > 2 ? 0 : isCenter ? 1 : 0.72;
-        const zIndex = 30 - abs * 5;
-        const finalPrice = getFinalProductPrice(p);
-
-        return `
-          <div
-            onclick="${isCenter ? `openProductDetail('${p.id}')` : `activeAtelierIndex=${idx}; renderHangersRack(); playChimeTone(520,0.06);`}"
-            style="transform: translateX(${translateX}px) scale(${scale}) rotateY(${rotateY}deg); opacity: ${opacity}; z-index: ${zIndex};"
-            class="atelier-card absolute w-[265px] sm:w-[310px] rounded-[1.75rem] bg-white border-2 ${isCenter ? 'border-zahya-rose shadow-2xl' : 'border-zahya-rose/30 shadow-lg'} p-4 cursor-pointer select-none"
-          >
-            <!-- Top Hanger Hook Silhouette -->
-            <div class="flex items-center justify-between mb-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-zahya-beige text-zahya-charcoal font-mono text-[10px] font-bold">${p.id}</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-zahya-roseLight text-zahya-roseDark text-[10px] font-bold">${p.category}</span>
-            </div>
-
-            <!-- Garment Showcase Art -->
-            <div class="relative h-48 sm:h-56 rounded-2xl bg-gradient-to-br from-zahya-cream via-zahya-beige to-zahya-roseLight/70 flex flex-col items-center justify-center p-4 overflow-hidden border border-zahya-rose/20">
-              <svg viewBox="0 0 120 130" class="w-28 h-28 drop-shadow-md">
-                <path d="M60 12 C60 6, 68 6, 68 12 C68 16, 60 18, 60 23" fill="none" stroke="#231C1A" stroke-width="3" stroke-linecap="round"/>
-                <path d="M32 34 L60 23 L88 34 L102 58 L86 66 L80 50 L80 115 L40 115 L40 50 L34 66 L18 58 Z" fill="#D9A7A0" stroke="#231C1A" stroke-width="2.5" stroke-linejoin="round"/>
-                <path d="M52 27 L60 40 L68 27" fill="none" stroke="#FAF3EC" stroke-width="2.5"/>
-              </svg>
-              <span class="text-[10px] text-zahya-charcoal/70 font-semibold mt-1 text-center line-clamp-1">${p.fabric}</span>
-
-              ${p.discount > 0 && !p.sold ? `
-                <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black shadow">
-                  خصم ${p.discount}%
-                </span>
-              ` : ''}
-
-              ${p.sold ? `
-                <div class="sold-stamp absolute inset-x-4 top-1/2 -translate-y-1/2 py-1.5 text-center font-black text-xl rounded-lg pointer-events-none">
-                  SOLD
-                </div>
-              ` : ''}
-            </div>
-
-            <!-- Title & Price -->
-            <div class="mt-3 text-right">
-              <h4 class="font-amiri text-xl font-bold text-zahya-charcoal line-clamp-1">${p.name}</h4>
-              <div class="flex items-center justify-between mt-1.5">
-                <div>
-                  <span class="font-black text-base text-zahya-charcoal">${finalPrice.toLocaleString()} ج.م</span>
-                  ${p.discount > 0 ? `<span class="text-[11px] text-gray-400 line-through mr-1.5">${p.price.toLocaleString()}</span>` : ''}
-                </div>
-                <span class="text-[11px] font-bold text-zahya-roseDark">
-                  ${p.sold ? 'نفدت الكمية' : 'التفاصيل والمقاسات ←'}
-                </span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      if (dots) {
-        dots.innerHTML = items.map((_, i) => `
-          <button onclick="activeAtelierIndex=${i}; renderHangersRack();" class="h-2 rounded-full transition-all ${i === activeAtelierIndex ? 'w-6 bg-zahya-charcoal' : 'w-2 bg-zahya-rose/50'}"></button>
-        `).join('');
-      }
-
       renderCatalogGrid();
     }
 
     function renderCatalogGrid() {
       const grid = document.getElementById('catalogGridContainer');
       if (!grid) return;
-      grid.innerHTML = state.products.map(p => {
+      const items = getFilteredProducts();
+
+      if (!items.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12 text-sm text-zahya-charcoal/60 bg-white/70 rounded-3xl border border-zahya-rose/30">لا توجد قطع في هذا القسم حالياً.</div>';
+        return;
+      }
+
+      grid.innerHTML = items.map(p => {
         const finalPrice = getFinalProductPrice(p);
         return `
-          <div onclick="openProductDetail('${p.id}')" class="btn-zahya bg-white border border-zahya-rose/35 rounded-3xl p-4 shadow-sm hover:shadow-xl cursor-pointer relative overflow-hidden">
-            ${p.sold ? `<div class="sold-stamp absolute top-8 left-4 px-3 py-0.5 text-xs font-black rounded">SOLD</div>` : ''}
-            <div class="flex items-center justify-between text-[11px] mb-2">
-              <span class="font-mono font-bold text-zahya-roseDark">${p.id}</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-zahya-beige text-zahya-charcoal font-bold">${p.category}</span>
-            </div>
-            <h4 class="font-amiri text-xl font-bold text-zahya-charcoal">${p.name}</h4>
-            <p class="text-xs text-zahya-charcoal/65 line-clamp-2 mt-1">${p.description}</p>
-            <div class="flex items-center justify-between mt-3 pt-3 border-t border-zahya-rose/20">
-              <div>
-                <span class="font-black text-sm text-zahya-charcoal">${finalPrice.toLocaleString()} ج.م</span>
-                ${p.discount > 0 ? `<span class="mr-1.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">-${p.discount}%</span>` : ''}
+          <div onclick="openProductDetail('${p.id}')" class="btn-zahya bg-white border border-zahya-rose/35 rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-xl cursor-pointer relative overflow-hidden flex flex-col justify-between group">
+            <!-- Top Badge Row -->
+            <div>
+              <div class="flex items-center justify-between text-[10px] sm:text-[11px] mb-2">
+                <span class="font-mono font-bold text-zahya-roseDark">${p.id}</span>
+                <span class="px-2 py-0.5 rounded-full bg-zahya-beige text-zahya-charcoal font-bold">${p.category}</span>
               </div>
-              <span class="text-xs font-bold text-zahya-roseDark">عرض التفاصيل</span>
+
+              <!-- Compact Visual Box -->
+              <div class="relative h-36 sm:h-44 rounded-xl bg-gradient-to-br from-zahya-cream via-zahya-beige to-zahya-roseLight/70 flex flex-col items-center justify-center p-3 mb-3 border border-zahya-rose/20 overflow-hidden">
+                <svg viewBox="0 0 120 130" class="w-20 h-20 sm:w-24 sm:h-24 transition-transform duration-300 group-hover:scale-110">
+                  <path d="M60 12 C60 6, 68 6, 68 12 C68 16, 60 18, 60 23" fill="none" stroke="#231C1A" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M32 34 L60 23 L88 34 L102 58 L86 66 L80 50 L80 115 L40 115 L40 50 L34 66 L18 58 Z" fill="#D9A7A0" stroke="#231C1A" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M52 27 L60 40 L68 27" fill="none" stroke="#FAF3EC" stroke-width="2.5"/>
+                </svg>
+
+                ${p.discount > 0 && !p.sold ? `
+                  <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black shadow">
+                    خصم ${p.discount}%
+                  </span>
+                ` : ''}
+
+                ${p.sold ? `
+                  <div class="sold-stamp absolute inset-x-3 top-1/2 -translate-y-1/2 py-1 text-center font-black text-base sm:text-lg rounded-lg pointer-events-none">
+                    SOLD
+                  </div>
+                ` : ''}
+              </div>
+
+              <h4 class="font-amiri text-lg sm:text-xl font-bold text-zahya-charcoal line-clamp-1">${p.name}</h4>
+              <p class="text-[11px] text-zahya-charcoal/65 line-clamp-1 mt-0.5">${p.fabric}</p>
+            </div>
+
+            <!-- Bottom Price & Action -->
+            <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-zahya-rose/20">
+              <div>
+                <span class="font-black text-xs sm:text-sm text-zahya-charcoal">${finalPrice.toLocaleString()} ج.م</span>
+                ${p.discount > 0 ? `<span class="block sm:inline sm:mr-1 text-[10px] text-gray-400 line-through">${p.price.toLocaleString()}</span>` : ''}
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-zahya-roseLight/70 text-[10px] sm:text-[11px] font-bold text-zahya-roseDark group-hover:bg-zahya-charcoal group-hover:text-white transition-colors">
+                عرض التفاصيل
+              </span>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function bindAtelierSwipeGestures() {
-      const stage = document.getElementById('atelierStage');
-      if (!stage) return;
-      let startX = 0;
-      stage.addEventListener('touchstart', e => {
-        startX = e.touches[0].clientX;
-      }, { passive: true });
-      stage.addEventListener('touchend', e => {
-        const diff = e.changedTouches[0].clientX - startX;
-        if (Math.abs(diff) > 40) {
-          stepAtelier(diff > 0 ? -1 : 1);
+    /* =====================================================================
+       7. POWERPOINT-STYLE LARGE PRODUCT STAGE WITH LIVE TYPEWRITER EFFECT
+    ===================================================================== */
+    function startLiveTypewriter(elementId, fullText, speedMs = 22) {
+      if (typewriterTimerId) clearInterval(typewriterTimerId);
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.textContent = '';
+      el.classList.add('typing-cursor');
+      const chars = Array.from(fullText || '');
+      let index = 0;
+
+      typewriterTimerId = setInterval(() => {
+        if (index < chars.length) {
+          el.textContent += chars[index];
+          index++;
+        } else {
+          clearInterval(typewriterTimerId);
+          typewriterTimerId = null;
+          el.classList.remove('typing-cursor');
         }
-      }, { passive: true });
+      }, speedMs);
     }
 
-    /* =====================================================================
-       7. PRODUCT A-TO-Z MODAL & SMART SEARCH
-    ===================================================================== */
     function openProductDetail(productId) {
       const p = state.products.find(item => item.id === productId);
       if (!p) return;
@@ -1615,57 +1517,106 @@
       const sizesHtml = (p.sizes || ['S', 'M', 'L', 'XL']).map((sz, i) => `
         <label class="cursor-pointer">
           <input type="radio" name="detailSelectedSize" value="${sz}" ${i === 0 ? 'checked' : ''} class="peer hidden" />
-          <span class="px-3.5 py-1.5 rounded-xl border border-zahya-rose/50 text-xs font-bold peer-checked:bg-zahya-charcoal peer-checked:text-white inline-block transition-all">${sz}</span>
+          <span class="px-4 py-2 rounded-xl border-2 border-zahya-rose/50 text-xs sm:text-sm font-bold peer-checked:bg-zahya-charcoal peer-checked:text-white peer-checked:border-zahya-charcoal inline-block transition-all">${sz}</span>
         </label>
       `).join('');
 
       document.getElementById('productDetailContent').innerHTML = `
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-zahya-beige font-mono text-xs font-bold">${p.id}</span>
-            <span class="px-3 py-1 rounded-full bg-zahya-roseLight text-zahya-roseDark text-xs font-bold">${p.category}</span>
-            ${p.discount > 0 ? `<span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">خصم ${p.discount}%</span>` : ''}
-            ${p.sold ? `<span class="px-3 py-1 rounded-full bg-red-600 text-white text-xs font-bold">SOLD — نفدت الكمية</span>` : ''}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
+          <!-- Left Visual Presentation Slide -->
+          <div class="lg:col-span-5 ppt-item-1">
+            <div class="relative h-64 sm:h-80 rounded-[1.75rem] bg-gradient-to-br from-zahya-beige via-white to-zahya-roseLight border-2 border-zahya-rose/40 flex flex-col items-center justify-center p-6 shadow-xl overflow-hidden">
+              <svg viewBox="0 0 120 130" class="w-40 h-40 sm:w-48 sm:h-48 drop-shadow-lg animate-float">
+                <path d="M60 12 C60 6, 68 6, 68 12 C68 16, 60 18, 60 23" fill="none" stroke="#231C1A" stroke-width="3" stroke-linecap="round"/>
+                <path d="M32 34 L60 23 L88 34 L102 58 L86 66 L80 50 L80 115 L40 115 L40 50 L34 66 L18 58 Z" fill="#D9A7A0" stroke="#231C1A" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M52 27 L60 40 L68 27" fill="none" stroke="#FAF3EC" stroke-width="2.5"/>
+              </svg>
+              <span class="mt-3 px-3 py-1 rounded-full bg-white/90 text-zahya-charcoal font-mono text-xs font-bold shadow-sm">${p.id} • ${p.category}</span>
+
+              ${p.discount > 0 && !p.sold ? `
+                <span class="absolute top-4 right-4 px-3.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-black shadow-md">
+                  خصم خاص ${p.discount}%
+                </span>
+              ` : ''}
+
+              ${p.sold ? `
+                <div class="sold-stamp absolute inset-x-6 top-1/2 -translate-y-1/2 py-2 text-center font-black text-2xl sm:text-3xl rounded-xl pointer-events-none">
+                  SOLD
+                </div>
+              ` : ''}
+            </div>
           </div>
 
-          <h3 class="font-amiri text-3xl font-bold text-zahya-charcoal">${p.name}</h3>
-          <p class="text-sm text-zahya-charcoal/80 leading-relaxed">${p.description}</p>
-
-          <div class="bg-white rounded-2xl p-4 border border-zahya-rose/30 space-y-2 text-xs">
-            <div><strong class="text-zahya-roseDark">نوع القماش والخامة:</strong> ${p.fabric}</div>
-            <div><strong class="text-zahya-roseDark">الألوان المتوفرة:</strong> ${(p.colors || ['كشمير']).join(' • ')}</div>
-          </div>
-
-          <div>
-            <span class="block text-xs font-bold mb-2">اختاري المقاس المطلوب:</span>
-            <div class="flex flex-wrap gap-2">${sizesHtml}</div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-zahya-rose/30">
-            <div>
-              <span class="text-xs text-zahya-charcoal/60 block">السعر النهائي:</span>
-              <span class="text-2xl font-black text-zahya-charcoal">${finalPrice.toLocaleString()} ج.م</span>
-              ${p.discount > 0 ? `<span class="text-xs text-gray-400 line-through mr-2">${p.price.toLocaleString()} ج.م</span>` : ''}
+          <!-- Right PowerPoint-Style Animated Details Slide -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="ppt-item-1">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="px-3 py-1 rounded-full bg-zahya-roseLight text-zahya-roseDark text-xs font-bold">${p.category}</span>
+                ${p.sold ? `<span class="px-3 py-1 rounded-full bg-red-600 text-white text-xs font-bold">SOLD — نفدت الكمية</span>` : `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">متاح للطلب الآن</span>`}
+              </div>
+              <h3 class="font-amiri text-3xl sm:text-4xl font-bold text-zahya-charcoal leading-tight">${p.name}</h3>
             </div>
 
-            ${p.sold ? `
-              <button disabled class="px-6 py-3 rounded-2xl bg-gray-300 text-gray-600 font-bold text-sm cursor-not-allowed">
-                القطعة مباعة بالكامل (SOLD)
-              </button>
-            ` : `
-              <button onclick="addProductToCart('${p.id}')" class="btn-zahya px-6 py-3.5 rounded-2xl bg-zahya-charcoal text-white font-bold text-sm flex items-center gap-2 shadow-lg">
-                <i class="fa-solid fa-bag-shopping text-zahya-rose"></i>
-                <span>أضيفي للحقيبة</span>
-              </button>
-            `}
+            <!-- Live Typewriter Description Box -->
+            <div class="ppt-item-2 bg-white/90 rounded-2xl p-4 sm:p-5 border border-zahya-rose/40 shadow-sm min-h-[96px]">
+              <span class="text-[11px] font-bold text-zahya-roseDark block mb-1.5">
+                <i class="fa-solid fa-pen-nib ml-1"></i> مواصفات وتفاصيل القطعة:
+              </span>
+              <p id="pptTypewriterDesc" class="text-sm sm:text-base text-zahya-charcoal/90 leading-relaxed font-medium"></p>
+            </div>
+
+            <!-- Fabric & Colors Slide Block -->
+            <div class="ppt-item-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="bg-white/80 rounded-2xl p-3.5 border border-zahya-rose/30">
+                <span class="text-zahya-roseDark font-bold block mb-0.5">نوع القماش والخامة:</span>
+                <span class="text-zahya-charcoal font-semibold">${p.fabric}</span>
+              </div>
+              <div class="bg-white/80 rounded-2xl p-3.5 border border-zahya-rose/30">
+                <span class="text-zahya-roseDark font-bold block mb-0.5">الألوان المتوفرة:</span>
+                <span class="text-zahya-charcoal font-semibold">${(p.colors || ['كشمير']).join(' • ')}</span>
+              </div>
+            </div>
+
+            <!-- Size Selector & Purchase Slide Block -->
+            <div class="ppt-item-4 space-y-4 pt-2">
+              <div>
+                <span class="block text-xs font-bold mb-2">اختاري المقاس المطلوب:</span>
+                <div class="flex flex-wrap gap-2">${sizesHtml}</div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-zahya-rose/30">
+                <div>
+                  <span class="text-xs text-zahya-charcoal/60 block">السعر النهائي:</span>
+                  <span class="text-2xl sm:text-3xl font-black text-zahya-charcoal">${finalPrice.toLocaleString()} ج.م</span>
+                  ${p.discount > 0 ? `<span class="text-sm text-gray-400 line-through mr-2">${p.price.toLocaleString()} ج.م</span>` : ''}
+                </div>
+
+                ${p.sold ? `
+                  <button disabled class="px-6 py-3.5 rounded-2xl bg-gray-300 text-gray-600 font-bold text-sm cursor-not-allowed">
+                    القطعة مباعة بالكامل (SOLD)
+                  </button>
+                ` : `
+                  <button onclick="addProductToCart('${p.id}')" class="btn-zahya px-7 py-4 rounded-2xl bg-zahya-charcoal text-white font-bold text-sm flex items-center gap-2.5 shadow-xl">
+                    <i class="fa-solid fa-bag-shopping text-zahya-rose"></i>
+                    <span>أضيفي القطعة للحقيبة</span>
+                  </button>
+                `}
+              </div>
+            </div>
           </div>
         </div>
       `;
+
       document.getElementById('productDetailModal').classList.remove('hidden');
       playChimeTone(640, 0.08);
+      setTimeout(() => startLiveTypewriter('pptTypewriterDesc', p.description, 20), 220);
     }
 
     function closeProductDetailModal() {
+      if (typewriterTimerId) {
+        clearInterval(typewriterTimerId);
+        typewriterTimerId = null;
+      }
       document.getElementById('productDetailModal').classList.add('hidden');
     }
 
@@ -1966,12 +1917,72 @@
     }
 
     /* =====================================================================
-       10. CUSTOMER ACCOUNT, INVOICES & LUCKY CARD
+       10. CUSTOMER ACCOUNT (RETURNING LOGIN + REGISTER), INVOICES & LUCKY CARD
     ===================================================================== */
     function updateHeaderAccountUI() {
       const label = document.getElementById('headerAccountLabel');
       if (!label) return;
       label.textContent = state.customer ? state.customer.name.split(' ')[0] : 'حسابي / دخول';
+    }
+
+    function switchCustomerAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('customerSignInForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('customerRegisterForm').classList.toggle('hidden', isLogin);
+
+      document.getElementById('authModeBtn-login').className = isLogin
+        ? 'py-2.5 rounded-xl text-xs font-bold bg-zahya-charcoal text-white shadow-sm transition-all'
+        : 'py-2.5 rounded-xl text-xs font-bold text-zahya-charcoal transition-all';
+
+      document.getElementById('authModeBtn-register').className = !isLogin
+        ? 'py-2.5 rounded-xl text-xs font-bold bg-zahya-charcoal text-white shadow-sm transition-all'
+        : 'py-2.5 rounded-xl text-xs font-bold text-zahya-charcoal transition-all';
+    }
+
+    function loginExistingCustomer(e) {
+      e.preventDefault();
+      const raw = document.getElementById('custLoginIdentifier').value.trim().toLowerCase();
+      if (!raw) return;
+
+      const list = Array.isArray(state.customersList) ? state.customersList : [];
+      let matched = list.find(
+        c => (c.email && c.email.toLowerCase() === raw) || (c.phone && c.phone.trim() === raw)
+      );
+
+      if (!matched) {
+        const pastOrder = state.orders.find(
+          o => (o.customerEmail && o.customerEmail.toLowerCase() === raw) || (o.customerPhone && o.customerPhone.trim() === raw)
+        );
+        if (pastOrder) {
+          matched = {
+            uid: 'cust_' + Date.now(),
+            name: pastOrder.customerName,
+            email: pastOrder.customerEmail || `${pastOrder.customerPhone}@zahya.com`,
+            phone: pastOrder.customerPhone,
+            dob: '2000-01-01',
+            gender: 'أنثى'
+          };
+          list.push(matched);
+          state.customersList = list;
+        }
+      }
+
+      if (!matched) {
+        showToast('لم يتم العثور على حساب بهذا الإيميل أو الرقم. يمكنك إنشاء حساب جديد بسهولة!', 'error');
+        switchCustomerAuthMode('register');
+        if (raw.includes('@')) {
+          document.getElementById('custProfEmail').value = raw;
+        } else {
+          document.getElementById('custProfPhone').value = raw;
+        }
+        return;
+      }
+
+      state.customer = matched;
+      saveState();
+      updateHeaderAccountUI();
+      openCustomerAccountModal();
+      showToast(`أهلاً بعودتك يا ${matched.name}! تم استرجاع حسابك وفواتيرك.`, 'success');
     }
 
     function openCustomerAccountModal() {
@@ -1983,6 +1994,8 @@
       } else {
         document.getElementById('customerLoginSection').classList.remove('hidden');
         document.getElementById('customerDashboardSection').classList.add('hidden');
+        const hasRegisteredAccounts = Array.isArray(state.customersList) && state.customersList.length > 0;
+        switchCustomerAuthMode(hasRegisteredAccounts ? 'login' : 'register');
       }
       attachKineticTyping();
     }
@@ -1993,7 +2006,7 @@
 
     function saveCustomerProfile(e) {
       e.preventDefault();
-      state.customer = {
+      const profile = {
         uid: 'cust_' + Date.now(),
         name: document.getElementById('custProfName').value.trim(),
         email: document.getElementById('custProfEmail').value.trim().toLowerCase(),
@@ -2001,6 +2014,18 @@
         dob: document.getElementById('custProfDob').value,
         gender: document.getElementById('custProfGender').value
       };
+
+      if (!Array.isArray(state.customersList)) state.customersList = [];
+      const existingIdx = state.customersList.findIndex(
+        c => c.email === profile.email || c.phone === profile.phone
+      );
+      if (existingIdx !== -1) {
+        state.customersList[existingIdx] = profile;
+      } else {
+        state.customersList.push(profile);
+      }
+
+      state.customer = profile;
       saveState();
       updateHeaderAccountUI();
       openCustomerAccountModal();
@@ -2578,8 +2603,10 @@
 
     function applyBrandingToDOM() {
       document.title = state.branding.title;
-      document.getElementById('brandTitleDisplay').textContent = state.branding.title;
-      document.getElementById('footerBrandName').textContent = state.branding.title;
+      const brandTitleEl = document.getElementById('brandTitleDisplay');
+      if (brandTitleEl) brandTitleEl.textContent = state.branding.title;
+      const footerBrandEl = document.getElementById('footerBrandName');
+      if (footerBrandEl) footerBrandEl.textContent = state.branding.title;
 
       if (state.branding.bgColor) document.body.style.backgroundColor = state.branding.bgColor;
       if (state.branding.fontScale) document.documentElement.style.fontSize = state.branding.fontScale;
@@ -2615,8 +2642,10 @@
 
       if (state.branding.customIcon) {
         updateBrowserFavicon(state.branding.customIcon);
-        document.getElementById('headerLogoContainer').innerHTML =
-          `<img src="${state.branding.customIcon}" alt="Logo" class="w-full h-full object-contain rounded-xl" />`;
+        const headerLogoEl = document.getElementById('headerLogoContainer');
+        if (headerLogoEl) {
+          headerLogoEl.innerHTML = `<img src="${state.branding.customIcon}" alt="Logo" class="w-full h-full object-contain rounded-xl" />`;
+        }
       } else {
         updateBrowserFavicon(null);
       }
@@ -2827,7 +2856,6 @@
         initEgyptGovernorates();
         updateHeaderAccountUI();
         renderHangersRack();
-        bindAtelierSwipeGestures();
         renderPublicSocialLinks();
         renderCart();
         attachKineticTyping();
