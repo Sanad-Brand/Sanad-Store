@@ -1213,7 +1213,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       } else {
         order.id = generateOrderCode();
         const { error } = await supabaseClient.from('orders').insert({ order_code: order.id, data: order, status: order.status });
-        if (error) { console.error('Order insert failed:', error); showToast('تعذر إرسال الطلب وحفظه. لم يتم مسح الحقيبة؛ حاولي مرة أخرى.', 'error'); return; }
+        if (error) { console.error('Order insert failed:', error); showToast('فشل حفظ الطلب: ' + (error.message || error.code || 'خطأ غير معروف'), 'error'); return; }
         state.orders.unshift(order); state.analytics.orders += 1;
         if (state.automation.adminAlertEnabled) state.emailLogs.unshift({ time: ts, to: state.automation.adminAlertEmail, subject: `أوردر جديد #${order.id} بقيمة ${t.total} ج.م` });
         showToast(`تم استلام أوردرك #${order.id} بنجاح!`, 'success');
