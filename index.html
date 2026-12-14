@@ -448,7 +448,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         </div>
         <form id="staffEmailForm" onsubmit="requestStaffOtp(event)" class="space-y-4">
           <div><label class="lbl-d" for="staffUsernameInput">البريد الإلكتروني للإدارة</label><input type="email" id="staffUsernameInput" required autocomplete="username" placeholder="admin@example.com" class="inp-d !py-3 !text-sm" /></div>
-          <button id="staffSendOtpButton" type="submit" class="btn-zahya w-full py-3.5 rounded-2xl bg-gradient-to-l from-zahya-rose to-zahya-gold text-zahya-charcoal font-black text-sm shadow-lg">إرسال رمز التحقق إلى بريدي</button>
+          <div><label class="lbl-d" for="staffPasswordInput">كلمة مرور الإدارة</label><input type="password" id="staffPasswordInput" required autocomplete="current-password" placeholder="كلمة المرور" class="inp-d !py-3 !text-sm" /></div>
+          <button id="staffSendOtpButton" type="submit" class="btn-zahya w-full py-3.5 rounded-2xl bg-gradient-to-l from-zahya-rose to-zahya-gold text-zahya-charcoal font-black text-sm shadow-lg">تحقق من كلمة المرور وأرسل الرمز</button>
         </form>
         <form id="staffOtpForm" onsubmit="verifyStaffOtp(event)" class="hidden space-y-4 mt-5">
           <div class="text-center"><div class="text-3xl mb-2">✉️</div><p class="text-xs text-zahya-beige/80">أدخل رمز التحقق المكوّن من 6 أرقام المرسل إلى بريد الإدارة.</p></div>
@@ -1524,7 +1525,14 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     window.addEventListener('hashchange', checkStaffHashRoute);
     function exitStaffPortal() { history.replaceState(null, '', window.location.pathname + window.location.search); document.getElementById('staffPortalOverlay').classList.add('hidden'); }
 
-    let pendingStaffOtpEmail = '', staffOtpLastSentAt = 0, staffOtpBusy = false;
+    let pendingStaffOtpEmail = '', pendingStaffOtpPassword = '', pendingStaffOtpChallenge = '', staffOtpLastSentAt = 0, staffOtpBusy = false;
+    const ADMIN_OTP_FUNCTION_URL = SUPABASE_URL + '/functions/v1/admin-email-otp';
+    async function callAdminOtpFunction(payload) {
+      const response = await fetch(ADMIN_OTP_FUNCTION_URL, {method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify(payload)});
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok || result.error) throw new Error(result.error || 'تعذر إتمام التحقق.');
+      return result;
+    }
     function staffOtpInputs() { return [...document.querySelectorAll('#staffOtpPuzzle [data-otp-index]')]; }
     function staffOtpDigitInput(input) {
       input.value = input.value.replace(/\\D/g,'').slice(-1);
@@ -1542,19 +1550,20 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     async function requestStaffOtp(e) {
       e.preventDefault(); if(staffOtpBusy)return;
       const email=document.getElementById('staffUsernameInput').value.trim().toLowerCase();
+      const password=document.getElementById('staffPasswordInput').value;
       if(email!=='medoatlm83@gmail.com'){showToast('البريد الإلكتروني غير مصرح له بدخول الإدارة.','error');return;}
+      if(!password){showToast('اكتب كلمة مرور الإدارة أولاً.','error');return;}
       staffOtpBusy=true;const btn=document.getElementById('staffSendOtpButton');btn.disabled=true;
       try {
-        const {error}=await supabaseClient.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
-        if(error)throw error;
-        pendingStaffOtpEmail=email;staffOtpLastSentAt=Date.now();
+        const result=await callAdminOtpFunction({action:'request',email,password});
+        pendingStaffOtpEmail=email;pendingStaffOtpPassword=password;pendingStaffOtpChallenge=result.challengeId;staffOtpLastSentAt=Date.now();
         document.getElementById('staffOtpForm').classList.remove('hidden');
         document.getElementById('staffEmailForm').classList.add('hidden');
         staffOtpInputs().forEach(x=>x.value='');staffOtpInputs()[0]?.focus();
         showToast('تم إرسال رمز التحقق إلى بريد الإدارة.','success');
       } catch(err) {
         console.error('Admin OTP request failed:',err);
-        showToast('تعذر إرسال رمز التحقق. تأكد من إعداد البريد وقالب OTP في Supabase ثم حاول مجددًا.','error');
+        showToast(err.message || 'تعذر إرسال رمز التحقق. راجع إعدادات خدمة البريد وحاول مجددًا.','error');
       } finally {staffOtpBusy=false;btn.disabled=false;}
     }
     async function resendStaffOtp() {
@@ -1569,8 +1578,9 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       if(token.length!==6){showToast('أدخل أرقام التحقق الستة كاملة.','error');return;}
       staffOtpBusy=true;const btn=document.getElementById('staffVerifyOtpButton');btn.disabled=true;
       try {
-        const {data,error}=await supabaseClient.auth.verifyOtp({email:pendingStaffOtpEmail,token,type:'email'});
-        if(error||!data.user)throw error||new Error('OTP verification failed');
+        await callAdminOtpFunction({action:'verify',email:pendingStaffOtpEmail,challengeId:pendingStaffOtpChallenge,code:token});
+        const {data,error}=await supabaseClient.auth.signInWithPassword({email:pendingStaffOtpEmail,password:pendingStaffOtpPassword});
+        if(error||!data.user)throw error||new Error('Password sign-in failed');
         if((data.user.email||'').toLowerCase()!=='medoatlm83@gmail.com')throw new Error('Unauthorized admin account');
         const {data:isAdmin,error:roleError}=await supabaseClient.rpc('is_admin');
         if(roleError||isAdmin!==true)throw new Error('This account is not registered as an administrator');
@@ -1579,14 +1589,14 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         state.currentAdmin=found;
         sessionStorage.setItem('zahya_logged_admin',found.username);
         sessionStorage.setItem('zahya_admin_login_at',String(Date.now()));
-        pendingStaffOtpEmail='';
+        pendingStaffOtpEmail='';pendingStaffOtpPassword='';pendingStaffOtpChallenge='';document.getElementById('staffPasswordInput').value='';
         await loadSharedProducts();await loadSharedOrders();
         recordAdminAction('تسجيل دخول موثق بالبريد','تم التحقق من رمز OTP لحساب الإدارة.');
         showStaffDashboard();
       } catch(err) {
         console.error('Admin OTP verification failed:',err);
-        await supabaseClient.auth.signOut();
-        showToast('رمز التحقق غير صحيح أو انتهت صلاحيته، أو أن الحساب غير مصرح له. اطلب رمزًا جديدًا.','error');
+        await supabaseClient.auth.signOut();pendingStaffOtpPassword='';pendingStaffOtpChallenge='';
+        showToast(err.message || 'رمز التحقق غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا.','error');
         const card=document.querySelector('#staffLoginView > div');
         if(card){card.classList.remove('shake-error');void card.offsetWidth;card.classList.add('shake-error');}
       } finally {staffOtpBusy=false;btn.disabled=false;}
