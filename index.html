@@ -37,7 +37,21 @@
       } }
     };
   </script>
+<!-- Supabase Connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+  const SUPABASE_URL = 'https://zvecvgfezdvmsovtkoa.supabase.co';
+
+  const SUPABASE_ANON_KEY = 'sb_publishable_MLDQkfxLxLssg9sWq6rRGw_2ADHcKbz';
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  console.log('ZAHYA Supabase Connected');
+</script>
   <style>
     * { box-sizing: border-box; }
     body { font-family:'Cairo',sans-serif; background-color:#FAF3EC; color:#231C1A; overflow-x:hidden; -webkit-tap-highlight-color:transparent; }
