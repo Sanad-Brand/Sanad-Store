@@ -1232,10 +1232,24 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         if (error) { console.error('Order insert failed:', error); showToast('فشل حفظ الطلب: ' + (error.message || error.code || 'خطأ غير معروف'), 'error'); return; }
         state.orders.unshift(order); state.analytics.orders += 1;
         const emailVars = {
-          order_id: order.id, customer_name: order.customerName, customer_email: order.customerEmail,
-          customer_phone: order.customerPhone,
-          order_items: order.items.map(item => `${item.name} × ${item.qty} — ${(Number(item.price) * Number(item.qty)).toLocaleString('en-US')} EGP`).join('\n'),
-          total: Number(order.total).toLocaleString('en-US'), order_status: order.status
+          order_id: order.id,
+          customer_name: order.customerName || 'عميل زاهية',
+          customer_email: order.customerEmail || '',
+          customer_phone: order.customerPhone || '',
+          order_date: order.exactTimestamp || ts,
+          order_status: order.status || 'قيد المراجعة',
+          payment_method: order.payment || '—',
+          governorate: order.governorate || '',
+          city: order.city || '',
+          street: order.street || '',
+          customer_address: [order.governorate, order.city, order.street].filter(Boolean).join(' - '),
+          order_items: order.items.map((item, index) => `${index + 1}) ${item.name} | ${item.size || 'بدون مقاس'} | كمية: ${item.qty} | سعر القطعة: ${Number(item.price).toLocaleString('en-US')} ج.م | الإجمالي: ${(Number(item.price) * Number(item.qty)).toLocaleString('en-US')} ج.م`).join('\\n'),
+          subtotal: Number(order.subtotal || 0).toLocaleString('en-US'),
+          discount: Number(order.discount || 0).toLocaleString('en-US'),
+          promo_code: order.promoCode || '—',
+          shipping: Number(order.shipping || 0).toLocaleString('en-US'),
+          total: Number(order.total || 0).toLocaleString('en-US'),
+          customer_notes: order.notes || 'لا توجد ملاحظات'
         };
         const mailJobs = [];
         if (order.customerEmail && order.customerEmail !== 'guest@zahya.com') {
