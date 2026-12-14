@@ -482,8 +482,6 @@
 
       <div class="flex items-center gap-3 text-xs text-zahya-beige/50">
         <button onclick="openCustomizeModal()" class="hover:text-zahya-rose transition-colors">طلب تفصيل خاص</button>
-        <span>•</span>
-        <a href="#Staff" onclick="triggerStaffHash()" class="hover:text-zahya-rose transition-colors">بوابة الإدارة</a>
       </div>
     </div>
   </footer>
@@ -1008,6 +1006,9 @@
           <button onclick="switchAdminTab('staff')" data-tab="staff" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-zahya-espresso text-zahya-beige border border-zahya-rose/20">
             <i class="fa-solid fa-user-shield ml-1.5"></i> صلاحيات الأدمنز (RBAC)
           </button>
+          <button onclick="switchAdminTab('audit')" data-tab="audit" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-zahya-espresso text-zahya-beige border border-zahya-rose/20">
+            <i class="fa-solid fa-file-export ml-1.5 text-emerald-400"></i> سجل حركات الأدمنز (Owner)
+          </button>
           <button onclick="switchAdminTab('cloud')" data-tab="cloud" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-zahya-espresso text-zahya-beige border border-zahya-rose/20">
             <i class="fa-solid fa-cloud-bolt ml-1.5 text-zahya-gold"></i> ربط Google Auth والسحابة
           </button>
@@ -1428,6 +1429,44 @@
         </div>
 
         <!-- =========================================================
+             TAB 4B: OWNER-ONLY ADMIN AUDIT LOG & EXPORT
+        ========================================================= -->
+        <div id="tab-audit" class="hidden admin-tab-panel pb-16">
+          <div class="bg-zahya-espresso border border-zahya-rose/25 rounded-3xl p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-amiri text-2xl font-bold text-white">سجل رقابة وحركات الأدمنز (حصري للمالك)</h3>
+                <p class="text-xs text-zahya-beige/65 mt-1">يتم تسجيل كل حركة أو تعديل يقوم به أي أدمن باسمه ورتبته والتوقيت الدقيق، ويمكنك تصدير التقرير الكامل.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportAdminAuditCSV()" class="btn-zahya px-4 py-2.5 rounded-xl bg-emerald-500 text-zahya-charcoal font-black text-xs flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-excel"></i> تصدير Excel / CSV
+                </button>
+                <button onclick="exportAdminAuditJSON()" class="btn-zahya px-4 py-2.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-black text-xs flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-code"></i> تصدير JSON
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-zahya-rose/20 bg-zahya-charcoal/80">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-zahya-espresso text-zahya-rose border-b border-zahya-rose/20">
+                  <tr>
+                    <th class="p-3">التاريخ والوقت</th>
+                    <th class="p-3">الأدمن المنفذ</th>
+                    <th class="p-3">نوع الحركة</th>
+                    <th class="p-3">تفاصيل العملية</th>
+                  </tr>
+                </thead>
+                <tbody id="adminAuditTableBody" class="divide-y divide-white/5 text-zahya-beige">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- =========================================================
              TAB 5: REAL FIREBASE GOOGLE OAUTH & CLOUD DATABASE CONFIG
         ========================================================= -->
         <div id="tab-cloud" class="hidden admin-tab-panel pb-16">
@@ -1627,9 +1666,10 @@
           username: 'Mohamed Gamal',
           password: '09009090',
           role: 'owner',
-          permissions: ['orders', 'products', 'promos', 'messaging', 'branding', 'social', 'staff', 'cloud']
+          permissions: ['orders', 'products', 'promos', 'messaging', 'branding', 'social', 'staff', 'audit', 'cloud']
         }
       ],
+      adminAuditLogs: [],
       currentAdmin: null,
       analytics: {
         dateKey: new Date().toDateString(),
@@ -1658,6 +1698,7 @@
           social: { ...DEFAULT_STATE.social, ...(saved.social || {}) },
           analytics: { ...DEFAULT_STATE.analytics, ...(saved.analytics || {}) },
           admins: saved.admins && saved.admins.length ? saved.admins : DEFAULT_STATE.admins,
+          adminAuditLogs: Array.isArray(saved.adminAuditLogs) ? saved.adminAuditLogs : [],
           currentAdmin: loggedAdmin
         };
       } catch (e) {
@@ -1670,6 +1711,23 @@
         const toSave = { ...state, currentAdmin: null };
         localStorage.setItem('zahya_erp_state_v3', JSON.stringify(toSave));
       } catch (e) {}
+    }
+
+    function recordAdminAction(actionType, details) {
+      const actor = state.currentAdmin;
+      if (!actor) return;
+      state.adminAuditLogs.unshift({
+        id: 'act_' + Date.now(),
+        timestamp: formatExactArabicTimestamp(Date.now()),
+        isoTime: new Date().toISOString(),
+        adminName: actor.username,
+        adminRole: actor.role === 'owner' ? 'Owner (المالك)' : 'Staff Admin',
+        actionType,
+        details
+      });
+      state.adminAuditLogs = state.adminAuditLogs.slice(0, 500);
+      saveState();
+      renderAdminAuditTable();
     }
 
     /* =====================================================================
@@ -1782,10 +1840,13 @@
     ===================================================================== */
     function checkAndTrackDailyAnalytics() {
       const todayKey = new Date().toDateString();
+      const isStaffRoute = window.location.hash.toLowerCase() === '#staff' || Boolean(state.currentAdmin);
+
       if (state.analytics.dateKey !== todayKey) {
-        state.analytics = { dateKey: todayKey, visits: 1, orders: 0 };
-      } else {
+        state.analytics = { dateKey: todayKey, visits: isStaffRoute ? 0 : 1, orders: 0 };
+      } else if (!isStaffRoute && !sessionStorage.getItem('zahya_customer_visit_counted')) {
         state.analytics.visits += 1;
+        sessionStorage.setItem('zahya_customer_visit_counted', '1');
       }
       saveState();
       updateAnalyticsUI();
@@ -2552,12 +2613,13 @@
         firebaseAuthInstance = firebase.auth();
         firebaseDbInstance = firebase.firestore();
 
-        if (badge) {
-          badge.textContent = 'متصل بـ Google OAuth والسحابة (tayaran-abfd6)';
-          badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-        }
+        // Listen to real Google Auth session state & Redirect results
+        firebaseAuthInstance.getRedirectResult().then((res) => {
+          if (res && res.user) {
+            showToast(`تم تسجيل الدخول بحساب Google بنجاح (${res.user.email})`, 'success');
+          }
+        }).catch(() => {});
 
-        // Listen to real Google Auth session state
         firebaseAuthInstance.onAuthStateChanged(async (user) => {
           if (user) {
             let extraData = {};
@@ -2635,21 +2697,24 @@
 
     async function signInWithRealGoogle() {
       if (!firebaseAuthInstance) {
-        showToast('يرجى إدخال بياناتك الحقيقية في الخانات بالأسفل، أو تفعيل مفاتيح Firebase من لوحة الأدمن (#Staff > ربط Google Auth) لفتح نافذة Google الرسمية.', 'info');
+        showToast('يرجى تفعيل مفاتيح Firebase من لوحة الأدمن لفتح نافذة Google الرسمية.', 'info');
         document.getElementById('custProfName').focus();
         return;
       }
 
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
       try {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
         const result = await firebaseAuthInstance.signInWithPopup(provider);
         const user = result.user;
 
         let savedProfile = {};
         if (firebaseDbInstance) {
-          const snap = await firebaseDbInstance.collection('customers').doc(user.uid).get();
-          if (snap.exists) savedProfile = snap.data();
+          try {
+            const snap = await firebaseDbInstance.collection('customers').doc(user.uid).get();
+            if (snap.exists) savedProfile = snap.data();
+          } catch (dbErr) {}
         }
 
         state.customer = {
@@ -2675,7 +2740,17 @@
           showToast(`تم تسجيل الدخول بحساب Google بنجاح (${state.customer.email})`, 'success');
         }
       } catch (err) {
-        showToast('تعذر إتمام تسجيل الدخول بـ Google: ' + (err.message || 'حاولي مرة أخرى'), 'error');
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          try {
+            await firebaseAuthInstance.signInWithRedirect(provider);
+            return;
+          } catch (redirErr) {}
+        }
+        if (err && err.code === 'auth/unauthorized-domain') {
+          showToast(`الدومين الحالي (${window.location.hostname}) غير مضاف في Authorized Domains داخل Firebase Console > Authentication > Settings.`, 'error');
+        } else {
+          showToast('تعذر إتمام تسجيل الدخول بـ Google: ' + (err.message || 'تأكدي من تفعيل Google Sign-in في Firebase'), 'error');
+        }
       }
     }
 
@@ -3037,11 +3112,13 @@
 
       state.currentAdmin = found;
       sessionStorage.setItem('zahya_logged_admin', JSON.stringify(found));
+      recordAdminAction('تسجيل دخول للنظام', `دخول لوحة الإدارة بحساب ${found.username}`);
       showToast(`أهلاً بك يا ${found.username} في نظام زَاهِيَة`, 'success');
       showStaffDashboard();
     }
 
     function logoutStaff() {
+      recordAdminAction('تسجيل خروج', `خروج من لوحة الإدارة`);
       state.currentAdmin = null;
       sessionStorage.removeItem('zahya_logged_admin');
       document.getElementById('staffDashboardView').classList.add('hidden');
@@ -3081,6 +3158,7 @@
       renderEmailDispatchLog();
       renderAdminProductsList();
       renderStaffAccountsList();
+      renderAdminAuditTable();
       updateAnalyticsUI();
       attachKineticTyping();
     }
@@ -3088,8 +3166,8 @@
     function switchAdminTab(tabName) {
       const admin = state.currentAdmin;
       if (admin && admin.role !== 'owner') {
-        if (tabName === 'staff') {
-          showToast('صلاحية إضافة الأدمنز متاحة للمالك (Owner) فقط!', 'error');
+        if (tabName === 'staff' || tabName === 'audit') {
+          showToast('هذه الصلاحية متاحة للمالك (Mohamed Gamal) فقط!', 'error');
           return;
         }
         if (!admin.permissions.includes(tabName)) {
@@ -3158,13 +3236,17 @@
     function updateAdminOrderStatus(orderId, newStatus) {
       const ord = state.orders.find(o => o.id === orderId);
       if (!ord) return;
+      const oldStatus = ord.status;
       ord.status = newStatus;
+      recordAdminAction('تحديث حالة أوردر', `تغيير حالة الأوردر #${ord.orderNumber} من "${oldStatus}" إلى "${newStatus}"`);
       saveState();
       showToast(`تم تحديث حالة الأوردر ${ord.orderNumber} إلى "${newStatus}"`, 'success');
     }
 
     function deleteAdminOrder(orderId) {
+      const ord = state.orders.find(o => o.id === orderId);
       state.orders = state.orders.filter(o => o.id !== orderId);
+      recordAdminAction('حذف أوردر', `حذف الأوردر #${ord ? ord.orderNumber : orderId}`);
       saveState();
       renderAdminOrdersList();
       showToast('تم حذف الأوردر', 'info');
@@ -3181,6 +3263,7 @@
         return;
       }
       state.promos.unshift({ code, type, value, active: true });
+      recordAdminAction('إضافة كود خصم', `إنشاء كود ${code} بقيمة ${value}${type === 'percent' ? '%' : ' ج.م'}`);
       saveState();
       renderAdminPromoCodesList();
       e.target.reset();
@@ -3189,6 +3272,7 @@
 
     function deleteAdminPromoCode(code) {
       state.promos = state.promos.filter(p => p.code !== code);
+      recordAdminAction('حذف كود خصم', `حذف الكود ${code}`);
       saveState();
       renderAdminPromoCodesList();
       showToast(`تم حذف كود الخصم ${code}`, 'info');
@@ -3312,9 +3396,11 @@
       if (editId) {
         const idx = state.products.findIndex(p => p.id === editId);
         if (idx !== -1) state.products[idx] = productData;
+        recordAdminAction('تعديل منتج', `تعديل القطعة "${productData.name}" (${productData.code}) - السعر: ${productData.price} ج.م`);
         showToast('تم تحديث بيانات القطعة على الاستاند بنجاح!', 'success');
       } else {
         state.products.unshift(productData);
+        recordAdminAction('إضافة منتج جديد', `إضافة القطعة "${productData.name}" (${productData.code}) - السعر: ${productData.price} ج.م`);
         showToast('تم تعليق القطعة الجديدة على شماعات المتجر!', 'success');
       }
 
@@ -3350,7 +3436,9 @@
     }
 
     function deleteAdminProduct(id) {
+      const p = state.products.find(item => item.id === id);
       state.products = state.products.filter(p => p.id !== id);
+      recordAdminAction('حذف منتج', `حذف القطعة "${p ? p.name : id}"`);
       saveState();
       renderAdminProductsList();
       renderHangersRack();
@@ -3426,6 +3514,7 @@
         state.branding.customIcon = pendingCustomIconDataUrl;
         pendingCustomIconDataUrl = null;
       }
+      recordAdminAction('تعديل هوية الموقع', `تغيير اسم/أيقونة الموقع إلى "${state.branding.title}"`);
       saveState();
       applyBrandingToDOM();
       showToast('تم تحديث اسم الموقع وأيقونة المتصفح بنجاح!', 'success');
@@ -3456,6 +3545,7 @@
         tt: { url: document.getElementById('socTtUrl').value.trim(), show: document.getElementById('socTtShow').checked },
         gm: { url: document.getElementById('socGmUrl').value.trim(), show: document.getElementById('socGmShow').checked }
       };
+      recordAdminAction('تحديث روابط السوشيال', 'تعديل روابط أو ظهور منصات التواصل الاجتماعي');
       saveState();
       renderPublicSocialLinks();
       showToast('تم تحديث روابط التواصل في واجهة العميل!', 'success');
@@ -3498,6 +3588,7 @@
       }
 
       state.admins.push({ username, password, role: 'staff', permissions });
+      recordAdminAction('إنشاء حساب أدمن', `إضافة المشرف "${username}" بصلاحيات: ${permissions.join(', ')}`);
       saveState();
       renderStaffAccountsList();
       e.target.reset();
@@ -3506,9 +3597,71 @@
 
     function deleteSubAdmin(username) {
       state.admins = state.admins.filter(a => a.username !== username);
+      recordAdminAction('حذف حساب أدمن', `حذف حساب المشرف "${username}"`);
       saveState();
       renderStaffAccountsList();
       showToast('تم حذف حساب المشرف', 'info');
+    }
+
+    function renderAdminAuditTable() {
+      const tbody = document.getElementById('adminAuditTableBody');
+      if (!tbody) return;
+      if (!state.adminAuditLogs || state.adminAuditLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-zahya-beige/50">لا توجد حركات مسجلة للأدمنز بعد.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.adminAuditLogs.map(log => `
+        <tr class="hover:bg-white/5 transition-colors">
+          <td class="p-3 whitespace-nowrap text-[11px] text-zahya-beige/75">${log.timestamp}</td>
+          <td class="p-3 font-bold text-white whitespace-nowrap">${log.adminName} <span class="text-[10px] text-zahya-gold block">${log.adminRole}</span></td>
+          <td class="p-3 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full bg-zahya-rose/20 text-zahya-rose font-bold text-[11px]">${log.actionType}</span></td>
+          <td class="p-3 text-zahya-beige/90">${log.details}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportAdminAuditCSV() {
+      if (state.currentAdmin?.role !== 'owner') {
+        showToast('التصدير متاح للمالك فقط!', 'error');
+        return;
+      }
+      if (!state.adminAuditLogs.length) {
+        showToast('لا توجد حركات لتصديرها حالياً', 'info');
+        return;
+      }
+      const headers = ['التاريخ والوقت', 'اسم الأدمن', 'الرتبة', 'نوع الحركة', 'تفاصيل العملية'];
+      const rows = state.adminAuditLogs.map(l => [
+        `"${l.timestamp}"`,
+        `"${l.adminName}"`,
+        `"${l.adminRole}"`,
+        `"${l.actionType}"`,
+        `"${l.details.replace(/"/g, '""')}"`
+      ].join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ZAHYA-Admin-Audit-Log-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير سجل حركات الأدمنز بصيغة Excel / CSV بنجاح!', 'success');
+    }
+
+    function exportAdminAuditJSON() {
+      if (state.currentAdmin?.role !== 'owner') {
+        showToast('التصدير متاح للمالك فقط!', 'error');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(state.adminAuditLogs, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ZAHYA-Admin-Audit-Log-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير التقرير بصيغة JSON بنجاح!', 'success');
     }
 
     function renderStaffAccountsList() {
