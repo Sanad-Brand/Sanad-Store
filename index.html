@@ -108,6 +108,22 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     ::-webkit-scrollbar-thumb { background:#D9A7A0; border-radius:999px; }
 
     .line-clamp-1 { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+    /* Responsive layout refinements for phones, tablets and laptops */
+    html { -webkit-text-size-adjust:100%; }
+    body { width:100%; min-width:320px; overflow-x:hidden; }
+    img, video, canvas, svg { max-width:100%; }
+    input, select, textarea, button { max-width:100%; }
+    @media (max-width:640px) {
+      body { font-size:14px; }
+      main, section { max-width:100%; }
+      input, select, textarea { font-size:16px !important; }
+      button, a { touch-action:manipulation; }
+      .overflow-x-auto { -webkit-overflow-scrolling:touch; }
+      table { min-width:560px; }
+    }
+    @media (min-width:641px) and (max-width:1024px) {
+      .container, main { max-width:100%; }
+    }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 
     @media print {
@@ -858,12 +874,17 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
 
     function checkAndTrackDailyAnalytics() {
       const today = new Date().toDateString();
-      if (state.analytics.dateKey !== today) state.analytics = { dateKey: today, visits: 0, orders: 0 };
+      if (!state.analytics || state.analytics.dateKey !== today) state.analytics = { dateKey: today, visits: 0, orders: 0 };
       const isStaffRoute = window.location.hash.toLowerCase() === '#staff';
-      if (!isStaffRoute && !state.currentAdmin && !sessionStorage.getItem('zahya_customer_counted')) {
-        state.analytics.visits += 1; sessionStorage.setItem('zahya_customer_counted', '1');
+      // Count each browser/device once per day, not on every refresh or tab navigation.
+      // Use localStorage so a refresh or a new tab on the same browser won't increment again.
+      const visitorKey = 'zahya_visitor_counted_' + today;
+      if (!isStaffRoute && !state.currentAdmin && !localStorage.getItem(visitorKey)) {
+        state.analytics.visits = (Number(state.analytics.visits) || 0) + 1;
+        localStorage.setItem(visitorKey, '1');
+        saveState();
       }
-      saveState(); updateAnalyticsUI(); startMidnightResetCountdown();
+      updateAnalyticsUI(); startMidnightResetCountdown();
     }
     function updateAnalyticsUI() {
       const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
