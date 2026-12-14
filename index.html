@@ -1170,6 +1170,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const pay = document.getElementById('orderPayment'); if (pay) pay.innerHTML = getPaymentMethods().map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
     }
 
+    function generateOrderCode() {
+      const stamp = Date.now().toString(36).toUpperCase();
+      const random = Math.random().toString(36).slice(2, 6).toUpperCase();
+      return 'ORD-' + stamp + random;
+    }
+
     async function submitCustomerOrder(e) {
       e.preventDefault();
       if (!state.cart.length) { showToast('حقيبتك فارغة! أضيفي قطعة أولاً.', 'error'); return; }
@@ -1200,12 +1206,13 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         status: old ? old.status : 'قيد المراجعة'
       };
       if (old) {
-        const { error } = await supabaseClient.from('orders').update({ data: order }).eq('data->>id', old.id);
+        const { error } = await supabaseClient.from('orders').update({ data: order, status: order.status }).eq('order_code', old.id);
         if (error) { console.error('Order update failed:', error); showToast('تعذر حفظ تعديل الطلب على السيرفر. لم يتم مسح الحقيبة.', 'error'); return; }
         state.orders[state.orders.findIndex(o => o.id === old.id)] = order;
         showToast(`تم حفظ تعديلات الأوردر ${order.id}`, 'success');
       } else {
-        const { error } = await supabaseClient.from('orders').insert({ data: order });
+        order.id = generateOrderCode();
+        const { error } = await supabaseClient.from('orders').insert({ order_code: order.id, data: order, status: order.status });
         if (error) { console.error('Order insert failed:', error); showToast('تعذر إرسال الطلب وحفظه. لم يتم مسح الحقيبة؛ حاولي مرة أخرى.', 'error'); return; }
         state.orders.unshift(order); state.analytics.orders += 1;
         if (state.automation.adminAlertEnabled) state.emailLogs.unshift({ time: ts, to: state.automation.adminAlertEmail, subject: `أوردر جديد #${order.id} بقيمة ${t.total} ج.م` });
@@ -1549,7 +1556,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       if (!requireAdmin('orders')) return;
       const o = state.orders.find(x => x.id === id); if (!o) return;
       const updated = { ...o, status };
-      const { error } = await supabaseClient.from('orders').update({ data: updated }).eq('data->>id', id);
+      const { error } = await supabaseClient.from('orders').update({ data: updated, status }).eq('order_code', id);
       if (error) { console.error('Order status update failed:', error); showToast('فشل حفظ حالة الطلب على السيرفر.', 'error'); return; }
       Object.assign(o, updated); saveState(); renderAdminOrdersList();
       recordAdminAction('تحديث حالة أوردر', `تغيير حالة الأوردر #${id} إلى "${status}"`);
@@ -1572,7 +1579,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       });
     }
     function generateProductCode() {
-      const nums = state.products.map(p => Number((String(p.id || '').match(/^ZH-(\\d+)$/i) || [])[1] || 0));
+      const nums = state.products.map(p => Number((String(p.id || '').match(/^ZH-(\d+)$/i) || [])[1] || 0));
       let next = Math.max(100, ...nums) + 1;
       let code = 'ZH-' + next;
       while (state.products.some(p => String(p.id).toUpperCase() === code)) code = 'ZH-' + (++next);
@@ -1585,7 +1592,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     async function addNewProduct(e) {
       e.preventDefault(); if (!requireAdmin('products')) return;
       const form = e.target, sizes = Array.from(document.querySelectorAll('.prod-size-cb:checked')).map(cb => cb.value);
-      const code = generateProductCode();\n      document.getElementById('prodCode').value = code;
+      const code = generateProductCode();
+      document.getElementById('prodCode').value = code;
       if (state.products.some(p => p.id === code)) { showToast('كود القطعة مستخدم بالفعل!', 'error'); return; }
       let image = null; const f = document.getElementById('prodImage').files[0];
       if (f) { try { image = await compressImage(f); } catch (_) { showToast('تعذر قراءة الصورة', 'error'); return; } }
@@ -1858,9 +1866,9 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     // القراءة عامة للمنتجات المنشورة فقط؛ الكتابة الإدارية تحتاج مصادقة آمنة على الخادم.
     async function loadSharedOrders() {
       if (!state.currentAdmin) return false;
-      const { data, error } = await supabaseClient.from('orders').select('data').order('created_at', { ascending: false });
+      const { data, error } = await supabaseClient.from('orders').select('order_code, data, status').order('created_at', { ascending: false });
       if (error) { console.error('Supabase orders load failed:', error); showToast('تعذر تحميل الطلبات المشتركة.', 'error'); return false; }
-      state.orders = (data || []).map(row => row.data).filter(o => o && o.id);
+      state.orders = (data || []).map(row => ({ ...(row.data || {}), id: row.order_code, status: row.status || row.data?.status })).filter(o => o.id);
       renderAdminOrdersList(); updateAnalyticsUI(); return true;
     }
 
