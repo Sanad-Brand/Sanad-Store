@@ -1804,9 +1804,53 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     /* =====================================================================
        11. التشغيل
     ===================================================================== */
-    window.addEventListener('DOMContentLoaded', () => {
+    // الكتالوج العام مصدره Supabase حتى يرى كل الزوار نفس المنتجات.
+    // القراءة عامة للمنتجات المنشورة فقط؛ الكتابة الإدارية تحتاج مصادقة آمنة على الخادم.
+    async function loadSharedProducts() {
+      const { data, error } = await supabaseClient
+        .from('products')
+        .select('id, data, published')
+        .eq('published', true)
+        .order('id', { ascending: true });
+
+      if (error) {
+        console.error('Supabase products load failed:', error);
+        showToast('تعذر تحميل المنتجات المشتركة. راجعي إعدادات Data API وRLS.', 'error');
+        return false;
+      }
+
+      state.products = (data || [])
+        .filter(row => row && row.data && typeof row.data === 'object' && !Array.isArray(row.data))
+        .map(row => ({ ...row.data, id: row.data.id || row.id }))
+        .filter(product => product.id);
+
+      renderCatalogGrid();
+      updateAnalyticsUI();
+      return true;
+    }
+
+    function subscribeToSharedProducts() {
+      // Realtime لو كان مفعلاً على جدول products.
+      try {
+        supabaseClient
+          .channel('zahya-products-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => {
+            loadSharedProducts();
+          })
+          .subscribe();
+      } catch (err) {
+        console.warn('Supabase Realtime unavailable; polling remains enabled.', err);
+      }
+
+      // احتياطي: تحديث الكتالوج كل 30 ثانية حتى لو Realtime غير مفعّل.
+      setInterval(loadSharedProducts, 30000);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
       try {
         applyBrandingToDOM(); checkAndTrackDailyAnalytics(); initEgyptGovernorates(); updateOrderSettingsUI(); updateHeaderAccountUI();
+        await loadSharedProducts();
+        subscribeToSharedProducts();
         renderCatalogGrid(); renderPublicSocialLinks(); renderCart(); attachKineticTyping(); checkStaffHashRoute(); startAutomatedMessageScheduler();
       } catch (err) { console.error('Initialization error:', err); }
     });
