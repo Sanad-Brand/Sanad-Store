@@ -1422,6 +1422,11 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         // مصادقة حقيقية من Supabase؛ لا نعتمد على كلمة مرور محفوظة داخل ملف الموقع.
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error || !data.user) throw error || new Error('تعذر التحقق من حساب الإدارة');
+        // السماح لحساب مالك المتجر المحدد فقط بفتح لوحة الإدارة.
+        if ((data.user.email || '').toLowerCase() !== 'medoatlm83@gmail.com') {
+          await supabaseClient.auth.signOut();
+          throw new Error('هذا الحساب غير مصرح له بإدارة المتجر');
+        }
         const found = (state.admins || []).find(a => a.role === 'owner') || {
           username: email, role: 'owner',
           permissions: ['orders','products','promos','messaging','branding','social','staff','audit']
