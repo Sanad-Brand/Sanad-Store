@@ -1170,7 +1170,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const pay = document.getElementById('orderPayment'); if (pay) pay.innerHTML = getPaymentMethods().map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
     }
 
-    function submitCustomerOrder(e) {
+    async function submitCustomerOrder(e) {
       e.preventDefault();
       if (!state.cart.length) { showToast('حقيبتك فارغة! أضيفي قطعة أولاً.', 'error'); return; }
       // التحقق إن أي قطعة لم تُبَع أثناء وجودها في الحقيبة
@@ -1200,9 +1200,13 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         status: old ? old.status : 'قيد المراجعة'
       };
       if (old) {
+        const { error } = await supabaseClient.from('orders').update({ data: order }).eq('data->>id', old.id);
+        if (error) { console.error('Order update failed:', error); showToast('تعذر حفظ تعديل الطلب على السيرفر. لم يتم مسح الحقيبة.', 'error'); return; }
         state.orders[state.orders.findIndex(o => o.id === old.id)] = order;
         showToast(`تم حفظ تعديلات الأوردر ${order.id}`, 'success');
       } else {
+        const { error } = await supabaseClient.from('orders').insert({ data: order });
+        if (error) { console.error('Order insert failed:', error); showToast('تعذر إرسال الطلب وحفظه. لم يتم مسح الحقيبة؛ حاولي مرة أخرى.', 'error'); return; }
         state.orders.unshift(order); state.analytics.orders += 1;
         if (state.automation.adminAlertEnabled) state.emailLogs.unshift({ time: ts, to: state.automation.adminAlertEmail, subject: `أوردر جديد #${order.id} بقيمة ${t.total} ج.م` });
         showToast(`تم استلام أوردرك #${order.id} بنجاح!`, 'success');
@@ -1359,15 +1363,17 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     ===================================================================== */
     function openTrackModal() { document.getElementById('trackResult').innerHTML = ''; document.getElementById('trackModal').classList.remove('hidden'); }
     function closeTrackModal() { document.getElementById('trackModal').classList.add('hidden'); }
-    function trackOrder(e) {
+    async function trackOrder(e) {
       e.preventDefault();
       const id = document.getElementById('trackOrderId').value.trim().toUpperCase().replace(/^#/, '');
       const ph = document.getElementById('trackPhone').value.trim();
-      const o = state.orders.find(x => x.id.toUpperCase() === id && x.customerPhone === ph);
       const box = document.getElementById('trackResult');
-      box.innerHTML = o
-        ? `<div class="bg-white rounded-2xl p-4 border border-zahya-rose/40"><div class="font-mono font-bold text-zahya-roseDark">#${esc(o.id)}</div><div class="mt-1">الحالة الحالية: <strong>${esc(o.status)}</strong></div><div class="text-xs text-zahya-charcoal/70 mt-1">${esc(o.exactTimestamp)} • الإجمالي ${o.total.toLocaleString()} ج.م</div></div>`
-        : '<div class="text-red-600 font-bold text-xs">لم نجد أوردر بهذه البيانات. تأكدي من الرقم والهاتف.</div>';
+      box.innerHTML = '<p class="text-xs text-zahya-charcoal/60">جاري البحث عن الطلب...</p>';
+      const { data, error } = await supabaseClient.rpc('track_zahya_order', { p_order_id: id, p_phone: ph });
+      const o = Array.isArray(data) ? data[0] : data;
+      box.innerHTML = !error && o
+        ? `<div class="bg-white rounded-2xl p-4 border border-zahya-rose/40"><div class="font-mono font-bold text-zahya-roseDark">#${esc(o.id)}</div><div class="mt-1">الحالة الحالية: <strong>${esc(o.status)}</strong></div><div class="text-xs text-zahya-charcoal/70 mt-1">${esc(o.exactTimestamp)} • الإجمالي ${Number(o.total).toLocaleString()} ج.م</div></div>`
+        : '<div class="text-red-600 font-bold text-xs">لم نجد أوردر بهذه البيانات، أو خدمة التتبع لم تُفعّل بعد.</div>';
     }
     const LEGAL = {
       returns: { t: 'سياسة الاستبدال والاسترجاع', b: [
@@ -1436,6 +1442,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         sessionStorage.setItem('zahya_admin_login_at', String(Date.now()));
         document.getElementById('staffPasswordInput').value = '';
         await loadSharedProducts();
+        await loadSharedOrders();
         recordAdminAction('تسجيل دخول للنظام', `دخول لوحة الإدارة بحساب ${found.username}`);
         showToast(`أهلاً بك يا ${found.username}`, 'success');
         showStaffDashboard();
@@ -1501,7 +1508,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       v('luckyMilestoneInput', state.luckyConfig.milestone); v('luckyRewardCodeInput', state.luckyConfig.rewardCode); v('luckyPercentInput', state.luckyConfig.percent || 20);
       document.getElementById('adminEmailAlertToggle').checked = state.automation.adminAlertEnabled; v('adminAlertEmailInput', state.automation.adminAlertEmail);
       document.getElementById('autoMsgEnabled').checked = state.automation.autoMsgEnabled; v('autoMsgInterval', String(state.automation.intervalMins)); v('autoMsgTemplate', state.automation.template);
-      loadSocialInputs(); renderAdminOrdersList(); renderAdminPromoCodesList(); renderEmailDispatchLog(); renderAdminProductsList(); renderStaffAccountsList(); renderAdminAuditTable(); updateAnalyticsUI(); attachKineticTyping();
+      loadSocialInputs(); loadSharedOrders(); renderAdminOrdersList(); renderAdminPromoCodesList(); renderEmailDispatchLog(); renderAdminProductsList(); renderStaffAccountsList(); renderAdminAuditTable(); updateAnalyticsUI(); attachKineticTyping();
     }
     function switchAdminTab(tab) {
       if (!canAdminAccessTab(state.currentAdmin, tab)) { showToast('ليس لديك صلاحية للوصول إلى هذا القسم', 'error'); return; }
@@ -1538,10 +1545,13 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         </div>`).join('');
     }
     document.addEventListener('change', e => { const s = e.target.closest('.order-status-sel'); if (s) updateOrderStatus(s.dataset.oid, s.value); });
-    function updateOrderStatus(id, status) {
+    async function updateOrderStatus(id, status) {
       if (!requireAdmin('orders')) return;
       const o = state.orders.find(x => x.id === id); if (!o) return;
-      o.status = status; saveState();
+      const updated = { ...o, status };
+      const { error } = await supabaseClient.from('orders').update({ data: updated }).eq('data->>id', id);
+      if (error) { console.error('Order status update failed:', error); showToast('فشل حفظ حالة الطلب على السيرفر.', 'error'); return; }
+      Object.assign(o, updated); saveState(); renderAdminOrdersList();
       recordAdminAction('تحديث حالة أوردر', `تغيير حالة الأوردر #${id} إلى "${status}"`);
       showToast(`تم تحديث حالة #${id} إلى ${status}`, 'success');
     }
@@ -1846,6 +1856,14 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     ===================================================================== */
     // الكتالوج العام مصدره Supabase حتى يرى كل الزوار نفس المنتجات.
     // القراءة عامة للمنتجات المنشورة فقط؛ الكتابة الإدارية تحتاج مصادقة آمنة على الخادم.
+    async function loadSharedOrders() {
+      if (!state.currentAdmin) return false;
+      const { data, error } = await supabaseClient.from('orders').select('data').order('created_at', { ascending: false });
+      if (error) { console.error('Supabase orders load failed:', error); showToast('تعذر تحميل الطلبات المشتركة.', 'error'); return false; }
+      state.orders = (data || []).map(row => row.data).filter(o => o && o.id);
+      renderAdminOrdersList(); updateAnalyticsUI(); return true;
+    }
+
     async function loadSharedProducts() {
       const { data, error } = await supabaseClient
         .from('products')
