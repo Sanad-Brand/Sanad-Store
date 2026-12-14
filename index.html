@@ -608,8 +608,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
                 <div><label class="lbl-d">لون خلفية المتجر</label><input type="color" id="settingBgColor" value="#FAF3EC" class="w-11 h-10 rounded-lg bg-transparent border border-zahya-rose/30 cursor-pointer" /></div>
                 <div><label class="lbl-d">حجم الخط</label><select id="settingFontScale" class="inp-d"><option value="100%">قياسي (100%)</option><option value="105%">متوسط (105%)</option><option value="110%">كبير (110%)</option></select></div>
                 <div><label class="lbl-d">نص حقوق الملكية</label><input type="text" id="settingFooterNote" class="inp-d" /></div>
-                <div><label class="lbl-d">مصاريف الشحن (ج.م)</label><input type="number" id="settingShippingFee" min="0" class="inp-d" /></div>
+                <div><label class="lbl-d">سعر الشحن الافتراضي (ج.م) للمحافظات غير المحددة</label><input type="number" id="settingShippingFee" min="0" class="inp-d" /></div>
                 <div><label class="lbl-d">شحن مجاني للطلبات فوق (ج.م) — 0 لإلغائه</label><input type="number" id="settingFreeShipping" min="0" class="inp-d" /></div>
+                <div class="md:col-span-2 bg-zahya-charcoal/80 border border-zahya-rose/20 rounded-2xl p-4 space-y-3">
+                  <div><h4 class="font-bold text-white text-sm">أسعار التوصيل حسب المحافظة</h4><p class="text-[11px] text-zahya-beige/70 mt-1">اكتبي سعر التوصيل لكل محافظة. لو سيبتي المحافظة بدون سعر، هيستخدم الموقع السعر الافتراضي.</p></div>
+                  <div id="governorateShippingFeesEditor" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
                 <div class="md:col-span-2"><label class="lbl-d">طرق الدفع المتاحة (افصلي بينها بفاصلة)</label><input type="text" id="settingPayments" placeholder="الدفع عند الاستلام, InstaPay, فودافون كاش" class="inp-d" /></div>
                 <div class="md:col-span-2 bg-zahya-charcoal/80 border border-zahya-rose/20 rounded-2xl p-4 space-y-3">
                   <div class="flex items-center justify-between"><span class="text-xs font-bold text-white">شريط الإعلانات العلوي</span><input type="checkbox" id="settingAnnounceEnabled" class="w-4 h-4 accent-zahya-rose" /></div>
@@ -1153,7 +1157,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       if (appliedCheckoutPromo && subtotal > 0)
         discount = appliedCheckoutPromo.type === 'percent' ? Math.round(subtotal * appliedCheckoutPromo.value / 100) : Math.min(subtotal, appliedCheckoutPromo.value);
       const afterDisc = Math.max(0, subtotal - discount);
-      const fee = Number(state.branding.shippingFee) || 0, free = Number(state.branding.freeShippingAbove) || 0;
+      const selectedGovernorate = document.getElementById('orderGovernorate')?.value || '';
+      const governorateFees = state.branding.governorateShippingFees || {};
+      const fee = Object.prototype.hasOwnProperty.call(governorateFees, selectedGovernorate)
+        ? Math.max(0, Number(governorateFees[selectedGovernorate]) || 0)
+        : Math.max(0, Number(state.branding.shippingFee) || 0);
+      const free = Number(state.branding.freeShippingAbove) || 0;
       const shipping = subtotal === 0 ? 0 : (free > 0 && afterDisc >= free ? 0 : fee);
       return { subtotal, discount, shipping, total: afterDisc + shipping };
     }
@@ -1572,6 +1581,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       v('settingSiteTitle', b.title); v('settingHeroBadge', b.heroBadge); v('settingHeroHeadline', b.heroHeadline); v('settingHeroSubtitle', b.heroSubtitle);
       v('settingCustomPrice', b.customDesignPrice || 1450); v('settingBgColor', b.bgColor || '#FAF3EC'); v('settingFontScale', b.fontScale || '100%'); v('settingFooterNote', b.footerNote);
       v('settingShippingFee', b.shippingFee ?? 60); v('settingFreeShipping', b.freeShippingAbove ?? 2000); v('settingPayments', b.payments || '');
+      renderGovernorateShippingFeeInputs();
       document.getElementById('settingAnnounceEnabled').checked = !!b.announceEnabled; v('settingAnnounceText', b.announceText || '');
       v('luckyMilestoneInput', state.luckyConfig.milestone); v('luckyRewardCodeInput', state.luckyConfig.rewardCode); v('luckyPercentInput', state.luckyConfig.percent || 20);
       document.getElementById('adminEmailAlertToggle').checked = state.automation.adminAlertEnabled; v('adminAlertEmailInput', state.automation.adminAlertEmail);
@@ -1834,6 +1844,15 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       } else updateBrowserFavicon(null);
       updateOrderSettingsUI();
     }
+    function renderGovernorateShippingFeeInputs() {
+      const host = document.getElementById('governorateShippingFeesEditor');
+      if (!host) return;
+      const fees = state.branding.governorateShippingFees || {};
+      host.innerHTML = Object.keys(GOVERNORATE_CITIES).map((gov, index) => {
+        const value = Object.prototype.hasOwnProperty.call(fees, gov) ? fees[gov] : '';
+        return `<label class="text-xs text-zahya-beige"><span class="block mb-1.5">${esc(gov)}</span><input type="number" min="0" step="1" data-governorate-shipping="${esc(gov)}" value="${esc(String(value))}" placeholder="افتراضي: ${Number(state.branding.shippingFee) || 0} ج.م" class="inp-d !py-2" /></label>`;
+      }).join('');
+    }
     function saveSiteIdentity() {
       if (!requireAdmin('branding')) return;
       const b = state.branding, g = id => document.getElementById(id).value.trim();
@@ -1843,6 +1862,11 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       b.customDesignPrice = Math.max(100, Number(g('settingCustomPrice')) || 1450); b.bgColor = document.getElementById('settingBgColor').value || '#FAF3EC';
       b.fontScale = document.getElementById('settingFontScale').value || '100%'; b.footerNote = g('settingFooterNote') || DEFAULT_STATE.branding.footerNote;
       b.shippingFee = Math.max(0, Number(g('settingShippingFee')) || 0); b.freeShippingAbove = Math.max(0, Number(g('settingFreeShipping')) || 0);
+      b.governorateShippingFees = {};
+      document.querySelectorAll('[data-governorate-shipping]').forEach(input => {
+        const gov = input.dataset.governorateShipping, raw = input.value.trim();
+        if (raw !== '' && Number.isFinite(Number(raw)) && Number(raw) >= 0) b.governorateShippingFees[gov] = Number(raw);
+      });
       b.payments = g('settingPayments') || DEFAULT_STATE.branding.payments;
       b.announceEnabled = document.getElementById('settingAnnounceEnabled').checked; b.announceText = g('settingAnnounceText');
       if (pendingCustomIconDataUrl) { b.customIcon = pendingCustomIconDataUrl; pendingCustomIconDataUrl = null; }
