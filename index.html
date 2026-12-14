@@ -2515,6 +2515,16 @@
     /* =====================================================================
        10C. REAL GOOGLE OAUTH (FIREBASE AUTH + FIRESTORE) & CUSTOMER ACCOUNT
     ===================================================================== */
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAaznB1mmCI1m7ad-c_7yQKuIyhiW0lBWU",
+      authDomain: "tayaran-abfd6.firebaseapp.com",
+      projectId: "tayaran-abfd6",
+      storageBucket: "tayaran-abfd6.firebasestorage.app",
+      messagingSenderId: "461504337405",
+      appId: "1:461504337405:web:6042bf24c0867fd8cf7594",
+      measurementId: "G-3NPSWS2N56"
+    };
+
     let firebaseAppInstance = null;
     let firebaseAuthInstance = null;
     let firebaseDbInstance = null;
@@ -2522,12 +2532,18 @@
     function initFirebaseFromSavedConfig() {
       const rawCfg = localStorage.getItem('zahya_firebase_config');
       const badge = document.getElementById('firebaseStatusBadge');
-      if (!rawCfg) return;
+      let cfg = DEFAULT_FIREBASE_CONFIG;
+
+      if (rawCfg) {
+        try {
+          const parsed = JSON.parse(rawCfg);
+          if (parsed && parsed.apiKey && parsed.authDomain && parsed.projectId) {
+            cfg = parsed;
+          }
+        } catch (e) {}
+      }
 
       try {
-        const cfg = JSON.parse(rawCfg);
-        if (!cfg.apiKey || !cfg.authDomain || !cfg.projectId) return;
-
         if (!firebase.apps.length) {
           firebaseAppInstance = firebase.initializeApp(cfg);
         } else {
@@ -2537,7 +2553,7 @@
         firebaseDbInstance = firebase.firestore();
 
         if (badge) {
-          badge.textContent = 'متصل بـ Google OAuth والسحابة';
+          badge.textContent = 'متصل بـ Google OAuth والسحابة (tayaran-abfd6)';
           badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
         }
 
@@ -3044,7 +3060,7 @@
 
       // Populate dashboard sections
       document.getElementById('settingSiteTitle').value = state.branding.title;
-      const savedFb = JSON.parse(localStorage.getItem('zahya_firebase_config') || 'null');
+      const savedFb = JSON.parse(localStorage.getItem('zahya_firebase_config') || 'null') || DEFAULT_FIREBASE_CONFIG;
       if (savedFb) {
         document.getElementById('fbApiKey').value = savedFb.apiKey || '';
         document.getElementById('fbAuthDomain').value = savedFb.authDomain || '';
