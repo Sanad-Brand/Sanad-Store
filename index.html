@@ -41,13 +41,25 @@
     const EMAILJS_ORDER_CONFIRMATION_TEMPLATE = 'template_vpfer09';
     const EMAILJS_ADMIN_ORDER_TEMPLATE = 'template_ip4r6r9';
     let emailJsReady = false;
+    function initZahyaEmailJs() {
+      if (!window.emailjs) return false;
+      if (!emailJsReady) {
+        emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+        emailJsReady = true;
+      }
+      return true;
+    }
     window.addEventListener('load', () => {
-      if (window.emailjs) { emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); emailJsReady = true; }
-      else console.error('EmailJS SDK failed to load');
+      if (!initZahyaEmailJs()) console.error('EmailJS SDK failed to load');
     });
     async function sendZahyaEmail(templateId, params) {
-      if (!emailJsReady || !window.emailjs) throw new Error('EmailJS لم يتم تحميله بعد. حدّث الصفحة وحاول مرة أخرى.');
-      return emailjs.send(EMAILJS_SERVICE_ID, templateId, params);
+      if (!initZahyaEmailJs()) throw new Error('تعذر تحميل خدمة الإيميل EmailJS. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.');
+      try {
+        return await emailjs.send(EMAILJS_SERVICE_ID, templateId, params);
+      } catch (err) {
+        console.error('EmailJS delivery error:', { templateId, status: err?.status, text: err?.text, message: err?.message });
+        throw err;
+      }
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1303,17 +1315,57 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         };
         const mailJobs = [];
         if (order.customerEmail && order.customerEmail !== 'guest@zahya.com') {
-          mailJobs.push(sendZahyaEmail(EMAILJS_ORDER_CONFIRMATION_TEMPLATE, emailVars)
-            .then(() => state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: order.customerEmail, subject: `تأكيد الطلب #${order.id}`, status: 'sent' }))
-            .catch(err => { console.error('Customer confirmation email failed:', err); state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: order.customerEmail, subject: `تأكيد الطلب #${order.id}`, status: 'failed' }); }));
+          const customerVars = {
+            ...emailVars,
+            to_email: order.customerEmail,
+            email: order.customerEmail,
+            reply_to: order.customerEmail,
+            to_name: order.customerName || 'عميل زاهية'
+          };
+          mailJobs.push(sendZahyaEmail(EMAILJS_ORDER_CONFIRMATION_TEMPLATE, customerVars)
+            .then(() => {
+              state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: order.customerEmail, subject: `تأكيد الطلب #${order.id}`, status: 'sent' });
+              return { ok: true, kind: 'customer' };
+            })
+            .catch(err => {
+              console.error('Customer confirmation email failed:', err);
+              state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: order.customerEmail, subject: `تأكيد الطلب #${order.id}`, status: 'failed', error: err?.text || err?.message || String(err) });
+              return { ok: false, kind: 'customer', error: err?.text || err?.message || 'خطأ غير معروف' };
+            }));
         }
-        if (state.automation.adminAlertEnabled && state.automation.adminAlertEmail) {
-          mailJobs.push(sendZahyaEmail(EMAILJS_ADMIN_ORDER_TEMPLATE, emailVars)
-            .then(() => state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: state.automation.adminAlertEmail, subject: `أوردر جديد #${order.id}`, status: 'sent' }))
-            .catch(err => { console.error('Admin order email failed:', err); state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: state.automation.adminAlertEmail, subject: `إشعار أوردر #${order.id}`, status: 'failed' }); }));
+        if (state.automation.adminAlertEnabled) {
+          const adminEmail = (state.automation.adminAlertEmail || 'medoatlm83@gmail.com').trim();
+          const adminVars = {
+            ...emailVars,
+            customer_email: adminEmail,
+            to_email: adminEmail,
+            email: adminEmail,
+            reply_to: order.customerEmail && order.customerEmail !== 'guest@zahya.com' ? order.customerEmail : adminEmail,
+            to_name: 'إدارة زاهية',
+            admin_email: adminEmail
+          };
+          mailJobs.push(sendZahyaEmail(EMAILJS_ADMIN_ORDER_TEMPLATE, adminVars)
+            .then(() => {
+              state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: adminEmail, subject: `أوردر جديد #${order.id}`, status: 'sent' });
+              return { ok: true, kind: 'admin' };
+            })
+            .catch(err => {
+              console.error('Admin order email failed:', err);
+              state.emailLogs.unshift({ time: new Date().toLocaleString('ar-EG'), to: adminEmail, subject: `إشعار أوردر #${order.id}`, status: 'failed', error: err?.text || err?.message || String(err) });
+              return { ok: false, kind: 'admin', error: err?.text || err?.message || 'خطأ غير معروف' };
+            }));
         }
-        Promise.all(mailJobs).then(() => { saveState(); renderEmailDispatchLog(); });
-        showToast(`تم استلام أوردرك #${order.id} بنجاح!`, 'success');
+        const mailResults = await Promise.all(mailJobs);
+        saveState();
+        renderEmailDispatchLog();
+        if (mailResults.some(result => !result.ok)) {
+          console.error('One or more ZAHYA order emails failed:', mailResults);
+          showToast(`الأوردر #${order.id} اتسجل، لكن فيه مشكلة في إرسال الإيميل. راجع سجل الإيميلات وإعدادات EmailJS.`, 'error');
+        } else if (mailJobs.length) {
+          showToast(`تم استلام أوردر #${order.id} وإرسال إشعار الإيميل بنجاح.`, 'success');
+        } else {
+          showToast(`تم استلام أوردر #${order.id} بنجاح.`, 'success');
+        }
       }
       cartBackup = null; editingOrderId = null; state.cart = []; appliedCheckoutPromo = null;
       document.getElementById('promoStatusMsg').classList.add('hidden');
