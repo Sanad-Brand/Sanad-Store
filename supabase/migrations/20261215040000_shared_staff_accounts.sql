@@ -31,3 +31,23 @@ create policy "owner can read all staff profiles"
 -- only by the owner-verified Edge Function using the service-role key.
 revoke all on public.staff_profiles from anon;
 grant select on public.staff_profiles to authenticated;
+
+-- Staff may clear only their own first-login flag after changing their Auth password.
+create or replace function public.complete_staff_password_change()
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.staff_profiles
+     set must_change_password = false,
+         updated_at = now()
+   where user_id = auth.uid()
+     and active = true;
+  return found;
+end;
+$$;
+
+revoke all on function public.complete_staff_password_change() from public;
+grant execute on function public.complete_staff_password_change() to authenticated;
