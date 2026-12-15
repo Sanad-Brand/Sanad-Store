@@ -14,7 +14,6 @@ android {
 
     buildFeatures { buildConfig true }
 
-    dependencies { implementation 'androidx.core:core:1.15.0' }
 
     flavorDimensions += 'edition'
     productFlavors {
@@ -34,3 +33,5 @@ android {
         }
     }
 }
+
+dependencies { implementation 'androidx.core:core:1.15.0' }
