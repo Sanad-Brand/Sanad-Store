@@ -473,7 +473,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         <div class="bank-vault-door mx-auto my-4" aria-hidden="true"><div class="vault-door-rim"><div class="vault-door-face"><span class="vault-bolt bolt-a"></span><span class="vault-bolt bolt-b"></span><span class="vault-bolt bolt-c"></span><span class="vault-bolt bolt-d"></span><div class="vault-wheel"><span></span><i></i></div><div class="vault-door-label">ZAHYA<br/><small>SECURE VAULT</small></div></div></div></div>
         <form id="staffEmailForm" onsubmit="staffPasswordLogin(event)" class="space-y-3">
           <div><label class="lbl-d" for="staffUsernameInput">اسم المستخدم</label><input type="text" id="staffUsernameInput" required autocomplete="username" placeholder="Username أو إيميل المالك" class="inp-d !py-3 !text-sm text-center tracking-wide" /></div>
-          <div><label class="lbl-d text-center" for="staffPasswordInput">أدخل رمز الخزنة • PIN من 4 أرقام</label><input type="password" id="staffPasswordInput" required autocomplete="current-password" inputmode="numeric" placeholder="••••" oninput="animateStaffPinInput(this)" class="inp-d !py-3 !text-xl tracking-[0.65em] text-center" /><div id="staffPinVisual" class="mt-3 flex justify-center gap-3" aria-hidden="true"><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span></div><p id="staffPinHint" class="text-[10px] text-zahya-gold text-center mt-2">PIN مؤقت — غيّره بعد أول دخول. الحسابات القديمة تقدر تستخدم كلمة مرورها.</p></div>
+          <div><label class="lbl-d text-center" for="staffPasswordInput">أدخل رمز الخزنة • PIN من 4 أرقام</label><input type="password" id="staffPasswordInput" required autocomplete="current-password" inputmode="text" placeholder="••••" oninput="animateStaffPinInput(this)" class="inp-d !py-3 !text-xl tracking-[0.65em] text-center" /><div id="staffPinVisual" class="mt-3 flex justify-center gap-3" aria-hidden="true"><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span></div><p id="staffPinHint" class="text-[10px] text-zahya-gold text-center mt-2">PIN مؤقت — غيّره بعد أول دخول. الحسابات القديمة تقدر تستخدم كلمة مرورها.</p></div>
           <div id="staffVaultKeypad" class="grid grid-cols-3 gap-2 max-w-[270px] mx-auto pt-1">
             <button type="button" onclick="staffVaultKey('1')" class="vault-key">1</button><button type="button" onclick="staffVaultKey('2')" class="vault-key">2</button><button type="button" onclick="staffVaultKey('3')" class="vault-key">3</button>
             <button type="button" onclick="staffVaultKey('4')" class="vault-key">4</button><button type="button" onclick="staffVaultKey('5')" class="vault-key">5</button><button type="button" onclick="staffVaultKey('6')" class="vault-key">6</button>
@@ -1947,6 +1947,10 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
               role: 'staff', permissions: staffProfile.permissions || [],
               mustChangePassword: !!staffProfile.must_change_password && !!staffProfile.pin_login_enabled
             };
+            if (state.currentAdmin.mustChangePassword) {
+              const pinModal = document.getElementById('staffPasswordChangeModal');
+              if (pinModal) pinModal.classList.remove('hidden');
+            }
           } else {
             state.currentAdmin = null;
             const { data: customerProfile, error: customerError } = await supabaseClient.from('customer_profiles')
