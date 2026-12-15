@@ -831,6 +831,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           admins: Array.isArray(saved.admins) && saved.admins.length ? saved.admins : DEFAULT_STATE.admins,
           adminAuditLogs: Array.isArray(saved.adminAuditLogs) ? saved.adminAuditLogs : []
         } : JSON.parse(JSON.stringify(DEFAULT_STATE));
+        // لا نعتبر بيانات العميل المحلية جلسة دخول؛ جلسات العملاء تُستعاد من Supabase Auth.
+        base.customer = null;
         // الجلسة تخزن اسم المستخدم فقط، والصلاحيات تُقرأ من القائمة (لا تُصدَّق من sessionStorage)
         const uname = sessionStorage.getItem('zahya_logged_admin');
         const loginAt = Number(sessionStorage.getItem('zahya_admin_login_at') || '0');
@@ -936,7 +938,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
 
     function saveState() {
       try {
-        const toSave = { ...state }; delete toSave.currentAdmin;
+        const toSave = { ...state }; delete toSave.currentAdmin; delete toSave.customer;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
         scheduleSharedSiteDataSave();
         return true;
@@ -1499,16 +1501,104 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       document.getElementById('authModeBtn-login').className = isLogin ? on : off;
       document.getElementById('authModeBtn-register').className = isLogin ? off : on;
     }
+    async function saveCustomerCloudProfile(profile, userId) {
+      const row = {
+        user_id: userId, full_name: profile.name, email: profile.email.toLowerCase(),
+        phone: profile.phone, date_of_birth: profile.dob || null,
+        gender: profile.gender || null, updated_at: new Date().toISOString()
+      };
+      const { error } = await supabaseClient.from('customer_profiles').upsert(row, { onConflict: 'user_id' });
+      if (error) throw error;
+      return row;
+    }
+    function applyCustomerProfile(row, userId) {
+      state.customer = {
+        uid: userId, name: row.full_name || row.name || 'عميل زاهية',
+        email: (row.email || '').toLowerCase(), phone: row.phone || '',
+        dob: row.date_of_birth || row.dob || '', gender: row.gender || ''
+      };
+      state.customersList = (state.customersList || []).filter(c => (c.email || '').toLowerCase() !== state.customer.email);
+      saveState(); updateHeaderAccountUI();
+    }
+    async function activateCustomerSession(user, legacyProfile = null) {
+      if (!user?.id || !user.email) throw new Error('تعذر تحديد بيانات حساب العميل.');
+      const { data: cloudProfile, error } = await supabaseClient.from('customer_profiles')
+        .select('user_id, full_name, email, phone, date_of_birth, gender')
+        .eq('user_id', user.id).maybeSingle();
+      if (error) throw error;
+      let profile = cloudProfile;
+      if (!profile) {
+        const meta = user.user_metadata || {};
+        const source = legacyProfile || {
+          name: meta.full_name || meta.name || '',
+          email: user.email, phone: meta.phone || '',
+          dob: meta.date_of_birth || '', gender: meta.gender || ''
+        };
+        if (!source.name || !source.phone) throw new Error('بيانات الحساب غير مكتملة. تواصل مع خدمة العملاء.');
+        profile = await saveCustomerCloudProfile(source, user.id);
+      }
+      applyCustomerProfile(profile, user.id);
+      await loadCustomerOrders();
+      openCustomerAccountModal();
+      showToast(`أهلاً بعودتك يا ${state.customer.name}!`, 'success');
+    }
+    async function loadCustomerOrders() {
+      if (!state.customer?.email) return false;
+      const { data, error } = await supabaseClient.from('orders')
+        .select('order_code, data, status, created_at')
+        .order('created_at', { ascending: false });
+      if (error) { console.error('Customer orders load failed:', error); showToast('تعذر تحميل فواتير حسابك.', 'error'); return false; }
+      state.orders = (data || []).map(row => ({
+        ...(row.data || {}), id: row.order_code,
+        status: row.status || row.data?.status
+      })).filter(order => order.id);
+      return true;
+    }
     async function loginExistingCustomer(e) {
       e.preventDefault();
-      const raw = document.getElementById('custLoginIdentifier').value.trim().toLowerCase();
+      const raw = document.getElementById('custLoginIdentifier').value.trim();
       const pass = document.getElementById('custLoginPassword').value;
-      let h; try { h = await hashPass(pass); } catch (_) { showToast('افتحي الموقع عبر رابط https لتشغيل تسجيل الدخول.', 'error'); return; }
-      const m = state.customersList.find(c => ((c.email && c.email.toLowerCase() === raw) || (c.phone && c.phone.trim() === raw)));
-      if (!m) { showToast('لا يوجد حساب بهذا الإيميل أو الرقم. أنشئي حساباً جديداً!', 'error'); switchCustomerAuthMode('register'); (raw.includes('@') ? document.getElementById('custProfEmail') : document.getElementById('custProfPhone')).value = raw; return; }
-      if (m.passHash !== h) { showToast('كلمة المرور غير صحيحة.', 'error'); return; }
-      state.customer = m; saveState(); updateHeaderAccountUI(); openCustomerAccountModal();
-      showToast(`أهلاً بعودتك يا ${m.name}!`, 'success');
+      const normalized = raw.toLowerCase();
+      const legacy = (state.customersList || []).find(c =>
+        (c.email && c.email.toLowerCase() === normalized) ||
+        (c.phone && c.phone.replace(/\\s+/g, '') === raw.replace(/\\s+/g, ''))
+      );
+      const email = normalized.includes('@') ? normalized : (legacy?.email || '');
+      if (!email && /^01[0-9]{9}$/.test(raw)) {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ phone: raw, password: pass });
+        if (!error && data?.user) { await activateCustomerSession(data.user, legacy); return; }
+      }
+      if (!email) { showToast('للدخول من جهاز جديد استخدمي البريد الإلكتروني المسجل بالحساب.', 'error'); return; }
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
+      if (!error && data?.user) {
+        try { await activateCustomerSession(data.user, legacy); }
+        catch (err) { console.error('Customer profile restore failed:', err); showToast(err.message || 'تعذر تحميل بيانات الحساب.', 'error'); }
+        return;
+      }
+      if (legacy?.passHash) {
+        let oldHash = '';
+        try { oldHash = await hashPass(pass); } catch (_) {}
+        if (oldHash !== legacy.passHash) { showToast('كلمة المرور غير صحيحة.', 'error'); return; }
+        const { data: migrated, error: migrateError } = await supabaseClient.auth.signUp({
+          email, password: pass,
+          options: { data: { full_name: legacy.name, phone: legacy.phone, date_of_birth: legacy.dob || '', gender: legacy.gender || '' },
+            emailRedirectTo: window.location.origin + window.location.pathname }
+        });
+        if (migrateError) {
+          console.error('Legacy customer migration failed:', migrateError);
+          showToast('تم التأكد من الحساب القديم، لكن البريد مرتبط بحساب Supabase بالفعل. استخدمي استعادة كلمة المرور أو تواصلي مع الإدارة.', 'error');
+          return;
+        }
+        if (!migrated.session) {
+          showToast('تم بدء نقل حسابك. افتحي رسالة تأكيد البريد الإلكتروني، وبعدها سجلي الدخول بنفس كلمة المرور.', 'success');
+          return;
+        }
+        try { await activateCustomerSession(migrated.user, legacy); }
+        catch (err) { console.error('Legacy customer profile migration failed:', err); showToast(err.message || 'تعذر استكمال نقل الحساب.', 'error'); }
+        return;
+      }
+      console.error('Customer sign-in failed:', error);
+      showToast('بيانات الدخول غير صحيحة أو الحساب لم يتم تفعيله. تأكدي من البريد وكلمة المرور.', 'error');
     }
     function openCustomerAccountModal() {
       document.getElementById('customerAccountModal').classList.remove('hidden');
@@ -1519,24 +1609,55 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       } else {
         document.getElementById('customerLoginSection').classList.remove('hidden');
         document.getElementById('customerDashboardSection').classList.add('hidden');
-        switchCustomerAuthMode(state.customersList.length ? 'login' : 'register');
+        switchCustomerAuthMode('login');
       }
     }
     function closeCustomerAccountModal() { document.getElementById('customerAccountModal').classList.add('hidden'); }
     async function saveCustomerProfile(e) {
       e.preventDefault();
-      let h; try { h = await hashPass(document.getElementById('custProfPassword').value); } catch (_) { showToast('افتحي الموقع عبر رابط https لإنشاء الحساب.', 'error'); return; }
+      const password = document.getElementById('custProfPassword').value;
       const profile = {
-        uid: 'cust_' + Date.now(), name: document.getElementById('custProfName').value.trim(),
-        email: document.getElementById('custProfEmail').value.trim().toLowerCase(), phone: document.getElementById('custProfPhone').value.trim(),
-        dob: document.getElementById('custProfDob').value, gender: document.getElementById('custProfGender').value, passHash: h
+        name: document.getElementById('custProfName').value.trim(),
+        email: document.getElementById('custProfEmail').value.trim().toLowerCase(),
+        phone: document.getElementById('custProfPhone').value.trim(),
+        dob: document.getElementById('custProfDob').value,
+        gender: document.getElementById('custProfGender').value
       };
-      if (state.customersList.some(c => c.email === profile.email || c.phone === profile.phone)) { showToast('يوجد حساب بنفس الإيميل أو الرقم. سجلي الدخول بدلاً من ذلك.', 'error'); switchCustomerAuthMode('login'); return; }
-      state.customersList.push(profile); state.customer = profile;
-      saveState(); updateHeaderAccountUI(); openCustomerAccountModal();
-      showToast(`أهلاً بكِ يا ${profile.name}! تم إنشاء حسابك.`, 'success');
+      const duplicate = (state.customersList || []).some(c =>
+        c.email === profile.email || c.phone === profile.phone);
+      if (duplicate) { showToast('يوجد حساب قديم بهذه البيانات. سجلي الدخول لنقله إلى النظام الجديد.', 'error'); switchCustomerAuthMode('login'); return; }
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: profile.email, password,
+        options: { data: { full_name: profile.name, phone: profile.phone, date_of_birth: profile.dob, gender: profile.gender },
+          emailRedirectTo: window.location.origin + window.location.pathname }
+      });
+      if (error) {
+        console.error('Customer sign-up failed:', error);
+        showToast(error.message || 'تعذر إنشاء الحساب. تأكدي من البريد الإلكتروني وكلمة المرور.', 'error');
+        return;
+      }
+      state.customersList.push(profile);
+      saveState();
+      if (!data.session) {
+        showToast('تم إنشاء الحساب. افتحي رسالة تأكيد البريد الإلكتروني لتفعيل الدخول.', 'success');
+        switchCustomerAuthMode('login');
+        document.getElementById('custLoginIdentifier').value = profile.email;
+        return;
+      }
+      try {
+        await saveCustomerCloudProfile(profile, data.user.id);
+        await activateCustomerSession(data.user, profile);
+      } catch (err) {
+        console.error('Customer profile save failed:', err);
+        showToast(err.message || 'الحساب اتعمل لكن تعذر حفظ بيانات الملف الشخصي.', 'error');
+      }
     }
-    function logoutCustomer() { state.customer = null; saveState(); updateHeaderAccountUI(); openCustomerAccountModal(); showToast('تم تسجيل الخروج', 'info'); }
+    async function logoutCustomer() {
+      await supabaseClient.auth.signOut();
+      state.customer = null; state.orders = [];
+      saveState(); updateHeaderAccountUI(); openCustomerAccountModal();
+      showToast('تم تسجيل الخروج', 'info');
+    }
     function switchCustomerTab(tab) {
       ['active','invoices','lucky'].forEach(t => {
         document.getElementById(`custTabContent-${t}`).classList.toggle('hidden', t !== tab);
@@ -1789,21 +1910,40 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
             permissions: ['orders','products','promos','messaging','branding','social','staff','audit']
           };
         } else {
-          const { data: profile, error } = await supabaseClient.from('staff_profiles')
+          const { data: staffProfile, error: staffError } = await supabaseClient.from('staff_profiles')
             .select('user_id, username, email, permissions, must_change_password, active')
             .eq('user_id', session.user.id).maybeSingle();
-          if (error || !profile || !profile.active) {
-            await supabaseClient.auth.signOut();
+          if (!staffError && staffProfile?.active) {
+            state.currentAdmin = {
+              id: staffProfile.user_id, username: staffProfile.username, email: staffProfile.email,
+              role: 'staff', permissions: staffProfile.permissions || [],
+              mustChangePassword: !!staffProfile.must_change_password
+            };
+          } else {
             state.currentAdmin = null;
+            const { data: customerProfile, error: customerError } = await supabaseClient.from('customer_profiles')
+              .select('user_id, full_name, email, phone, date_of_birth, gender')
+              .eq('user_id', session.user.id).maybeSingle();
+            if (customerError) throw customerError;
+            if (customerProfile) {
+              applyCustomerProfile(customerProfile, session.user.id);
+              await loadCustomerOrders();
+            } else {
+              const pending = (state.customersList || []).find(c => c.email?.toLowerCase() === email);
+              const meta = session.user.user_metadata || {};
+              const profileData = pending || {
+                name: meta.full_name || meta.name || '', email,
+                phone: meta.phone || '', dob: meta.date_of_birth || '', gender: meta.gender || ''
+              };
+              if (profileData.name && profileData.phone) {
+                const saved = await saveCustomerCloudProfile(profileData, session.user.id);
+                applyCustomerProfile(saved, session.user.id);
+                await loadCustomerOrders();
+              }
+            }
             sessionStorage.removeItem('zahya_logged_admin');
             sessionStorage.removeItem('zahya_admin_login_at');
-            return;
           }
-          state.currentAdmin = {
-            id: profile.user_id, username: profile.username, email: profile.email,
-            role: 'staff', permissions: profile.permissions || [],
-            mustChangePassword: !!profile.must_change_password
-          };
         }
       } catch (err) {
         console.error('Admin session restore failed:', err);
