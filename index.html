@@ -816,7 +816,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       analytics: { dateKey: new Date().toDateString(), visits: 0, orders: 0 }
     };
 
-    const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
+    const SESSION_TIMEOUT_MS = 24 * 60 * 60 * 1000;
     let staffSessionIntervalId = null, appliedCheckoutPromo = null, editingOrderId = null, cartBackup = null;
     let pendingCustomIconDataUrl = null, activeAtelierCategory = 'الكل', typewriterTimerId = null;
     let soundEnabled = true, audioCtx = null, autoMsgTimerId = null, midnightIntervalId = null;
@@ -868,7 +868,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       };
     }
     async function persistSharedSiteData(force = false) {
-      if (!cloudStateReady || !state.currentAdmin || cloudSaveInFlight) return;
+      if (!cloudStateReady || !state.currentAdmin || state.currentAdmin.role !== 'owner' || cloudSaveInFlight) return;
       const publicData = getPublicSiteData(), adminData = getAdminSiteData();
       const publicJSON = JSON.stringify(publicData), adminJSON = JSON.stringify(adminData);
       if (!force && publicJSON === lastCloudPublicJSON && adminJSON === lastCloudAdminJSON) return;
@@ -890,7 +890,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       }
     }
     function scheduleSharedSiteDataSave() {
-      if (!cloudStateReady || !state.currentAdmin) return;
+      if (!cloudStateReady || !state.currentAdmin || state.currentAdmin.role !== 'owner') return;
       if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
       cloudSaveTimer = setTimeout(() => persistSharedSiteData(), 500);
     }
@@ -908,7 +908,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           if (d.luckyConfig) state.luckyConfig = { ...state.luckyConfig, ...d.luckyConfig };
           lastCloudPublicJSON = JSON.stringify(getPublicSiteData());
         }
-        if (state.currentAdmin) {
+        if (state.currentAdmin?.role === 'owner') {
           const { data: adminRow, error: adminError } = await supabaseClient
             .from('site_data').select('data').eq('key', 'admin').maybeSingle();
           if (adminError) throw adminError;
@@ -922,7 +922,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           }
         }
         cloudStateReady = true;
-        if (state.currentAdmin && (!publicRow || !lastCloudAdminJSON)) {
+        if (state.currentAdmin?.role === 'owner' && (!publicRow || !lastCloudAdminJSON)) {
           await persistSharedSiteData(true);
         }
         applyBrandingToDOM();
@@ -1913,6 +1913,9 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           return;
         }
         const email = (session.user.email || '').toLowerCase();
+        const storedLoginAt = Number(sessionStorage.getItem('zahya_admin_login_at') || '0');
+        if (!storedLoginAt || Date.now() - storedLoginAt >= SESSION_TIMEOUT_MS) sessionStorage.setItem('zahya_admin_login_at', String(Date.now()));
+        sessionStorage.setItem('zahya_logged_admin', email);
         if (email === 'medoatlm83@gmail.com') {
           const { data: isOwner, error } = await supabaseClient.rpc('is_admin');
           if (error || isOwner !== true) {
@@ -2045,7 +2048,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         return false;
       }
       const at = Number(sessionStorage.getItem('zahya_admin_login_at') || '0');
-      if (!at || Date.now() - at >= SESSION_TIMEOUT_MS) { logoutStaff(true); return false; }
+      if (!at) sessionStorage.setItem('zahya_admin_login_at', String(Date.now()));
+      else if (Date.now() - at >= SESSION_TIMEOUT_MS) { logoutStaff(true); return false; }
       return true;
     }
 
@@ -2063,10 +2067,22 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           <div class="flex items-center gap-2">
             <select data-oid="${esc(o.id)}" class="order-status-sel inp-d !w-auto !py-1.5">${STATUSES.map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
             <button data-inv="${esc(o.id)}" class="inv-btn px-3.5 py-1.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-bold"><i class="fa-solid fa-print ml-1"></i> فاتورة</button>
+            <button data-delete-order="${esc(o.id)}" class="delete-order-btn px-3.5 py-1.5 rounded-xl bg-red-500/15 text-red-300 font-bold"><i class="fa-solid fa-trash ml-1"></i> حذف</button>
           </div>
         </div>`).join('');
     }
     document.addEventListener('change', e => { const s = e.target.closest('.order-status-sel'); if (s) updateOrderStatus(s.dataset.oid, s.value); });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-delete-order]'); if (b) deleteOrder(b.dataset.deleteOrder); });
+    async function deleteOrder(id) {
+      if (!requireAdmin('orders')) return;
+      if (!confirm(`تأكيد حذف الأوردر #${id} نهائياً من قاعدة البيانات؟ لا يمكن التراجع عن الحذف.`)) return;
+      const { error } = await supabaseClient.from('orders').delete().eq('order_code', id);
+      if (error) { console.error('Order delete failed:', error); showToast('تعذر حذف الأوردر من Supabase: ' + (error.message || 'خطأ غير معروف'), 'error'); return; }
+      state.orders = (state.orders || []).filter(o => o.id !== id);
+      saveState(); renderAdminOrdersList(); updateAnalyticsUI();
+      recordAdminAction('حذف أوردر', `حذف الأوردر #${id} نهائياً من قاعدة البيانات.`);
+      showToast(`تم حذف الأوردر #${id} نهائياً.`, 'success');
+    }
     async function updateOrderStatus(id, status) {
       if (!requireAdmin('orders')) return;
       const o = state.orders.find(x => x.id === id); if (!o) return;
@@ -2545,6 +2561,13 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       try {
         applyBrandingToDOM(); checkAndTrackDailyAnalytics(); initEgyptGovernorates(); updateOrderSettingsUI(); updateHeaderAccountUI(); refreshProductCode();
         await restoreVerifiedAdminSession();
+        if (state.currentAdmin) {
+          sessionStorage.setItem('zahya_logged_admin', state.currentAdmin.username || state.currentAdmin.email || 'admin');
+          if (!sessionStorage.getItem('zahya_admin_login_at')) sessionStorage.setItem('zahya_admin_login_at', String(Date.now()));
+          showStaffDashboard();
+          await loadSharedOrders();
+          if (state.currentAdmin.role === 'owner') await loadStaffAccounts();
+        }
         await loadSharedSiteData();
         await loadSharedProducts();
         subscribeToSharedProducts();
