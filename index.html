@@ -2151,7 +2151,13 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         }
         const email = (session.user.email || '').toLowerCase();
         const storedLoginAt = Number(sessionStorage.getItem('zahya_admin_login_at') || '0');
-        if (!storedLoginAt || Date.now() - storedLoginAt >= SESSION_TIMEOUT_MS) sessionStorage.setItem('zahya_admin_login_at', String(Date.now()));
+        if (!storedLoginAt || !Number.isFinite(storedLoginAt) || Date.now() - storedLoginAt >= SESSION_TIMEOUT_MS) {
+          state.currentAdmin = null;
+          sessionStorage.removeItem('zahya_logged_admin');
+          sessionStorage.removeItem('zahya_admin_login_at');
+          await supabaseClient.auth.signOut();
+          return;
+        }
         sessionStorage.setItem('zahya_logged_admin', email);
         if (email === 'medoatlm83@gmail.com') {
           const { data: isOwner, error } = await supabaseClient.rpc('is_admin');
