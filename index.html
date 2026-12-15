@@ -129,6 +129,32 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     @keyframes vaultWheelTurn{0%,15%{transform:rotate(0)}35%{transform:rotate(90deg)}55%{transform:rotate(180deg)}75%{transform:rotate(270deg)}100%{transform:rotate(360deg)}}
     @keyframes vaultDoorGlow{0%,100%{filter:drop-shadow(0 0 4px #c6a15b33)}50%{filter:drop-shadow(0 0 13px #c6a15b88)}}
     @media(max-width:420px){.bank-vault-door{width:185px;height:185px}.vault-wheel{width:76px;height:76px}}
+    /* Photorealistic bank-vault inspired entrance layout */
+    #staffPortalOverlay{background:#080706!important}
+    #staffLoginView{position:relative;isolation:isolate;min-height:100svh!important;padding:24px 16px!important;overflow:hidden;background:
+      radial-gradient(ellipse at 50% 44%,rgba(198,161,91,.20),transparent 38%),
+      linear-gradient(90deg,#090807 0%,#171310 12%,#080706 23%,#171310 50%,#080706 77%,#171310 88%,#090807 100%)!important}
+    #staffLoginView:before{content:"";position:absolute;inset:0;z-index:-2;background:
+      linear-gradient(90deg,transparent 0 21%,rgba(255,220,158,.10) 21.2%,transparent 22%,transparent 78%,rgba(255,220,158,.10) 78.2%,transparent 79%),
+      repeating-linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.018) 8.1%,transparent 8.3%),
+      linear-gradient(180deg,#090807 0%,#211a14 46%,#080706 100%)}
+    #staffLoginView:after{content:"";position:absolute;inset:auto 0 0;height:23%;z-index:-1;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 110px),linear-gradient(180deg,transparent,#090807 88%);transform:perspective(320px) rotateX(13deg);transform-origin:bottom}
+    #staffLoginView>div{position:relative;max-width:620px!important;width:min(100%,620px);padding:clamp(18px,3vw,32px)!important;border:1px solid rgba(214,180,117,.48)!important;border-radius:26px!important;background:linear-gradient(145deg,rgba(39,32,26,.96),rgba(12,10,9,.97) 58%,rgba(31,23,17,.97))!important;box-shadow:0 32px 100px #000d,inset 0 1px rgba(255,255,255,.08)!important;backdrop-filter:blur(8px)}
+    #staffLoginView .bank-vault-door{width:clamp(230px,38vw,340px);height:clamp(230px,38vw,340px);padding:14px;margin:18px auto 24px!important;box-shadow:0 0 0 8px #17120f,0 0 0 10px #9b7948,0 20px 65px #000,inset 0 0 0 3px #f7df9c66}
+    #staffLoginView .vault-door-rim{padding:15px;background:radial-gradient(circle,#75604a 0 53%,#d1ae6e 54% 57%,#3d3025 58% 66%,#d0a960 67% 72%,#211914 73% 100%)}
+    #staffLoginView .vault-door-face{border:7px solid #c5a56d;background:radial-gradient(circle at 34% 25%,#a59a86 0,#6d665c 20%,#38332d 52%,#1c1916 78%);box-shadow:inset 0 0 0 9px #28221b,inset 0 0 38px #000,0 0 20px #d0ad6a22}
+    #staffLoginView .vault-wheel{width:42%;height:42%;border-width:10px;background:radial-gradient(circle,#d6c5a2 0,#8b795d 32%,#30271e 68%);box-shadow:0 0 0 7px #33271c,0 0 0 10px #c5a56d,inset 0 0 16px #000}
+    #staffLoginView .vault-wheel:before{width:13px;height:125%}
+    #staffLoginView .vault-wheel:after{width:125%;height:13px}
+    #staffLoginView .vault-wheel span{width:34px;height:34px}
+    #staffLoginView .vault-door-label{bottom:12px;font-size:10px;letter-spacing:3px;color:#f1d9a2}
+    #staffLoginView .vault-bolt{width:16px;height:16px}
+    #staffLoginView .inp-d{background:rgba(5,5,5,.72);border-color:rgba(198,161,91,.48);border-radius:12px}
+    #staffLoginView .vault-key{height:48px;border-radius:10px;background:linear-gradient(145deg,#6e6251,#25201b 65%);border-color:#c6a15b88;box-shadow:0 4px 0 #090706,inset 0 1px #fff3}
+    #staffLoginView .vault-key:active{background:#a17d48}
+    #staffCredentialModeToggle{display:block;margin:8px auto 0;color:#e7c98e;font-size:11px;text-decoration:underline;text-underline-offset:4px}
+    #staffPasswordInput[readonly]{caret-color:transparent;user-select:none}
+    @media(max-width:480px){#staffLoginView>div{padding:18px!important}#staffLoginView .bank-vault-door{width:220px;height:220px;margin:12px auto 18px!important}}
     .vault-opening-overlay{position:fixed;inset:0;z-index:250;background:radial-gradient(circle at center,#44352a 0,#100b09 60%,#050404 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;perspective:1400px}
     .vault-opening-door{width:min(72vw,390px);height:min(72vw,390px);z-index:2;filter:drop-shadow(0 20px 50px #000)}
     .vault-opening-door .vault-door-face{transform-origin:left center;backface-visibility:visible}
@@ -496,7 +522,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         <div class="bank-vault-door mx-auto my-4" aria-hidden="true"><div class="vault-door-rim"><div class="vault-door-face"><span class="vault-bolt bolt-a"></span><span class="vault-bolt bolt-b"></span><span class="vault-bolt bolt-c"></span><span class="vault-bolt bolt-d"></span><div class="vault-wheel"><div class="vault-dial-numbers"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b></div><span></span><i></i></div><div class="vault-door-label">ZAHYA<br/><small>SECURE VAULT</small></div></div></div></div>
         <form id="staffEmailForm" onsubmit="staffPasswordLogin(event)" class="space-y-3">
           <div><label class="lbl-d" for="staffUsernameInput">اسم المستخدم</label><input type="text" id="staffUsernameInput" required autocomplete="username" oninput="toggleStaffVaultMode(this)" placeholder="Username أو إيميل المالك" class="inp-d !py-3 !text-sm text-center tracking-wide" /></div>
-          <div><label class="lbl-d text-center" for="staffPasswordInput">أدخل رمز الخزنة • PIN من 4 أرقام</label><input type="password" id="staffPasswordInput" required autocomplete="current-password" inputmode="text" placeholder="••••" oninput="animateStaffPinInput(this)" class="inp-d !py-3 !text-xl tracking-[0.65em] text-center" /><div id="staffPinVisual" class="mt-3 flex justify-center gap-3" aria-hidden="true"><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span></div><p id="staffPinHint" class="text-[10px] text-zahya-gold text-center mt-2">PIN مؤقت — غيّره بعد أول دخول. الحسابات القديمة تقدر تستخدم كلمة مرورها.</p></div>
+          <div><label class="lbl-d text-center" for="staffPasswordInput">أدخل رمز الخزنة • PIN من 4 أرقام</label><input type="password" id="staffPasswordInput" required autocomplete="off" inputmode="none" readonly aria-label="رمز الخزنة" placeholder="••••" oninput="animateStaffPinInput(this)" class="inp-d !py-3 !text-xl tracking-[0.65em] text-center" /><button type="button" id="staffCredentialModeToggle" onclick="toggleStaffCredentialMode()" aria-pressed="false">استخدام كلمة المرور بدل PIN</button><div id="staffPinVisual" class="mt-3 flex justify-center gap-3" aria-hidden="true"><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span></div><p id="staffPinHint" class="text-[10px] text-zahya-gold text-center mt-2">PIN مؤقت — غيّره بعد أول دخول. الحسابات القديمة تقدر تستخدم كلمة مرورها.</p></div>
           <div id="staffVaultKeypad" class="grid grid-cols-3 gap-2 max-w-[270px] mx-auto pt-1">
             <button type="button" onclick="staffVaultKey('1')" class="vault-key">1</button><button type="button" onclick="staffVaultKey('2')" class="vault-key">2</button><button type="button" onclick="staffVaultKey('3')" class="vault-key">3</button>
             <button type="button" onclick="staffVaultKey('4')" class="vault-key">4</button><button type="button" onclick="staffVaultKey('5')" class="vault-key">5</button><button type="button" onclick="staffVaultKey('6')" class="vault-key">6</button>
@@ -1902,17 +1928,41 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       input.dataset.vaultValue=input.value;
       visual.querySelectorAll('.staff-pin-slot').forEach((slot,index)=>slot.classList.toggle('filled',index<input.value.length));
     }
-    function toggleStaffVaultMode(input){
-      const owner=String(input.value||'').includes('@');
+    function setStaffCredentialMode(mode){
+      const input=document.getElementById('staffPasswordInput');
       const keypad=document.getElementById('staffVaultKeypad');
       const label=document.querySelector('label[for="staffPasswordInput"]');
-      if(keypad)keypad.classList.toggle('hidden',owner);
-      if(label)label.textContent=owner?'كلمة مرور المالك':'أدخل رمز الخزنة • PIN من 4 أرقام';
+      const toggle=document.getElementById('staffCredentialModeToggle');
+      if(!input)return;
+      const passwordMode=mode==='password';
+      input.readOnly=!passwordMode;
+      input.inputMode=passwordMode?'text':'none';
+      input.autocomplete=passwordMode?'current-password':'off';
+      input.placeholder=passwordMode?'أدخل كلمة المرور':'••••';
+      input.value='';input.dataset.vaultValue='';
+      if(keypad)keypad.classList.toggle('hidden',passwordMode);
+      if(label)label.textContent=passwordMode?'كلمة المرور':'أدخل رمز الخزنة • PIN من 4 أرقام';
+      if(toggle){toggle.textContent=passwordMode?'الرجوع إلى لوحة PIN':'استخدام كلمة المرور بدل PIN';toggle.setAttribute('aria-pressed',String(passwordMode));}
+      const visual=document.getElementById('staffPinVisual'),hint=document.getElementById('staffPinHint');
+      if(visual)visual.classList.toggle('hidden',passwordMode);
+      if(hint)hint.classList.toggle('hidden',passwordMode);
+      if(passwordMode){input.focus({preventScroll:true});}
+      else{input.blur();}
+    }
+    function toggleStaffCredentialMode(){
+      const input=document.getElementById('staffPasswordInput');
+      setStaffCredentialMode(input?.readOnly?'password':'pin');
+    }
+    function toggleStaffVaultMode(input){
+      const owner=String(input.value||'').includes('@');
+      setStaffCredentialMode(owner?'password':'pin');
+      const toggle=document.getElementById('staffCredentialModeToggle');
+      if(toggle)toggle.classList.toggle('hidden',owner);
     }
     function staffVaultKey(key){
-      const input=document.getElementById('staffPasswordInput');if(!input)return;
+      const input=document.getElementById('staffPasswordInput');if(!input||input.readOnly)return;
       if(key==='clear')input.value='';else if(key==='back')input.value=input.value.slice(0,-1);else if(/^[0-9]$/.test(key)&&input.value.length<4)input.value+=key;
-      animateStaffPinInput(input);input.focus();
+      animateStaffPinInput(input);
     }
     async function playVaultOpening(){
       const overlay=document.getElementById('vaultOpeningOverlay');if(!overlay)return;
