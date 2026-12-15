@@ -104,6 +104,19 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     .vault-door-rim{width:100%;height:100%;border-radius:50%;padding:10px;background:radial-gradient(circle,#4d3b2c 0 57%,#b68c4c 58% 63%,#241a16 64% 70%,#b28a4c 71% 100%);box-shadow:inset 0 0 18px #000}
     .vault-door-face{position:relative;width:100%;height:100%;border-radius:50%;border:4px solid #d7b875;background:radial-gradient(circle at 35% 28%,#6b5540,#30251e 48%,#17110f 76%);box-shadow:inset 0 0 0 7px #1b1410,inset 0 0 25px #000;display:flex;align-items:center;justify-content:center}
     .vault-wheel{position:absolute;width:88px;height:88px;border:8px solid #c9a45d;border-radius:50%;box-shadow:0 0 0 5px #33251a,inset 0 0 12px #000;background:radial-gradient(circle,#b38b4d,#463321 72%);transform:rotate(0deg);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
+    .vault-dial-numbers{position:absolute;inset:0;z-index:3;pointer-events:none}
+    .vault-dial-numbers b{position:absolute;left:50%;top:50%;font:800 7px Cairo,sans-serif;color:#fff0c3;text-shadow:0 1px 2px #000;transform-origin:center}
+    .vault-dial-numbers b:nth-child(1){transform:translate(-50%,-50%) rotate(0deg) translateY(-31px) rotate(0deg)}
+    .vault-dial-numbers b:nth-child(2){transform:translate(-50%,-50%) rotate(36deg) translateY(-31px) rotate(-36deg)}
+    .vault-dial-numbers b:nth-child(3){transform:translate(-50%,-50%) rotate(72deg) translateY(-31px) rotate(-72deg)}
+    .vault-dial-numbers b:nth-child(4){transform:translate(-50%,-50%) rotate(108deg) translateY(-31px) rotate(-108deg)}
+    .vault-dial-numbers b:nth-child(5){transform:translate(-50%,-50%) rotate(144deg) translateY(-31px) rotate(-144deg)}
+    .vault-dial-numbers b:nth-child(6){transform:translate(-50%,-50%) rotate(180deg) translateY(-31px) rotate(-180deg)}
+    .vault-dial-numbers b:nth-child(7){transform:translate(-50%,-50%) rotate(216deg) translateY(-31px) rotate(-216deg)}
+    .vault-dial-numbers b:nth-child(8){transform:translate(-50%,-50%) rotate(252deg) translateY(-31px) rotate(-252deg)}
+    .vault-dial-numbers b:nth-child(9){transform:translate(-50%,-50%) rotate(288deg) translateY(-31px) rotate(-288deg)}
+    .vault-dial-numbers b:nth-child(10){transform:translate(-50%,-50%) rotate(324deg) translateY(-31px) rotate(-324deg)}
+    .vault-door-face:after{content:"";position:absolute;top:14px;left:50%;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:9px solid #f6d78d;filter:drop-shadow(0 1px 2px #000);z-index:4}
     .vault-wheel:before,.vault-wheel:after{content:"";position:absolute;background:linear-gradient(90deg,#6e512b,#e2c17a,#72532c);border:2px solid #302116;border-radius:8px;left:50%;top:50%;transform:translate(-50%,-50%)}
     .vault-wheel:before{width:12px;height:100px}.vault-wheel:after{width:100px;height:12px}
     .vault-wheel span{position:absolute;z-index:2;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0bd,#a77b38 60%,#322214);border:3px solid #2b1d13;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -480,7 +493,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     <div id="staffLoginView" class="min-h-screen flex items-center justify-center p-4">
       <div class="max-w-lg w-full bg-gradient-to-b from-[#211815] via-zahya-espresso to-[#100C0B] border border-zahya-gold/35 rounded-[2rem] p-5 sm:p-8 shadow-[0_30px_100px_rgba(0,0,0,.65)] text-white vault-animate">
         <div class="text-center mb-3"><span class="text-[10px] tracking-[0.3em] text-zahya-gold uppercase font-black">ZAHYA • PRIVATE BANKING SECURITY</span><h2 class="font-amiri text-3xl sm:text-4xl font-bold mt-1">الخزنة الرئيسية</h2><p class="text-xs text-zahya-beige/65 mt-1">بوابة آمنة للمالك وفريق الإدارة</p></div>
-        <div class="bank-vault-door mx-auto my-4" aria-hidden="true"><div class="vault-door-rim"><div class="vault-door-face"><span class="vault-bolt bolt-a"></span><span class="vault-bolt bolt-b"></span><span class="vault-bolt bolt-c"></span><span class="vault-bolt bolt-d"></span><div class="vault-wheel"><span></span><i></i></div><div class="vault-door-label">ZAHYA<br/><small>SECURE VAULT</small></div></div></div></div>
+        <div class="bank-vault-door mx-auto my-4" aria-hidden="true"><div class="vault-door-rim"><div class="vault-door-face"><span class="vault-bolt bolt-a"></span><span class="vault-bolt bolt-b"></span><span class="vault-bolt bolt-c"></span><span class="vault-bolt bolt-d"></span><div class="vault-wheel"><div class="vault-dial-numbers"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b></div><span></span><i></i></div><div class="vault-door-label">ZAHYA<br/><small>SECURE VAULT</small></div></div></div></div>
         <form id="staffEmailForm" onsubmit="staffPasswordLogin(event)" class="space-y-3">
           <div><label class="lbl-d" for="staffUsernameInput">اسم المستخدم</label><input type="text" id="staffUsernameInput" required autocomplete="username" oninput="toggleStaffVaultMode(this)" placeholder="Username أو إيميل المالك" class="inp-d !py-3 !text-sm text-center tracking-wide" /></div>
           <div><label class="lbl-d text-center" for="staffPasswordInput">أدخل رمز الخزنة • PIN من 4 أرقام</label><input type="password" id="staffPasswordInput" required autocomplete="current-password" inputmode="text" placeholder="••••" oninput="animateStaffPinInput(this)" class="inp-d !py-3 !text-xl tracking-[0.65em] text-center" /><div id="staffPinVisual" class="mt-3 flex justify-center gap-3" aria-hidden="true"><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span></div><p id="staffPinHint" class="text-[10px] text-zahya-gold text-center mt-2">PIN مؤقت — غيّره بعد أول دخول. الحسابات القديمة تقدر تستخدم كلمة مرورها.</p></div>
@@ -1867,8 +1880,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         }
       }catch(err){console.warn('Vault audio unavailable:',err);}
     }
-    function turnVaultDial(steps=1){
-      zahyaVaultRotation+=90*steps;
+    function turnVaultDialToDigit(digit){
+      const target=(Number(digit)||0)*36;
+      const current=((zahyaVaultRotation%360)+360)%360;
+      let delta=target-current;
+      if(delta>180)delta-=360;if(delta<-180)delta+=360;
+      zahyaVaultRotation+=delta;
       document.querySelectorAll('.vault-wheel').forEach(w=>w.style.transform='rotate('+zahyaVaultRotation+'deg)');
     }
     function animateStaffPinInput(input) {
@@ -1877,10 +1894,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const isPin=/^[0-9]{0,4}$/.test(input.value);
       visual.classList.toggle('hidden',!isPin);hint.classList.toggle('hidden',!isPin);
       visual.classList.toggle('pin-complete',/^[0-9]{4}$/.test(input.value));
-      const previous=input.dataset.vaultLength===undefined?0:Number(input.dataset.vaultLength);
-      const delta=input.value.length-previous;
-      if(delta!==0&&isPin){turnVaultDial(delta>0?delta:-Math.abs(delta));for(let n=0;n<Math.min(4,Math.abs(delta));n++)playVaultMechanicalSound('dial');}
-      input.dataset.vaultLength=String(input.value.length);
+      const previous=input.dataset.vaultValue===undefined?'':input.dataset.vaultValue;
+      if(input.value!==previous&&isPin){
+        const digit=input.value.length>previous.length?input.value.slice(-1):(input.value.slice(-1)||'0');
+        turnVaultDialToDigit(digit);playVaultMechanicalSound('dial');
+      }
+      input.dataset.vaultValue=input.value;
       visual.querySelectorAll('.staff-pin-slot').forEach((slot,index)=>slot.classList.toggle('filled',index<input.value.length));
     }
     function toggleStaffVaultMode(input){
