@@ -26,3 +26,11 @@
 - رابط Canonical وOpen Graph لم يُثبت بعد لأن رابط GitHub Pages النهائي لم يتم تأكيده من إعدادات Pages.
 - هذا المستودع لا يحتوي على إعداد بناء (build pipeline)؛ GitHub Pages يمكنه تقديم ملف `index.html` مباشرة من جذر الفرع.
 
+
+## تطبيق Android (APK)
+
+- مشروع التطبيق الأصلي موجود داخل مجلد `app/` ويستخدم WebView لفتح متجر زاهية المنشور مع دعم JavaScript وDOM storage.
+- البناء الآلي يعمل عبر GitHub Actions عند كل تحديث للفرع `main`.
+- افتح تبويب **Actions** ثم سير العمل **Build ZAHYA Android APK**.
+- بعد نجاح البناء، افتح تشغيل الـ workflow وحمّل artifact باسم `ZAHYA-Android-APK`؛ يحتوي على `app-debug.apk`.
+- هذا إصدار تجريبي Debug للتثبيت والاختبار، وليس إصدار متجر Play موقّعًا بمفتاح نشر Production.
