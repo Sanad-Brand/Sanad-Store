@@ -103,7 +103,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     .bank-vault-door{width:220px;height:220px;border-radius:50%;padding:11px;background:conic-gradient(from 10deg,#8f6c3b,#f4d88d,#4c3826,#d8b56f,#76552f,#f4d88d,#8f6c3b);box-shadow:0 12px 35px #000b,inset 0 0 0 3px #f7df9c66;animation:vaultDoorGlow 4s ease-in-out infinite}
     .vault-door-rim{width:100%;height:100%;border-radius:50%;padding:10px;background:radial-gradient(circle,#4d3b2c 0 57%,#b68c4c 58% 63%,#241a16 64% 70%,#b28a4c 71% 100%);box-shadow:inset 0 0 18px #000}
     .vault-door-face{position:relative;width:100%;height:100%;border-radius:50%;border:4px solid #d7b875;background:radial-gradient(circle at 35% 28%,#6b5540,#30251e 48%,#17110f 76%);box-shadow:inset 0 0 0 7px #1b1410,inset 0 0 25px #000;display:flex;align-items:center;justify-content:center}
-    .vault-wheel{position:absolute;width:88px;height:88px;border:8px solid #c9a45d;border-radius:50%;box-shadow:0 0 0 5px #33251a,inset 0 0 12px #000;background:radial-gradient(circle,#b38b4d,#463321 72%);animation:vaultWheelTurn 12s linear infinite}
+    .vault-wheel{position:absolute;width:88px;height:88px;border:8px solid #c9a45d;border-radius:50%;box-shadow:0 0 0 5px #33251a,inset 0 0 12px #000;background:radial-gradient(circle,#b38b4d,#463321 72%);transform:rotate(0deg);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
     .vault-wheel:before,.vault-wheel:after{content:"";position:absolute;background:linear-gradient(90deg,#6e512b,#e2c17a,#72532c);border:2px solid #302116;border-radius:8px;left:50%;top:50%;transform:translate(-50%,-50%)}
     .vault-wheel:before{width:12px;height:100px}.vault-wheel:after{width:100px;height:12px}
     .vault-wheel span{position:absolute;z-index:2;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0bd,#a77b38 60%,#322214);border:3px solid #2b1d13;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -116,6 +116,16 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     @keyframes vaultWheelTurn{0%,15%{transform:rotate(0)}35%{transform:rotate(90deg)}55%{transform:rotate(180deg)}75%{transform:rotate(270deg)}100%{transform:rotate(360deg)}}
     @keyframes vaultDoorGlow{0%,100%{filter:drop-shadow(0 0 4px #c6a15b33)}50%{filter:drop-shadow(0 0 13px #c6a15b88)}}
     @media(max-width:420px){.bank-vault-door{width:185px;height:185px}.vault-wheel{width:76px;height:76px}}
+    .vault-opening-overlay{position:fixed;inset:0;z-index:250;background:radial-gradient(circle at center,#44352a 0,#100b09 60%,#050404 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;perspective:1400px}
+    .vault-opening-door{width:min(72vw,390px);height:min(72vw,390px);z-index:2;filter:drop-shadow(0 20px 50px #000)}
+    .vault-opening-door .vault-door-face{transform-origin:left center;backface-visibility:visible}
+    .vault-opening-active .vault-opening-door .vault-door-face{animation:vaultDoorSwing 1.45s cubic-bezier(.55,.02,.22,1) forwards}
+    .vault-opening-light{position:absolute;inset:-30%;z-index:3;opacity:0;background:radial-gradient(ellipse at center,#fff 0%,#fff 18%,rgba(255,255,255,.96) 32%,rgba(255,255,255,.4) 52%,transparent 72%);transform:scale(.12)}
+    .vault-opening-active .vault-opening-light{animation:vaultWhiteBurst 1.2s ease-out .72s forwards}
+    @keyframes vaultDoorSwing{0%{transform:rotateY(0) translateZ(0)}35%{transform:rotateY(-12deg) translateZ(8px)}100%{transform:rotateY(-112deg) translateZ(22px);filter:brightness(1.25)}}
+    @keyframes vaultWhiteBurst{0%{opacity:0;transform:scale(.12)}35%{opacity:1;transform:scale(1.2)}100%{opacity:1;transform:scale(2.2)}}
+    @media(prefers-reduced-motion:reduce){.vault-opening-active .vault-opening-door .vault-door-face,.vault-opening-active .vault-opening-light{animation-duration:.2s}}
+
     .btn-zahya { transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease, background-color .2s ease; }
     .btn-zahya:hover { transform: translateY(-2px); }
     .btn-zahya:active { transform: scale(.96); }
@@ -485,6 +495,11 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         <p class="text-[10px] text-center text-zahya-beige/45 mt-3">المحاولات الخاطئة المتكررة بتوقف الدخول مؤقتاً لحماية الحساب.</p>
         <button onclick="exitStaffPortal()" class="w-full mt-4 text-center text-xs text-zahya-beige/50 hover:text-white">العودة إلى واجهة المتجر</button>
       </div>
+    </div>
+    <div id="vaultOpeningOverlay" class="vault-opening-overlay hidden" aria-hidden="true">
+      <div class="bank-vault-door vault-opening-door"><div class="vault-door-rim"><div class="vault-door-face"><span class="vault-bolt bolt-a"></span><span class="vault-bolt bolt-b"></span><span class="vault-bolt bolt-c"></span><span class="vault-bolt bolt-d"></span><div class="vault-wheel"><span></span><i></i></div><div class="vault-door-label">ZAHYA<br/><small>ACCESS GRANTED</small></div></div></div></div>
+      <div class="vault-opening-light"></div>
+      <div class="absolute bottom-12 text-white text-sm tracking-[.35em] font-black z-[4]">ACCESS GRANTED</div>
     </div>
     <div id="staffPasswordChangeModal" class="hidden fixed inset-0 z-[120] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="max-w-md w-full bg-gradient-to-b from-zahya-espresso to-[#120E0D] border border-zahya-gold/40 rounded-[2rem] p-7 shadow-2xl text-white">
@@ -1836,12 +1851,36 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       return slug ? `staff-${slug}@staff.zahya.com` : '';
     }
 
+    let zahyaVaultRotation=0;
+    let zahyaVaultAudio=null;
+    function playVaultMechanicalSound(kind='dial'){
+      try{
+        const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+        if(!zahyaVaultAudio)zahyaVaultAudio=new AudioCtx();
+        if(zahyaVaultAudio.state==='suspended')zahyaVaultAudio.resume();
+        const ctx=zahyaVaultAudio,now=ctx.currentTime;
+        if(kind==='dial'){
+          [0,.055].forEach((delay,index)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='triangle';osc.frequency.setValueAtTime(index?245:510,now+delay);osc.frequency.exponentialRampToValueAtTime(index?115:185,now+delay+.045);gain.gain.setValueAtTime(.0001,now+delay);gain.gain.exponentialRampToValueAtTime(index?.075:.11,now+delay+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+delay+.065);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+delay);osc.stop(now+delay+.07);});
+        }else{
+          const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();osc.type='sawtooth';osc.frequency.setValueAtTime(105,now);osc.frequency.exponentialRampToValueAtTime(38,now+1.05);filter.type='lowpass';filter.frequency.value=380;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.2,now+.08);gain.gain.exponentialRampToValueAtTime(.0001,now+1.15);osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+1.18);
+          const clang=ctx.createOscillator(),cg=ctx.createGain();clang.type='sine';clang.frequency.setValueAtTime(720,now+.72);clang.frequency.exponentialRampToValueAtTime(240,now+1.25);cg.gain.setValueAtTime(.0001,now+.72);cg.gain.exponentialRampToValueAtTime(.09,now+.75);cg.gain.exponentialRampToValueAtTime(.0001,now+1.28);clang.connect(cg);cg.connect(ctx.destination);clang.start(now+.72);clang.stop(now+1.3);
+        }
+      }catch(err){console.warn('Vault audio unavailable:',err);}
+    }
+    function turnVaultDial(steps=1){
+      zahyaVaultRotation+=90*steps;
+      document.querySelectorAll('.vault-wheel').forEach(w=>w.style.transform='rotate('+zahyaVaultRotation+'deg)');
+    }
     function animateStaffPinInput(input) {
       const visual=document.getElementById('staffPinVisual'),hint=document.getElementById('staffPinHint');
       if(!visual||!hint)return;
       const isPin=/^[0-9]{0,4}$/.test(input.value);
       visual.classList.toggle('hidden',!isPin);hint.classList.toggle('hidden',!isPin);
       visual.classList.toggle('pin-complete',/^[0-9]{4}$/.test(input.value));
+      const previous=input.dataset.vaultLength===undefined?0:Number(input.dataset.vaultLength);
+      const delta=input.value.length-previous;
+      if(delta!==0&&isPin){turnVaultDial(delta>0?delta:-Math.abs(delta));for(let n=0;n<Math.min(4,Math.abs(delta));n++)playVaultMechanicalSound('dial');}
+      input.dataset.vaultLength=String(input.value.length);
       visual.querySelectorAll('.staff-pin-slot').forEach((slot,index)=>slot.classList.toggle('filled',index<input.value.length));
     }
     function toggleStaffVaultMode(input){
@@ -1855,6 +1894,11 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const input=document.getElementById('staffPasswordInput');if(!input)return;
       if(key==='clear')input.value='';else if(key==='back')input.value=input.value.slice(0,-1);else if(/^[0-9]$/.test(key)&&input.value.length<4)input.value+=key;
       animateStaffPinInput(input);input.focus();
+    }
+    async function playVaultOpening(){
+      const overlay=document.getElementById('vaultOpeningOverlay');if(!overlay)return;
+      playVaultMechanicalSound('unlock');overlay.classList.remove('hidden');overlay.classList.remove('vault-opening-active');void overlay.offsetWidth;overlay.classList.add('vault-opening-active');
+      await new Promise(resolve=>setTimeout(resolve,2050));overlay.classList.add('hidden');overlay.classList.remove('vault-opening-active');
     }
     async function staffPasswordLogin(e) {
       e.preventDefault();
@@ -1894,7 +1938,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           recordAdminAction('تسجيل دخول الستاف','تم فتح الخزنة باستخدام PIN.');
         }
         await loadSharedSiteData();sessionStorage.setItem('zahya_logged_admin',state.currentAdmin.username);sessionStorage.setItem('zahya_admin_login_at',String(Date.now()));
-        document.getElementById('staffPasswordInput').value='';animateStaffPinInput(document.getElementById('staffPasswordInput'));showStaffDashboard();
+        document.getElementById('staffPasswordInput').value='';animateStaffPinInput(document.getElementById('staffPasswordInput'));
+        await playVaultOpening();showStaffDashboard();
         if(state.currentAdmin.role==='staff'&&state.currentAdmin.mustChangePassword){document.getElementById('staffPasswordChangeModal').classList.remove('hidden');document.getElementById('staffNewPassword').focus();}
       }catch(err){console.error('Admin vault login failed:',err);showToast(err.message||'تعذر تسجيل الدخول.','error');}
       finally{btn.disabled=false;btn.textContent=originalText;}
@@ -2462,6 +2507,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       state.staffProfiles = data || [];
       renderStaffAccountsList();
     }
+    async function getEdgeFunctionErrorMessage(error,data){
+      if(data?.error)return data.error;
+      try{const response=error?.context;if(response){const body=await (response.clone?response.clone():response).json();if(body?.error)return body.error;if(body?.message)return body.message;}}
+      catch(_){}
+      return error?.message||'فشل الاتصال بالخدمة. راجع سجلات Supabase.';
+    }
     async function createSubAdmin(e) {
       e.preventDefault();
       if (!state.currentAdmin || state.currentAdmin.role !== 'owner' || !requireAdmin('staff')) return;
@@ -2472,7 +2523,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const { data, error } = await supabaseClient.functions.invoke('staff-admin', {
         body: { action: 'create', username, pin, permissions }
       });
-      if (error || data?.error) { showToast(data?.error || error?.message || 'فشل إنشاء حساب الستاف.', 'error'); return; }
+      if (error || data?.error) { showToast(await getEdgeFunctionErrorMessage(error,data), 'error'); return; }
       recordAdminAction('إنشاء حساب ستاف مشترك', `إضافة "${username}" بصلاحيات: ${permissions.join(', ')}`);
       await loadStaffAccounts();
       e.target.reset();
@@ -2502,7 +2553,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const { data, error } = await supabaseClient.functions.invoke('staff-admin', {
         body: { action: 'reset_password', user_id: userId, pin: np }
       });
-      if (error || data?.error) { showToast(data?.error || error?.message || 'فشل إعادة تعيين PIN.', 'error'); return; }
+      if (error || data?.error) { showToast(await getEdgeFunctionErrorMessage(error,data), 'error'); return; }
       recordAdminAction('إعادة تعيين PIN ستاف', `إعادة تعيين PIN للمستخدم "${username}" وإجباره على تغييره عند الدخول.`);
       await loadStaffAccounts();
       showToast('تم تعيين PIN مؤقت جديد من 4 أرقام، وسيُطلب من الموظف تغييره عند الدخول.', 'success');
