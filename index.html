@@ -323,7 +323,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     retry.addEventListener('click',retryConnection);
     window.addEventListener('offline',()=>{if(offlineTimer)clearTimeout(offlineTimer);offlineTimer=setTimeout(showOffline,250);});
     window.addEventListener('online',()=>{if(!scene.classList.contains('not-found')){status.textContent='رجعت الكهرباء! ⚡';retryConnection();}});
-    const path=window.location.pathname.replace(/\\/+$/,'')||'/';
+    const path=window.location.pathname.replace(/\/+$/,'')||'/';
     const validPaths=['/','/index.html','/Sanad-Store','/Sanad-Store/index.html'];
     if(!validPaths.includes(path)&&!path.endsWith('/404.html'))showNotFound();
     else if(!navigator.onLine)showOffline();
