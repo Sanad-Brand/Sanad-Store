@@ -1561,7 +1561,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const normalized = raw.toLowerCase();
       const legacy = (state.customersList || []).find(c =>
         (c.email && c.email.toLowerCase() === normalized) ||
-        (c.phone && c.phone.replace(/\\s+/g, '') === raw.replace(/\\s+/g, ''))
+        (c.phone && c.phone.replace(/\s+/g, '') === raw.replace(/\s+/g, ''))
       );
       const email = normalized.includes('@') ? normalized : (legacy?.email || '');
       if (!email && /^01[0-9]{9}$/.test(raw)) {
