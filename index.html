@@ -1553,6 +1553,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           await loadSharedOrders();
           recordAdminAction('تسجيل دخول المالك', 'تم تسجيل الدخول باستخدام إيميل المالك.');
         } else {
+          // افصل أي جلسة مالك سابقة قبل اعتماد تسجيل دخول محلي للستاف.
+          await supabaseClient.auth.signOut();
           const found = (state.admins || []).find(a => a.role === 'staff' && String(a.username || '').toLowerCase() === identifier.toLowerCase());
           if (!found || await hashPass(password) !== found.passHash) throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة.');
           state.currentAdmin = found;
