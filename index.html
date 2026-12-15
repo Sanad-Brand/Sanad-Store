@@ -77,6 +77,39 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
   console.log('ZAHYA Supabase Connected');
 </script>
   <style>
+
+    /* Zahya connection / invalid-link experience */
+    #zahyaNetworkScene{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,#34231f 0,#17100f 48%,#080707 100%);color:#fff;overflow:hidden;text-align:center}
+    #zahyaNetworkScene.active{display:flex}
+    #zahyaNetworkScene .scene-card{width:min(100%,520px);padding:30px 22px;border:1px solid #d9a7a044;border-radius:28px;background:linear-gradient(145deg,#241b19ed,#100d0cee);box-shadow:0 30px 90px #000b}
+    #zahyaNetworkScene .scene-kicker{font-size:11px;letter-spacing:3px;color:#d9a7a0;font-weight:800}
+    #zahyaNetworkScene h1{font-size:clamp(23px,5vw,34px);font-weight:900;margin:10px 0}
+    #zahyaNetworkScene p{color:#e8d9d1;font-size:14px;line-height:1.9;margin:8px auto 16px;max-width:390px}
+    #zahyaNetworkScene .scene-art{width:min(100%,330px);height:220px;margin:12px auto;position:relative}
+    #zahyaNetworkScene .wire{position:absolute;top:113px;width:105px;height:7px;border-radius:8px;background:linear-gradient(#f5c66e,#9b682d);box-shadow:0 0 12px #ffc85b88}
+    #zahyaNetworkScene .wire.left{left:26px;transform:rotate(-8deg);transform-origin:right}
+    #zahyaNetworkScene .wire.right{right:26px;transform:rotate(8deg);transform-origin:left}
+    #zahyaNetworkScene .wire:after{content:"";position:absolute;right:-3px;top:-4px;width:9px;height:15px;background:#e5d8b7;clip-path:polygon(0 0,100% 20%,70% 100%,0 75%)}
+    #zahyaNetworkScene .wire.right:after{left:-3px;right:auto;transform:scaleX(-1)}
+    #zahyaNetworkScene .sparks{position:absolute;left:50%;top:82px;transform:translateX(-50%);font-size:38px;color:#ffe08a;text-shadow:0 0 10px #ffb000,0 0 28px #ff7b00;animation:zahyaSpark .45s infinite alternate}
+    #zahyaNetworkScene .worker{position:absolute;left:50%;bottom:10px;width:90px;height:118px;transform:translateX(-50%);animation:zahyaJolt 1.4s infinite}
+    #zahyaNetworkScene .worker .head{position:absolute;top:0;left:31px;width:28px;height:28px;border-radius:50%;background:#e7b98d;border:3px solid #34251e}
+    #zahyaNetworkScene .worker .body{position:absolute;top:29px;left:25px;width:40px;height:54px;border-radius:15px 15px 8px 8px;background:#d9a7a0;border:3px solid #6c4643}
+    #zahyaNetworkScene .worker .arm{position:absolute;top:39px;width:40px;height:9px;border-radius:8px;background:#e7b98d}
+    #zahyaNetworkScene .worker .arm.a{left:-4px;transform:rotate(-30deg)}
+    #zahyaNetworkScene .worker .arm.b{right:-4px;transform:rotate(30deg)}
+    #zahyaNetworkScene .worker .leg{position:absolute;top:78px;width:10px;height:34px;border-radius:8px;background:#9b8170}
+    #zahyaNetworkScene .worker .leg.a{left:31px;transform:rotate(12deg)}
+    #zahyaNetworkScene .worker .leg.b{right:31px;transform:rotate(-12deg)}
+    #zahyaNetworkScene .scene-btn{border:0;border-radius:999px;background:#d9a7a0;color:#231c1a;font-weight:900;padding:12px 24px;margin-top:8px;cursor:pointer}
+    #zahyaNetworkScene .scene-btn:focus-visible{outline:3px solid white;outline-offset:3px}
+    #zahyaNetworkScene .scene-status{font-size:12px;color:#c9b8ad;margin-top:12px}
+    #zahyaNetworkScene.not-found .scene-art{display:none}
+    #zahyaNetworkScene.not-found .scene-card{border-color:#ffffff22}
+    @keyframes zahyaJolt{0%,42%,100%{transform:translateX(-50%) rotate(0)}45%{transform:translateX(-50%) rotate(-9deg)}49%{transform:translateX(-50%) rotate(10deg)}53%{transform:translateX(-50%) rotate(-8deg)}57%{transform:translateX(-50%) rotate(7deg)}}
+    @keyframes zahyaSpark{0%{opacity:.35;transform:translateX(-50%) scale(.8) rotate(-8deg)}100%{opacity:1;transform:translateX(-50%) scale(1.2) rotate(8deg)}}
+    @media(prefers-reduced-motion:reduce){#zahyaNetworkScene *{animation:none!important}}
+
     * { box-sizing: border-box; }
     body { font-family:'Cairo',sans-serif; background-color:#FAF3EC; color:#231C1A; overflow-x:hidden; -webkit-tap-highlight-color:transparent; }
     .inp { width:100%; border-radius:.75rem; background:#fff; border:1px solid rgba(217,167,160,.5); padding:.6rem .9rem; font-size:.8rem; }
@@ -229,11 +262,66 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
   <noscript><div style="padding:20px;text-align:center">زاهية | ZAHYA — دار أزياء: عبايات وفساتين وأطقم فاخرة بتوصيل لجميع محافظات مصر. من فضلك فعّلي JavaScript لتصفح المتجر.</div></noscript>
 
   <div id="toastContainer" class="fixed top-4 left-4 right-4 sm:right-auto sm:left-6 z-[200] flex flex-col gap-2.5 pointer-events-none max-w-sm" aria-live="polite"></div>
+  <section id="zahyaNetworkScene" role="alert" aria-live="assertive">
+    <div class="scene-card">
+      <div class="scene-kicker">ZAHYA • CONNECTION LAB</div>
+      <div class="scene-art" aria-hidden="true">
+        <div class="wire left"></div><div class="wire right"></div>
+        <div class="sparks">⚡</div>
+        <div class="worker"><div class="head"></div><div class="body"></div><div class="arm a"></div><div class="arm b"></div><div class="leg a"></div><div class="leg b"></div></div>
+      </div>
+      <h1 id="zahyaSceneTitle">الوصلة فصلت! ⚡</h1>
+      <p id="zahyaSceneMessage">فني الشبكة بيحاول يوصل السلكين... استنى ثانية، الشرارة دي مش مطمّنة!</p>
+      <button id="zahyaSceneRetry" class="scene-btn" type="button">حاول الاتصال تاني</button>
+      <div id="zahyaSceneStatus" class="scene-status">بنستنى رجوع الاتصال...</div>
+    </div>
+  </section>
 
   <!-- زر واتساب عائم (يظهر عند إدخال الرقم من لوحة الإدارة) -->
   <a id="whatsappFloat" href="#" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب" class="hidden fixed bottom-5 left-5 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white items-center justify-center text-3xl shadow-2xl btn-zahya">
     <i class="fa-brands fa-whatsapp"></i>
   </a>
+
+  <script>
+  (() => {
+    const scene=document.getElementById('zahyaNetworkScene');
+    if(!scene)return;
+    const title=document.getElementById('zahyaSceneTitle');
+    const message=document.getElementById('zahyaSceneMessage');
+    const status=document.getElementById('zahyaSceneStatus');
+    const retry=document.getElementById('zahyaSceneRetry');
+    let offlineTimer=null;
+    function showOffline(){
+      scene.classList.remove('not-found');scene.classList.add('active');
+      title.textContent='الوصلة فصلت! ⚡';
+      message.textContent='فني الشبكة بيحاول يوصل السلكين... وكل ما يقرب منهم ياخد شرارة! أول ما الاتصال يرجع هنفتحلك زاهية.';
+      status.textContent='بنستنى رجوع الاتصال...';
+      retry.textContent='اختبر الاتصال';
+    }
+    function showNotFound(){
+      scene.classList.add('active','not-found');
+      title.textContent='العنوان ده مش موجود 404';
+      message.textContent='واضح إن اللينك اتكتب غلط أو الصفحة اتنقلت. ارجع لزاهية وهنوصلك للمكان الصح.';
+      status.textContent='الرابط المطلوب غير متاح.';
+      retry.textContent='الرجوع لزاهية';
+      retry.onclick=()=>{window.location.href='/';};
+    }
+    function hideScene(){scene.classList.remove('active');scene.classList.remove('not-found');}
+    function retryConnection(){
+      if(!navigator.onLine){showOffline();return;}
+      status.textContent='الكهربا وصلت! ⚡ جاري فتح الموقع...';
+      message.textContent='السلكين مسكوا في بعض والفني بقى جزء من الدائرة 😵‍💫 بنرجعك للموقع دلوقتي.';
+      window.setTimeout(()=>{hideScene();if(document.readyState==='loading')window.location.reload();},1100);
+    }
+    retry.addEventListener('click',retryConnection);
+    window.addEventListener('offline',()=>{if(offlineTimer)clearTimeout(offlineTimer);offlineTimer=setTimeout(showOffline,250);});
+    window.addEventListener('online',()=>{if(!scene.classList.contains('not-found')){status.textContent='رجعت الكهرباء! ⚡';retryConnection();}});
+    const path=window.location.pathname.replace(/\\/+$/,'')||'/';
+    const validPaths=['/','/index.html','/Sanad-Store','/Sanad-Store/index.html'];
+    if(!validPaths.includes(path)&&!path.endsWith('/404.html'))showNotFound();
+    else if(!navigator.onLine)showOffline();
+  })();
+  </script>
 
   <header class="sticky top-0 z-40 bg-zahya-cream/95 backdrop-blur-md border-b border-zahya-rose/35 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
