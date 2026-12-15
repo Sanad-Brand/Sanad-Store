@@ -542,8 +542,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
                 <span class="px-3 py-1 rounded-full bg-zahya-rose/15 text-zahya-rose text-xs font-bold">إجمالي الطلبات: <span id="adminTotalOrdersCount">0</span></span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-                <button type="button" onclick="exportOrdersCSV('new')" class="px-4 py-3 rounded-2xl bg-zahya-rose text-zahya-charcoal font-bold text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-file-arrow-down"></i> تصدير الأوردرات الجديدة</button>
-                <button type="button" onclick="exportOrdersCSV('changed')" class="px-4 py-3 rounded-2xl bg-white/10 border border-zahya-rose/40 text-zahya-beige font-bold text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-file-export"></i> تصدير الأوردرات المعدّلة</button>
+                <button type="button" onclick="exportOrdersPDF('new')" class="px-4 py-3 rounded-2xl bg-zahya-rose text-zahya-charcoal font-bold text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-file-arrow-down"></i> تصدير الأوردرات الجديدة PDF</button>
+                <button type="button" onclick="exportOrdersPDF('changed')" class="px-4 py-3 rounded-2xl bg-white/10 border border-zahya-rose/40 text-zahya-beige font-bold text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-file-export"></i> تصدير الأوردرات المعدّلة PDF</button>
               </div>
               <p class="text-[10px] text-zahya-beige/55 mb-4">التصدير يشمل بيانات الأوردرات من Supabase، وسجل تغييرات الحالة المسجل من الآن فصاعداً.</p>
               <div id="adminOrdersList" class="space-y-4"></div>
@@ -2120,48 +2120,39 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       showToast(`تم تحديث حالة #${id} إلى ${status}`, 'success');
     }
 
-    async function exportOrdersCSV(kind) {
+    async function exportOrdersPDF(kind) {
       if (!requireAdmin('orders')) return;
-      showToast('جاري تحميل الأوردرات وتجهيز ملف التصدير...', 'info');
-      const { data, error } = await supabaseClient.from('orders')
-        .select('order_code, data, status, created_at')
-        .order('created_at', { ascending: false });
-      if (error) {
-        console.error('Orders export failed:', error);
-        showToast('تعذر تحميل الأوردرات من Supabase: ' + (error.message || 'خطأ غير معروف'), 'error');
-        return;
-      }
-      const all = (data || []).map(row => ({
-        ...(row.data || {}),
-        id: row.order_code,
-        status: row.status || row.data?.status || 'قيد المراجعة',
-        _dbCreatedAt: row.created_at || '',
-        statusHistory: Array.isArray(row.data?.statusHistory) ? row.data.statusHistory : []
-      }));
-      const selected = kind === 'new'
-        ? all.filter(o => o.status === 'قيد المراجعة' && o.statusHistory.length === 0)
-        : all.filter(o => o.statusHistory.length > 0);
-      if (!selected.length) {
-        showToast(kind === 'new' ? 'مفيش أوردرات جديدة للتصدير حالياً.' : 'مفيش أوردرات مسجل لها تغييرات حالة حتى الآن.', 'info');
-        return;
-      }
-      const cell = value => {
-        let v = String(value ?? '').replace(/\r?\n/g, ' ');
-        if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
-        return '"' + v.replace(/"/g, '""') + '"';
-      };
-      const headers = ['رقم الأوردر','اسم العميل','رقم الهاتف','البريد الإلكتروني','المنتجات والكميات','الإجمالي','المحافظة','المدينة','العنوان','الحالة الحالية','الحالة السابقة','تاريخ إنشاء الأوردر','تاريخ آخر تغيير للحالة','سجل تغييرات الحالة'];
-      const rows = selected.map(o => {
-        const history = o.statusHistory || [];
-        const last = history.length ? history[history.length - 1] : null;
-        const items = (o.items || []).map(item => (item.name || item.productName || 'منتج') + ' × ' + (item.qty ?? item.quantity ?? 1)).join(' | ');
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) { showToast('اسمح بفتح النوافذ المنبثقة للموقع علشان نجهز ملف PDF.', 'error'); return; }
+      printWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير أوردرات زاهية</title></head><body style="font-family:Arial,sans-serif;padding:24px">جاري تجهيز التقرير...</body></html>');
+      printWindow.document.close();
+      showToast('جاري تحميل الأوردرات وتجهيز ملف PDF...', 'info');
+      const { data, error } = await supabaseClient.from('orders').select('order_code, data, status, created_at').order('created_at', { ascending: false });
+      if (error) { printWindow.close(); console.error('Orders PDF export failed:', error); showToast('تعذر تحميل الأوردرات من Supabase: ' + (error.message || 'خطأ غير معروف'), 'error'); return; }
+      const all = (data || []).map(row => ({ ...(row.data || {}), id: row.order_code, status: row.status || row.data?.status || 'قيد المراجعة', _dbCreatedAt: row.created_at || '', statusHistory: Array.isArray(row.data?.statusHistory) ? row.data.statusHistory : [] }));
+      const selected = kind === 'new' ? all.filter(o => o.status === 'قيد المراجعة' && o.statusHistory.length === 0) : all.filter(o => o.statusHistory.length > 0);
+      if (!selected.length) { printWindow.close(); showToast(kind === 'new' ? 'مفيش أوردرات جديدة للتصدير حالياً.' : 'مفيش أوردرات مسجل لها تغييرات حالة حتى الآن.', 'info'); return; }
+      const safe = value => String(value ?? '—').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+      const date = new Date().toLocaleDateString('ar-EG');
+      const title = kind === 'new' ? 'تقرير الأوردرات الجديدة' : 'تقرير الأوردرات المعدّلة';
+      const headers = ['م','رقم الأوردر','اسم العميل','الهاتف','البريد الإلكتروني','المنتجات والكميات','الإجمالي','المحافظة','المدينة','العنوان','الحالة الحالية','الحالة السابقة','تاريخ الإنشاء','آخر تغيير','سجل تغييرات الحالة'];
+      const rows = selected.map((o, i) => {
+        const history = o.statusHistory || [], last = history.length ? history[history.length - 1] : null;
+        const items = (o.items || []).map(item => (item.name || item.productName || 'منتج') + ' × ' + (item.qty ?? item.quantity ?? 1)).join('، ');
         const historyText = history.map(h => (h.from || '—') + ' ← ' + (h.to || '—') + ' (' + (h.changedAt || '') + ')').join(' | ');
-        return [o.id, o.customerName, o.customerPhone, o.customerEmail, items, o.total, o.governorate, o.city, o.address || o.fullAddress || o.shippingAddress, o.status, last?.from || '—', o._dbCreatedAt || o.exactTimestamp, last?.changedAt || o.lastStatusChangedAt, historyText].map(cell).join(',');
-      });
-      const prefix = kind === 'new' ? 'New_Orders' : 'Changed_Orders';
-      triggerFileDownload('\uFEFF' + [headers.map(cell).join(','), ...rows].join('\r\n'), 'ZAHYA_' + prefix + '_' + new Date().toISOString().slice(0,10) + '.csv', 'text/csv;charset=utf-8;');
-      recordAdminAction(kind === 'new' ? 'تصدير الأوردرات الجديدة' : 'تصدير الأوردرات المعدّلة', 'تصدير ' + selected.length + ' أوردر بصيغة CSV.');
-      showToast('تم تجهيز ملف ' + (kind === 'new' ? 'الأوردرات الجديدة' : 'الأوردرات المعدّلة') + ' (' + selected.length + ' أوردر).', 'success');
+        const values = [i+1,o.id,o.customerName,o.customerPhone,o.customerEmail,items,Number(o.total || 0).toLocaleString('ar-EG')+' ج.م',o.governorate,o.city,o.address || o.fullAddress || o.shippingAddress,o.status,last?.from || '—',o._dbCreatedAt || o.exactTimestamp,last?.changedAt || o.lastStatusChangedAt,historyText];
+        return '<tr>' + values.map(v => '<td>' + safe(v) + '</td>').join('') + '</tr>';
+      }).join('');
+      const head = headers.map(h => '<th>' + safe(h) + '</th>').join('');
+      const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + safe(title) + '</title>' +
+        '<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">' +
+        '<style>*{box-sizing:border-box}body{font-family:Cairo,Arial,sans-serif;color:#231c1a;margin:0;padding:22px}header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #b57b73;padding-bottom:14px;margin-bottom:18px}h1{font-size:22px;margin:0 0 5px;color:#6f4540}p{margin:0;color:#666;font-size:12px}.count{background:#f3dfdc;border-radius:10px;padding:9px 14px;font-weight:800}table{width:100%;border-collapse:collapse;font-size:9px}th{background:#231c1a;color:#fff;font-weight:700}th,td{border:1px solid #d8c8bf;padding:6px 5px;text-align:right;vertical-align:top;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#faf3ec}footer{margin-top:16px;text-align:center;font-size:10px;color:#777}@page{size:A4 landscape;margin:12mm}@media print{body{padding:0}thead{display:table-header-group}tr{break-inside:avoid}}</style></head><body>' +
+        '<header><div><h1>' + safe(title) + ' – زاهية</h1><p>تاريخ التصدير: ' + safe(date) + '</p></div><div class="count">إجمالي الأوردرات: ' + selected.length + '</div></header>' +
+        '<table><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table><footer>تقرير داخلي صادر من نظام إدارة زاهية</footer>' +
+        '<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print();},700);});<\/script></body></html>';
+      printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
+      recordAdminAction(kind === 'new' ? 'تصدير الأوردرات الجديدة' : 'تصدير الأوردرات المعدّلة', 'تجهيز تقرير PDF لعدد ' + selected.length + ' أوردر.');
+      showToast('تم تجهيز التقرير. اختار Save as PDF من نافذة الطباعة لحفظه.', 'success');
     }
 
     /* ---------- المنتجات ---------- */
