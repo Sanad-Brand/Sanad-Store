@@ -2008,7 +2008,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     }
     function renderEmailDispatchLog() {
       const box = document.getElementById('emailDispatchLog'); if (!box) return;
-      box.innerHTML = (state.emailLogs || []).slice(0, 5).map(l => `<div class="bg-zahya-charcoal/80 border border-zahya-rose/15 rounded-xl p-2.5 text-[11px] flex justify-between gap-2"><span>إلى: <strong>${esc(l.to)}</strong> — ${esc(l.subject)}</span><span class="text-zahya-beige/50 font-mono">${esc(l.time)}</span></div>`).join('');
+      box.innerHTML = (state.emailLogs || []).slice(0, 5).map(l => `<div class="bg-zahya-charcoal/80 border border-zahya-rose/15 rounded-xl p-2.5 text-[11px] flex flex-col gap-1"><div class="flex justify-between gap-2"><span>إلى: <strong>${esc(l.to)}</strong> — ${esc(l.subject)}</span><span class="${l.status === 'failed' ? 'text-red-300' : 'text-emerald-300'}">${l.status === 'failed' ? 'فشل الإرسال' : l.status === 'sent' ? 'تم الإرسال' : 'قيد الإرسال'}</span></div><span class="text-zahya-beige/50 font-mono">${esc(l.time)}</span>${l.error ? `<span class="text-red-200/80 break-words">${esc(l.error)}</span>` : ''}</div>`).join('');
     }
 
     /* ---------- الهوية والواجهة ---------- */
