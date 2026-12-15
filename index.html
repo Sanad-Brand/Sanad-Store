@@ -1878,11 +1878,15 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
             user=data.user;
           }else{
             const {data:pinResult,error:pinError}=await supabaseClient.functions.invoke('staff-pin-auth',{body:{action:'login',username:rawIdentifier,pin:credential}});
-            if(pinError||pinResult?.error)throw new Error(pinResult?.error||pinError?.message||'تعذر التحقق من PIN.');
-            if(pinResult?.legacy)throw new Error('الحساب ده قديم. اطلب من المالك يعمل له إعادة تعيين PIN من 4 أرقام.');
-            const {data:verified,error:verifyError}=await supabaseClient.auth.verifyOtp({token_hash:pinResult.token_hash,type:'magiclink'});
-            if(verifyError||!verified?.user)throw new Error('تعذر فتح جلسة آمنة. جرّب تاني.');
-            user=verified.user;
+            if(!pinError&&!pinResult?.error&&pinResult?.token_hash){
+              const {data:verified,error:verifyError}=await supabaseClient.auth.verifyOtp({token_hash:pinResult.token_hash,type:'magiclink'});
+              if(verifyError||!verified?.user)throw new Error('تعذر فتح جلسة آمنة. جرّب تاني.');
+              user=verified.user;
+            }else{
+              const {data:legacyData,error:legacyError}=await supabaseClient.auth.signInWithPassword({email,password:credential});
+              if(legacyError||!legacyData?.user)throw new Error(pinResult?.error||pinError?.message||'اسم المستخدم أو PIN غير صحيح.');
+              user=legacyData.user;
+            }
           }
           const {data:profile,error:profileError}=await supabaseClient.from('staff_profiles').select('user_id,username,email,permissions,must_change_password,pin_login_enabled,active').eq('user_id',user.id).maybeSingle();
           if(profileError||!profile||!profile.active){await supabaseClient.auth.signOut();throw new Error('حساب الستاف غير مفعل أو غير مسجل.');}
