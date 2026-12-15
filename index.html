@@ -443,7 +443,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           <p class="text-xs text-zahya-beige/65 mt-1">تسجيل دخول مصرح به للمالك وفريق الإدارة فقط</p>
         </div>
         <form id="staffEmailForm" onsubmit="staffPasswordLogin(event)" class="space-y-4">
-          <div><label class="lbl-d" for="staffUsernameInput">إيميل المالك أو الستاف</label><input type="email" id="staffUsernameInput" required autocomplete="username" placeholder="البريد الإلكتروني" class="inp-d !py-3 !text-sm" /></div>
+          <div><label class="lbl-d" for="staffUsernameInput">إيميل المالك أو اسم مستخدم الستاف</label><input type="text" id="staffUsernameInput" required autocomplete="username" placeholder="الإيميل أو Username" class="inp-d !py-3 !text-sm" /></div>
           <div><label class="lbl-d" for="staffPasswordInput">كلمة المرور</label><input type="password" id="staffPasswordInput" required autocomplete="current-password" placeholder="كلمة المرور" class="inp-d !py-3 !text-sm" /></div>
           <button id="staffPasswordLoginButton" type="submit" class="btn-zahya w-full py-3.5 rounded-2xl bg-gradient-to-l from-zahya-rose to-zahya-gold text-zahya-charcoal font-black text-sm shadow-lg">تسجيل الدخول</button>
         </form>
@@ -678,8 +678,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
               <h3 class="font-amiri text-2xl font-bold text-white">إنشاء حساب مشرف وتحديد صلاحياته</h3>
               <form onsubmit="createSubAdmin(event)" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input type="text" id="newAdminUser" required placeholder="اسم المستخدم الظاهر" class="inp-d" />
-                  <input type="email" id="newAdminEmail" required placeholder="البريد الإلكتروني للستاف" class="inp-d" />
+                  <input type="text" id="newAdminUser" required placeholder="اسم مستخدم الستاف (إنجليزي)" class="inp-d" />
                   <input type="password" id="newAdminPass" required minlength="8" placeholder="كلمة مرور مؤقتة (8 أحرف على الأقل)" class="inp-d" />
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs bg-zahya-charcoal/80 p-3.5 rounded-2xl border border-zahya-rose/20">
@@ -1523,9 +1522,15 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     window.addEventListener('hashchange', checkStaffHashRoute);
     function exitStaffPortal() { history.replaceState(null, '', window.location.pathname + window.location.search); document.getElementById('staffPortalOverlay').classList.add('hidden'); }
 
+    function staffAuthEmail(username) {
+      const slug = String(username || '').trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
+      return slug ? `staff-${slug}@staff.zahya.com` : '';
+    }
+
     async function staffPasswordLogin(e) {
       e.preventDefault();
-      const email = document.getElementById('staffUsernameInput').value.trim().toLowerCase();
+      const rawIdentifier = document.getElementById('staffUsernameInput').value.trim();
+      const email = rawIdentifier.includes('@') ? rawIdentifier.toLowerCase() : staffAuthEmail(rawIdentifier);
       const password = document.getElementById('staffPasswordInput').value;
       const btn = document.getElementById('staffPasswordLoginButton');
       if (!email || !password || btn.disabled) return;
@@ -2055,15 +2060,14 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       e.preventDefault();
       if (!state.currentAdmin || state.currentAdmin.role !== 'owner' || !requireAdmin('staff')) return;
       const username = document.getElementById('newAdminUser').value.trim();
-      const email = document.getElementById('newAdminEmail').value.trim().toLowerCase();
       const password = document.getElementById('newAdminPass').value;
       const permissions = Array.from(document.querySelectorAll('.perm-cb:checked')).map(cb => cb.value);
-      if (!username || !email || password.length < 8) { showToast('أدخل اسم المستخدم وإيميل صحيح وكلمة مرور 8 أحرف على الأقل.', 'error'); return; }
+      if (!username || !staffAuthEmail(username) || password.length < 8) { showToast('استخدم اسم مستخدم إنجليزي وكلمة مرور 8 أحرف على الأقل.', 'error'); return; }
       const { data, error } = await supabaseClient.functions.invoke('staff-admin', {
-        body: { action: 'create', username, email, password, permissions }
+        body: { action: 'create', username, password, permissions }
       });
       if (error || data?.error) { showToast(data?.error || error?.message || 'فشل إنشاء حساب الستاف.', 'error'); return; }
-      recordAdminAction('إنشاء حساب ستاف مشترك', `إضافة "${username}" (${email}) بصلاحيات: ${permissions.join(', ')}`);
+      recordAdminAction('إنشاء حساب ستاف مشترك', `إضافة "${username}" بصلاحيات: ${permissions.join(', ')}`);
       await loadStaffAccounts();
       e.target.reset();
       showToast(`تم إنشاء حساب ${username} على قاعدة البيانات. أول دخول يتطلب تغيير كلمة المرور.`, 'success');
@@ -2074,7 +2078,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       list.innerHTML = profiles.length ? profiles.map((a, i) => `
         <div class="bg-zahya-charcoal border border-zahya-rose/20 rounded-2xl p-3 flex items-center justify-between text-xs">
           <div><strong class="text-white">${esc(a.username)}</strong><span class="mr-2 px-2 py-0.5 rounded-full bg-white/10 text-zahya-beige text-[10px]">Staff</span>
-          <span class="block text-[11px] text-zahya-beige/60 mt-0.5">${esc(a.email)} · ${a.active ? 'مفعل' : 'موقوف'} · ${a.must_change_password ? 'بانتظار تغيير كلمة المرور' : 'كلمة المرور محدثة'}</span>
+          <span class="block text-[11px] text-zahya-beige/60 mt-0.5">${a.active ? 'مفعل' : 'موقوف'} · ${a.must_change_password ? 'بانتظار تغيير كلمة المرور' : 'كلمة المرور محدثة'}</span>
           <span class="block text-[11px] text-zahya-beige/60 mt-0.5">الصلاحيات: ${esc((a.permissions || []).join(' • '))}</span></div>
           <div class="flex gap-2">
             <button data-user-id="${esc(a.user_id)}" data-username="${esc(a.username)}" class="admin-pw px-3 py-1 rounded-xl bg-white/10 text-zahya-beige font-bold">تغيير كلمة المرور</button>
