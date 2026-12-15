@@ -1593,10 +1593,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       try {
         const { error: authError } = await supabaseClient.auth.updateUser({ password });
         if (authError) throw authError;
-        const { error: profileError } = await supabaseClient.from('staff_profiles')
-          .update({ must_change_password: false, updated_at: new Date().toISOString() })
-          .eq('user_id', admin.id);
-        if (profileError) throw profileError;
+        const { data: completed, error: profileError } = await supabaseClient.rpc('complete_staff_password_change');
+        if (profileError || completed !== true) throw profileError || new Error('تعذر تحديث حالة تغيير كلمة المرور في قاعدة البيانات.');
         admin.mustChangePassword = false;
         document.getElementById('staffPasswordChangeModal').classList.add('hidden');
         document.getElementById('staffNewPassword').value = '';
