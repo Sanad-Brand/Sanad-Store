@@ -33,13 +33,14 @@ Deno.serve(async (req) => {
     const body = await req.json();
     if (body.action === "create") {
       const username = String(body.username || "").trim();
-      const email = String(body.email || "").trim().toLowerCase();
+      const slug = username.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+      const email = slug ? `staff-${slug}@staff.zahya.com` : "";
       const password = String(body.password || "");
       const permissions = Array.isArray(body.permissions) ? body.permissions.filter((p: unknown) =>
         ["orders", "products", "promos", "messaging", "branding", "social"].includes(String(p))
       ) : [];
-      if (!username || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) {
-        return reply({ error: "Enter a username, valid email, and password of at least 8 characters." }, 400);
+      if (!username || !slug || slug.length < 3 || password.length < 8) {
+        return reply({ error: "Use an English username of at least 3 characters and a password of at least 8 characters." }, 400);
       }
       const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
       if (error || !data.user) return reply({ error: error?.message || "Could not create user." }, 400);
