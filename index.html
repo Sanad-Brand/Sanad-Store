@@ -81,6 +81,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     /* Zahya connection / invalid-link experience */
     #zahyaNetworkScene{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,#34231f 0,#17100f 48%,#080707 100%);color:#fff;overflow:hidden;text-align:center}
     #zahyaNetworkScene.active{display:flex}
+    #zahyaNetworkScene.connected .scene-art{animation:zahyaFlash .18s steps(2,end) 5}#zahyaNetworkScene.connected .sparks{font-size:58px;animation:zahyaSpark .08s infinite alternate}#zahyaNetworkScene.connected .worker{animation:zahyaJolt .12s infinite}
+    @keyframes zahyaFlash{0%,100%{filter:none}50%{filter:brightness(2.5) drop-shadow(0 0 18px #ffe36b)}}
     #zahyaNetworkScene .scene-card{width:min(100%,520px);padding:30px 22px;border:1px solid #d9a7a044;border-radius:28px;background:linear-gradient(145deg,#241b19ed,#100d0cee);box-shadow:0 30px 90px #000b}
     #zahyaNetworkScene .scene-kicker{font-size:11px;letter-spacing:3px;color:#d9a7a0;font-weight:800}
     #zahyaNetworkScene h1{font-size:clamp(23px,5vw,34px);font-weight:900;margin:10px 0}
@@ -306,10 +308,10 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       retry.textContent='الرجوع لزاهية';
       retry.onclick=()=>{window.location.href='/';};
     }
-    function hideScene(){scene.classList.remove('active');scene.classList.remove('not-found');}
+    function hideScene(){scene.classList.remove('active','not-found','connected');}
     function retryConnection(){
       if(!navigator.onLine){showOffline();return;}
-      status.textContent='الكهربا وصلت! ⚡ جاري فتح الموقع...';
+      status.textContent='الكهربا وصلت! ⚡ جاري فتح الموقع...';scene.classList.add('connected');
       message.textContent='السلكين مسكوا في بعض والفني بقى جزء من الدائرة 😵‍💫 بنرجعك للموقع دلوقتي.';
       window.setTimeout(()=>{hideScene();if(document.readyState==='loading')window.location.reload();},1100);
     }
