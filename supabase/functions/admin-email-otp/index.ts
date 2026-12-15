@@ -67,8 +67,8 @@ Deno.serve(async req => {
       const serviceId = Deno.env.get("EMAILJS_SERVICE_ID");
       const publicKey = Deno.env.get("EMAILJS_PUBLIC_KEY");
       const privateKey = Deno.env.get("EMAILJS_PRIVATE_KEY");
-      const templateId = Deno.env.get("EMAILJS_OTP_TEMPLATE_ID");
-      if (!serviceId || !publicKey || !privateKey || !templateId) {
+      const templateId = "template_ip4r6r9";
+      if (!serviceId || !publicKey || !privateKey) {
         await admin.from("admin_email_otp_challenges").delete().eq("id", challenge.id);
         return response(503, { error: "إعدادات قالب OTP غير مكتملة." });
       }
