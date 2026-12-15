@@ -8,6 +8,11 @@
   <meta name="keywords" content="زاهية, ZAHYA, عبايات, فساتين سهرة, أطقم, تفصيل ملابس, ملابس نسائية مصر" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#231C1A" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" href="./icons/zahya-app.svg" type="image/svg+xml" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ar_EG" />
   <meta property="og:site_name" content="زاهية | ZAHYA" />
@@ -2866,6 +2871,14 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         renderCatalogGrid(); renderPublicSocialLinks(); renderCart(); attachKineticTyping(); checkStaffHashRoute(); startAutomatedMessageScheduler();
       } catch (err) { console.error('Initialization error:', err); }
     });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+          .catch(error => console.warn('ZAHYA app offline support unavailable:', error));
+      });
+    }
   </script>
 </body>
 </html>
