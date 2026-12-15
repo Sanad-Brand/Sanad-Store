@@ -1590,6 +1590,10 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           return;
         }
         if (!migrated.session) {
+          if (migrated.user?.identities && migrated.user.identities.length === 0) {
+            showToast('البريد مرتبط بحساب موجود بالفعل. سجلي الدخول بكلمة مروره الحالية أو استخدمي استعادة كلمة المرور.', 'error');
+            return;
+          }
           showToast('تم بدء نقل حسابك. افتحي رسالة تأكيد البريد الإلكتروني، وبعدها سجلي الدخول بنفس كلمة المرور.', 'success');
           return;
         }
@@ -1639,6 +1643,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       state.customersList.push(profile);
       saveState();
       if (!data.session) {
+        if (data.user?.identities && data.user.identities.length === 0) {
+          showToast('هذا البريد مسجل بالفعل. سجلي الدخول بدلاً من إنشاء حساب جديد.', 'error');
+          switchCustomerAuthMode('login');
+          document.getElementById('custLoginIdentifier').value = profile.email;
+          return;
+        }
         showToast('تم إنشاء الحساب. افتحي رسالة تأكيد البريد الإلكتروني لتفعيل الدخول.', 'success');
         switchCustomerAuthMode('login');
         document.getElementById('custLoginIdentifier').value = profile.email;
