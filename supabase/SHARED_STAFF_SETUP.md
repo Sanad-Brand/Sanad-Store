@@ -15,11 +15,11 @@ Staff accounts now use Supabase Auth and the shared `public.staff_profiles` tabl
 
 ## Staff account changes
 
-- Create staff with a unique username, email address, and temporary password.
-- Staff sign in with their email and temporary password.
+- Create staff with a unique English username and temporary password. The Edge Function creates a private internal Supabase Auth email alias; staff do not need to provide personal email addresses.
+- Staff sign in with their username and temporary password (the owner still signs in with the owner email).
 - On first login, they must choose a new password. The password is changed in Supabase Auth and the shared profile flag is cleared.
 - Owner password resets set the first-login flag again.
 - Deleting a staff account deletes its Supabase Auth user and profile.
-- Existing browser-only staff accounts are not automatically migrated. Re-create each active staff account in the owner dashboard using its email and a temporary password.
+- Existing browser-only staff accounts are not automatically migrated. Re-create each active staff account in the owner dashboard using its username and a temporary password.
 
 The static GitHub Pages site cannot securely create Auth users by itself; the Edge Function performs those privileged operations after verifying the signed-in owner. Do not expose the service-role key in frontend code.
