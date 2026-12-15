@@ -3,8 +3,11 @@ package com.zahya.app;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
-import android.view.View;
+import android.graphics.Typeface;
 import android.view.Gravity;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.view.animation.AlphaAnimation;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -23,20 +26,62 @@ import android.widget.TextView;
 import android.widget.ProgressBar;
 
 public class MainActivity extends Activity {
-    private static final String HOME = "https://sanad-brand.github.io/Sanad-Store/";
+    private static final int DARK = Color.rgb(23,18,17);
+    private static final int GOLD = Color.rgb(198,161,91);
+    private static final int CREAM = Color.rgb(250,243,236);
     private WebView web;
     private View splash;
+    private TextView networkLabel;
     private ConnectivityManager connectivity;
     private ConnectivityManager.NetworkCallback networkCallback;
+    private boolean isControl;
+
+    private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + .5f); }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(23,18,17));
-        getWindow().setNavigationBarColor(Color.rgb(23,18,17));
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(23,18,17));
+        isControl = BuildConfig.FLAVOR.equals("control");
+        getWindow().setStatusBarColor(DARK);
+        getWindow().setNavigationBarColor(DARK);
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().getDecorView().setSystemUiVisibility(0);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(DARK);
+
+        LinearLayout toolbar = new LinearLayout(this);
+        toolbar.setOrientation(LinearLayout.HORIZONTAL);
+        toolbar.setGravity(Gravity.CENTER_VERTICAL);
+        toolbar.setPadding(dp(16), 0, dp(12), 0);
+        toolbar.setBackgroundColor(DARK);
+        toolbar.setElevation(dp(5));
+        TextView brand = new TextView(this);
+        brand.setText(isControl ? "ZAHYA  /  CONTROL" : "ZAHYA");
+        brand.setTextColor(CREAM);
+        brand.setTextSize(17);
+        brand.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        brand.setLetterSpacing(.08f);
+        toolbar.addView(brand, new LinearLayout.LayoutParams(0, dp(56), 1));
+        networkLabel = new TextView(this);
+        networkLabel.setText("● متصل");
+        networkLabel.setTextColor(GOLD);
+        networkLabel.setTextSize(11);
+        networkLabel.setPadding(dp(8),0,dp(12),0);
+        toolbar.addView(networkLabel);
+        TextView refresh = new TextView(this);
+        refresh.setText("⟳");
+        refresh.setTextColor(GOLD);
+        refresh.setTextSize(27);
+        refresh.setGravity(Gravity.CENTER);
+        refresh.setContentDescription("تحديث الصفحة");
+        refresh.setOnClickListener(v -> { if(web != null) web.reload(); });
+        toolbar.addView(refresh, new LinearLayout.LayoutParams(dp(42),dp(52)));
+        root.addView(toolbar, new LinearLayout.LayoutParams(-1,dp(56)));
+
+        FrameLayout webFrame = new FrameLayout(this);
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(250,243,236));
+        web.setBackgroundColor(CREAM);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -44,16 +89,19 @@ public class MainActivity extends Activity {
         settings.setLoadsImagesAutomatically(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setSupportMultipleWindows(false);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if ("sanad-brand.github.io".equals(uri.getHost())) return false;
-                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch(Exception ignored) {}
                 return true;
             }
             @Override public void onPageFinished(WebView view, String url) {
                 dismissSplash();
+                if(isControl) view.evaluateJavascript("if(typeof checkStaffHashRoute==='function'){checkStaffHashRoute();}", null);
+                updateNetworkState();
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) { dismissSplash(); showConnectionError(); }
@@ -62,72 +110,68 @@ public class MainActivity extends Activity {
                 if (request.isForMainFrame() && response.getStatusCode() == 404) { dismissSplash(); showNotFound(); }
             }
         });
-        root.addView(web, new FrameLayout.LayoutParams(-1,-1));
+        webFrame.addView(web, new FrameLayout.LayoutParams(-1,-1));
         splash = makeSplash();
-        root.addView(splash, new FrameLayout.LayoutParams(-1,-1));
+        webFrame.addView(splash, new FrameLayout.LayoutParams(-1,-1));
+        root.addView(webFrame, new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
-        if (state == null) web.loadUrl(HOME); else { web.restoreState(state); if(web.getUrl()==null) web.loadUrl(HOME); }
+
+        if (state == null) web.loadUrl(BuildConfig.START_URL);
+        else { web.restoreState(state); if(web.getUrl()==null) web.loadUrl(BuildConfig.START_URL); }
         observeNetwork();
+    }
+
+    private void updateNetworkState() {
+        boolean online = connectivity == null || connectivity.getActiveNetwork() != null;
+        if(networkLabel != null) { networkLabel.setText(online ? "● متصل" : "● غير متصل"); networkLabel.setTextColor(online ? GOLD : Color.rgb(232,110,95)); }
     }
 
     private View makeSplash() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
-        box.setBackgroundColor(Color.rgb(23,18,17));
+        box.setBackgroundColor(DARK);
         TextView star = new TextView(this);
-        star.setText("✦");
-        star.setTextColor(Color.rgb(198,161,91));
-        star.setTextSize(38);
-        star.setGravity(Gravity.CENTER);
+        star.setText("✦"); star.setTextColor(GOLD); star.setTextSize(38); star.setGravity(Gravity.CENTER);
         TextView brand = new TextView(this);
-        brand.setText("Z A H Y A");
-        brand.setTextColor(Color.rgb(250,243,236));
-        brand.setTextSize(30);
-        brand.setLetterSpacing(.24f);
-        brand.setGravity(Gravity.CENTER);
+        brand.setText(isControl ? "Z A H Y A   C O N T R O L" : "Z A H Y A");
+        brand.setTextColor(CREAM); brand.setTextSize(isControl ? 22 : 30); brand.setLetterSpacing(.12f); brand.setGravity(Gravity.CENTER);
         TextView sub = new TextView(this);
-        sub.setText("THE ART OF ELEGANCE");
-        sub.setTextColor(Color.rgb(198,161,91));
-        sub.setTextSize(10);
-        sub.setLetterSpacing(.25f);
-        sub.setGravity(Gravity.CENTER);
+        sub.setText(isControl ? "ADMINISTRATION • LIVE SERVER" : "THE ART OF ELEGANCE");
+        sub.setTextColor(GOLD); sub.setTextSize(10); sub.setLetterSpacing(.2f); sub.setGravity(Gravity.CENTER);
         ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setIndeterminate(true);
-        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(112, 3);
-        pp.topMargin = 30;
-        box.addView(star);
-        box.addView(brand);
-        box.addView(sub);
-        box.addView(progress, pp);
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(dp(112), dp(3)); pp.topMargin = dp(30);
+        box.addView(star); box.addView(brand); box.addView(sub); box.addView(progress,pp);
         return box;
     }
 
     private void dismissSplash() {
         if (splash == null || splash.getVisibility() != View.VISIBLE) return;
-        AlphaAnimation fade = new AlphaAnimation(1f,0f);
-        fade.setDuration(420);
-        splash.startAnimation(fade);
-        splash.postDelayed(() -> splash.setVisibility(View.GONE), 420);
+        AlphaAnimation fade = new AlphaAnimation(1f,0f); fade.setDuration(350); splash.startAnimation(fade);
+        splash.postDelayed(() -> splash.setVisibility(View.GONE),350);
     }
 
     private void showConnectionError() {
-        String html = "<html><meta name='viewport' content='width=device-width,initial-scale=1'><body style='margin:0;background:radial-gradient(#34231f,#080707);color:#fff;font-family:sans-serif;display:grid;place-items:center;height:100vh;text-align:center'><main><div style='font-size:76px;animation:j .4s infinite alternate'>⚡</div><h1>الوصلة فصلت!</h1><p>فني زاهية بيحاول يوصل السلكين... بنستنى رجوع الكهرباء.</p><button onclick='location.href=\""+HOME+"\"' style='border:0;border-radius:30px;padding:14px 28px;background:#d9a7a0;font-weight:bold'>حاول الاتصال تاني</button><style>@keyframes j{to{transform:rotate(12deg) scale(1.15)}}</style></main></body></html>";
-        web.loadDataWithBaseURL(HOME, html, "text/html", "UTF-8", null);
+        String html = "<html><meta name='viewport' content='width=device-width,initial-scale=1'><body style='margin:0;background:radial-gradient(#34231f,#080707);color:#fff;font-family:sans-serif;display:grid;place-items:center;height:100vh;text-align:center'><main><div style='font-size:76px;animation:j .4s infinite alternate'>⚡</div><h1>الوصلة فصلت!</h1><p>فني زاهية بيحاول يوصل السلكين... بنستنى رجوع الكهرباء.</p><button onclick='location.href=\""+BuildConfig.START_URL+"\"' style='border:0;border-radius:30px;padding:14px 28px;background:#d9a7a0;font-weight:bold'>حاول الاتصال تاني</button><style>@keyframes j{to{transform:rotate(12deg) scale(1.15)}}</style></main></body></html>";
+        web.loadDataWithBaseURL(BuildConfig.START_URL, html, "text/html", "UTF-8", null);
     }
     private void showNotFound() {
-        String html = "<html><meta name='viewport' content='width=device-width,initial-scale=1'><body style='margin:0;background:#171211;color:#fff;font-family:sans-serif;display:grid;place-items:center;height:100vh;text-align:center'><main><div style='font-size:64px;color:#c6a15b'>✦</div><h1>الصفحة مش موجودة</h1><p>الرابط ده مش تابع لزاهية.</p><button onclick='location.href=\""+HOME+"\"' style='border:0;border-radius:30px;padding:14px 28px;background:#c6a15b'>العودة لزاهية</button></main></body></html>";
-        web.loadDataWithBaseURL(HOME, html, "text/html", "UTF-8", null);
+        String html = "<html><meta name='viewport' content='width=device-width,initial-scale=1'><body style='margin:0;background:#171211;color:#fff;font-family:sans-serif;display:grid;place-items:center;height:100vh;text-align:center'><main><div style='font-size:64px;color:#c6a15b'>✦</div><h1>الصفحة مش موجودة</h1><p>الرابط ده مش تابع لزاهية.</p><button onclick='location.href=\""+BuildConfig.START_URL+"\"' style='border:0;border-radius:30px;padding:14px 28px;background:#c6a15b'>العودة</button></main></body></html>";
+        web.loadDataWithBaseURL(BuildConfig.START_URL, html, "text/html", "UTF-8", null);
     }
+
     private void observeNetwork() {
         connectivity = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
         networkCallback = new ConnectivityManager.NetworkCallback() {
             @Override public void onAvailable(Network network) {
-                runOnUiThread(() -> { if(web != null && web.getUrl() != null && web.getUrl().startsWith("data:")) web.loadUrl(HOME); });
+                runOnUiThread(() -> { updateNetworkState(); if(web != null && web.getUrl() != null && web.getUrl().startsWith("data:")) web.loadUrl(BuildConfig.START_URL); });
             }
+            @Override public void onLost(Network network) { runOnUiThread(() -> updateNetworkState()); }
         };
-        try { connectivity.registerDefaultNetworkCallback(networkCallback); } catch (Exception ignored) {}
+        try { connectivity.registerDefaultNetworkCallback(networkCallback); updateNetworkState(); } catch (Exception ignored) {}
     }
+
     @Override protected void onSaveInstanceState(Bundle out) { if(web != null) web.saveState(out); super.onSaveInstanceState(out); }
     @Override public void onBackPressed() { if(web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
     @Override protected void onDestroy() { if(connectivity != null && networkCallback != null) try { connectivity.unregisterNetworkCallback(networkCallback); } catch(Exception ignored) {} if(web != null) web.destroy(); super.onDestroy(); }
