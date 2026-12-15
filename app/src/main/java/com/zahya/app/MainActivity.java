@@ -24,6 +24,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.ProgressBar;
+import androidx.core.view.WindowCompat;
 
 public class MainActivity extends Activity {
     private static final int DARK = Color.rgb(23,18,17);
@@ -40,6 +41,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
         isControl = BuildConfig.FLAVOR.equals("control");
         getWindow().setStatusBarColor(DARK);
         getWindow().setNavigationBarColor(DARK);
