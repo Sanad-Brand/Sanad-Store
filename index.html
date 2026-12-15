@@ -703,6 +703,10 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
                 </div>
                 <button type="submit" class="btn-zahya px-6 py-2.5 rounded-xl bg-zahya-gold text-zahya-charcoal font-bold text-xs">+ إنشاء حساب المشرف</button>
               </form>
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zahya-rose/20 bg-zahya-charcoal/70 p-3">
+                <div><strong class="text-sm text-white">تصدير المستخدمين</strong><p class="text-[11px] text-zahya-beige/60 mt-1">تقرير حسابات الستاف والعملاء بصيغة قابلة للحفظ PDF.</p></div>
+                <button type="button" onclick="exportAllUsersPDF()" class="btn-zahya px-4 py-2.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-bold text-xs"><i class="fa-solid fa-file-pdf ml-1"></i> تصدير كل المستخدمين PDF</button>
+              </div>
               <div id="staffAccountsList" class="space-y-2.5 pt-3"></div>
             </div>
           </div>
@@ -2344,6 +2348,31 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     }
 
     /* ---------- المشرفون ---------- */
+    async function exportAllUsersPDF() {
+      if (!state.currentAdmin || state.currentAdmin.role !== 'owner' || !requireAdmin('staff')) {
+        showToast('تصدير المستخدمين متاح لمالك المتجر فقط.', 'error'); return;
+      }
+      showToast('جاري تجهيز تقرير المستخدمين...', 'info');
+      const [staffResult, customerResult] = await Promise.all([
+        supabaseClient.from('staff_profiles').select('username,email,active,must_change_password,created_at').order('created_at',{ascending:true}),
+        supabaseClient.from('customer_profiles').select('full_name,email,phone,created_at').order('created_at',{ascending:true})
+      ]);
+      if (staffResult.error || customerResult.error) {
+        console.error('User export failed:', staffResult.error || customerResult.error);
+        showToast('تعذر تحميل كل المستخدمين. راجعي صلاحيات قراءة بيانات العملاء.', 'error'); return;
+      }
+      const rows = [
+        ...(staffResult.data || []).map(u => ({name:u.username,email:u.email,phone:'—',role:'موظف',status:u.active?'نشط':'موقوف',created:u.created_at,extra:u.must_change_password?'يحتاج تغيير كلمة المرور':'كلمة المرور محدثة'})),
+        ...(customerResult.data || []).map(u => ({name:u.full_name,email:u.email,phone:u.phone,role:'عميل',status:'مسجل',created:u.created_at,extra:'—'}))
+      ];
+      const safe = v => String(v ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const body = rows.map((u,i)=>'<tr><td>'+(i+1)+'</td><td>'+safe(u.name)+'</td><td>'+safe(u.email)+'</td><td>'+safe(u.phone)+'</td><td>'+safe(u.role)+'</td><td>'+safe(u.status)+'</td><td>'+safe(u.created ? new Date(u.created).toLocaleDateString('ar-EG') : '—')+'</td><td>'+safe(u.extra)+'</td></tr>').join('');
+      const w = window.open('', '_blank');
+      if (!w) { showToast('اسمحي بالنوافذ المنبثقة للمتجر ثم حاولي مرة أخرى.', 'error'); return; }
+      w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مستخدمي زاهية</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#222}h1{font-size:22px}p{color:#555}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #bbb;padding:7px;text-align:right}th{background:#eee}@media print{button{display:none}body{padding:0}}</style></head><body><h1>تقرير مستخدمي زاهية</h1><p>تاريخ التقرير: '+safe(new Date().toLocaleString('ar-EG'))+' — إجمالي الحسابات: '+rows.length+'</p><button onclick="window.print()">طباعة / حفظ PDF</button><table><thead><tr><th>#</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الهاتف</th><th>النوع</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>حالة كلمة المرور</th></tr></thead><tbody>'+body+'</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');
+      w.document.close();
+      recordAdminAction('تصدير تقرير المستخدمين','تصدير '+rows.length+' حساباً بدون كلمات مرور.');
+    }
     async function loadStaffAccounts() {
       if (!state.currentAdmin || state.currentAdmin.role !== 'owner') return;
       const { data, error } = await supabaseClient.from('staff_profiles')
