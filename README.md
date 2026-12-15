@@ -34,3 +34,14 @@
 - افتح تبويب **Actions** ثم سير العمل **Build ZAHYA Android APK**.
 - بعد نجاح البناء، افتح تشغيل الـ workflow وحمّل artifact باسم `ZAHYA-Android-APK`؛ يحتوي على `app-debug.apk`.
 - هذا إصدار تجريبي Debug للتثبيت والاختبار، وليس إصدار متجر Play موقّعًا بمفتاح نشر Production.
+
+## ZAHYA Android editions (v2)
+
+The Android build now produces two separate APKs from the same project and Supabase-backed web application:
+
+- **ZAHYA STORE** (`com.zahya.store`): customer storefront.
+- **ZAHYA CONTROL** (`com.zahya.control`): opens the existing protected staff/admin portal at `/#staff`, using the same Supabase data, staff roles, and permissions as the website.
+
+Both editions use a native Android top bar, visible system status/navigation bars, and a web content area below the toolbar. The Control app does not create a second database or bypass existing authentication.
+
+Build workflow: **Actions → Build ZAHYA Android APK**. Download artifact `ZAHYA-STORE-and-CONTROL-APKs` after the run succeeds.
