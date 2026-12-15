@@ -541,6 +541,11 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
                 <div><h3 class="font-amiri text-2xl font-bold text-white">سجل الأوردرات الواردة والفواتير</h3><p class="text-xs text-zahya-beige/65">تحديث الحالة يظهر في حساب العميل وصفحة التتبع.</p></div>
                 <span class="px-3 py-1 rounded-full bg-zahya-rose/15 text-zahya-rose text-xs font-bold">إجمالي الطلبات: <span id="adminTotalOrdersCount">0</span></span>
               </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                <button type="button" onclick="exportOrdersCSV('new')" class="px-4 py-3 rounded-2xl bg-zahya-rose text-zahya-charcoal font-bold text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-file-arrow-down"></i> تصدير الأوردرات الجديدة</button>
+                <button type="button" onclick="exportOrdersCSV('changed')" class="px-4 py-3 rounded-2xl bg-white/10 border border-zahya-rose/40 text-zahya-beige font-bold text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-file-export"></i> تصدير الأوردرات المعدّلة</button>
+              </div>
+              <p class="text-[10px] text-zahya-beige/55 mb-4">التصدير يشمل بيانات الأوردرات من Supabase، وسجل تغييرات الحالة المسجل من الآن فصاعداً.</p>
               <div id="adminOrdersList" class="space-y-4"></div>
             </div>
           </div>
@@ -2086,7 +2091,11 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     async function updateOrderStatus(id, status) {
       if (!requireAdmin('orders')) return;
       const o = state.orders.find(x => x.id === id); if (!o) return;
-      const updated = { ...o, status };
+      const previousStatus = o.status || 'قيد المراجعة';
+      const changedAt = new Date().toISOString();
+      const statusHistory = Array.isArray(o.statusHistory) ? [...o.statusHistory] : [];
+      if (previousStatus !== status) statusHistory.push({ from: previousStatus, to: status, changedAt, changedBy: state.currentAdmin?.username || state.currentAdmin?.email || 'admin' });
+      const updated = { ...o, status, statusHistory, lastStatusChangedAt: previousStatus !== status ? changedAt : (o.lastStatusChangedAt || null) };
       const { error } = await supabaseClient.from('orders').update({ data: updated, status }).eq('order_code', id);
       if (error) { console.error('Order status update failed:', error); showToast('فشل حفظ حالة الطلب على السيرفر.', 'error'); return; }
       Object.assign(o, updated); saveState(); renderAdminOrdersList();
@@ -2109,6 +2118,50 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         saveState(); renderEmailDispatchLog();
       }
       showToast(`تم تحديث حالة #${id} إلى ${status}`, 'success');
+    }
+
+    async function exportOrdersCSV(kind) {
+      if (!requireAdmin('orders')) return;
+      showToast('جاري تحميل الأوردرات وتجهيز ملف التصدير...', 'info');
+      const { data, error } = await supabaseClient.from('orders')
+        .select('order_code, data, status, created_at')
+        .order('created_at', { ascending: false });
+      if (error) {
+        console.error('Orders export failed:', error);
+        showToast('تعذر تحميل الأوردرات من Supabase: ' + (error.message || 'خطأ غير معروف'), 'error');
+        return;
+      }
+      const all = (data || []).map(row => ({
+        ...(row.data || {}),
+        id: row.order_code,
+        status: row.status || row.data?.status || 'قيد المراجعة',
+        _dbCreatedAt: row.created_at || '',
+        statusHistory: Array.isArray(row.data?.statusHistory) ? row.data.statusHistory : []
+      }));
+      const selected = kind === 'new'
+        ? all.filter(o => o.status === 'قيد المراجعة' && o.statusHistory.length === 0)
+        : all.filter(o => o.statusHistory.length > 0);
+      if (!selected.length) {
+        showToast(kind === 'new' ? 'مفيش أوردرات جديدة للتصدير حالياً.' : 'مفيش أوردرات مسجل لها تغييرات حالة حتى الآن.', 'info');
+        return;
+      }
+      const cell = value => {
+        let v = String(value ?? '').replace(/\r?\n/g, ' ');
+        if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+        return '"' + v.replace(/"/g, '""') + '"';
+      };
+      const headers = ['رقم الأوردر','اسم العميل','رقم الهاتف','البريد الإلكتروني','المنتجات والكميات','الإجمالي','المحافظة','المدينة','العنوان','الحالة الحالية','الحالة السابقة','تاريخ إنشاء الأوردر','تاريخ آخر تغيير للحالة','سجل تغييرات الحالة'];
+      const rows = selected.map(o => {
+        const history = o.statusHistory || [];
+        const last = history.length ? history[history.length - 1] : null;
+        const items = (o.items || []).map(item => (item.name || item.productName || 'منتج') + ' × ' + (item.qty ?? item.quantity ?? 1)).join(' | ');
+        const historyText = history.map(h => (h.from || '—') + ' ← ' + (h.to || '—') + ' (' + (h.changedAt || '') + ')').join(' | ');
+        return [o.id, o.customerName, o.customerPhone, o.customerEmail, items, o.total, o.governorate, o.city, o.address || o.fullAddress || o.shippingAddress, o.status, last?.from || '—', o._dbCreatedAt || o.exactTimestamp, last?.changedAt || o.lastStatusChangedAt, historyText].map(cell).join(',');
+      });
+      const prefix = kind === 'new' ? 'New_Orders' : 'Changed_Orders';
+      triggerFileDownload('\uFEFF' + [headers.map(cell).join(','), ...rows].join('\r\n'), 'ZAHYA_' + prefix + '_' + new Date().toISOString().slice(0,10) + '.csv', 'text/csv;charset=utf-8;');
+      recordAdminAction(kind === 'new' ? 'تصدير الأوردرات الجديدة' : 'تصدير الأوردرات المعدّلة', 'تصدير ' + selected.length + ' أوردر بصيغة CSV.');
+      showToast('تم تجهيز ملف ' + (kind === 'new' ? 'الأوردرات الجديدة' : 'الأوردرات المعدّلة') + ' (' + selected.length + ' أوردر).', 'success');
     }
 
     /* ---------- المنتجات ---------- */
@@ -2494,7 +2547,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       if (!state.currentAdmin) return false;
       const { data, error } = await supabaseClient.from('orders').select('order_code, data, status, created_at').order('created_at', { ascending: false });
       if (error) { console.error('Supabase orders load failed:', error); showToast('تعذر تحميل الطلبات المشتركة.', 'error'); return false; }
-      state.orders = (data || []).map(row => ({ ...(row.data || {}), id: row.order_code, status: row.status || row.data?.status })).filter(o => o.id);
+      state.orders = (data || []).map(row => ({ ...(row.data || {}), id: row.order_code, status: row.status || row.data?.status, _dbCreatedAt: row.created_at || row.data?.created_at || null, statusHistory: Array.isArray(row.data?.statusHistory) ? row.data.statusHistory : [] })).filter(o => o.id);
       const today = new Date().toDateString();
       state.analytics = { ...(state.analytics || {}), dateKey: today,
         orders: (data || []).filter(row => row.created_at && new Date(row.created_at).toDateString() === today).length };
