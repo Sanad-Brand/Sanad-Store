@@ -1957,7 +1957,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           recordAdminAction('تسجيل دخول الستاف','تم فتح الخزنة باستخدام PIN.');
         }
         await loadSharedSiteData();sessionStorage.setItem('zahya_logged_admin',state.currentAdmin.username);sessionStorage.setItem('zahya_admin_login_at',String(Date.now()));
-        document.getElementById('staffPasswordInput').value='';animateStaffPinInput(document.getElementById('staffPasswordInput'));
+        document.getElementById('staffPasswordInput').value='';document.getElementById('staffPasswordInput').dataset.vaultValue='';animateStaffPinInput(document.getElementById('staffPasswordInput'));
         await playVaultOpening();showStaffDashboard();
         if(state.currentAdmin.role==='staff'&&state.currentAdmin.mustChangePassword){document.getElementById('staffPasswordChangeModal').classList.remove('hidden');document.getElementById('staffNewPassword').focus();}
       }catch(err){console.error('Admin vault login failed:',err);showToast(err.message||'تعذر تسجيل الدخول.','error');}
