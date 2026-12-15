@@ -1682,6 +1682,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       document.getElementById('adminEmailAlertToggle').checked = state.automation.adminAlertEnabled; v('adminAlertEmailInput', state.automation.adminAlertEmail);
       document.getElementById('autoMsgEnabled').checked = state.automation.autoMsgEnabled; v('autoMsgInterval', String(state.automation.intervalMins)); v('autoMsgTemplate', state.automation.template);
       loadSocialInputs(); loadSharedOrders(); renderAdminOrdersList(); renderAdminPromoCodesList(); renderEmailDispatchLog(); renderAdminProductsList(); renderStaffAccountsList(); renderAdminAuditTable(); updateAnalyticsUI(); attachKineticTyping();
+      if (a.role === 'staff' && a.mustChangePassword !== false) document.getElementById('staffPasswordChangeModal')?.classList.remove('hidden');
     }
     function switchAdminTab(tab) {
       if (!canAdminAccessTab(state.currentAdmin, tab)) { showToast('ليس لديك صلاحية للوصول إلى هذا القسم', 'error'); return; }
@@ -1700,6 +1701,11 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     // حماية إضافية: كل إجراء إداري يتحقق من الجلسة والصلاحية
     function requireAdmin(tab) {
       if (!canAdminAccessTab(state.currentAdmin, tab)) { showToast('غير مصرح لك بهذا الإجراء', 'error'); return false; }
+      if (state.currentAdmin.role === 'staff' && state.currentAdmin.mustChangePassword !== false) {
+        document.getElementById('staffPasswordChangeModal')?.classList.remove('hidden');
+        showToast('غيّر كلمة المرور الأول علشان تقدر تستخدم لوحة الإدارة.', 'error');
+        return false;
+      }
       const at = Number(sessionStorage.getItem('zahya_admin_login_at') || '0');
       if (!at || Date.now() - at >= SESSION_TIMEOUT_MS) { logoutStaff(true); return false; }
       return true;
