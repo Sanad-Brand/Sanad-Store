@@ -842,10 +842,103 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     }
     let state = loadState();
 
+    let cloudStateReady = false, cloudSaveTimer = null, cloudSaveInFlight = false;
+    let lastCloudPublicJSON = '', lastCloudAdminJSON = '';
+
+    function getPublicSiteData() {
+      return {
+        branding: state.branding,
+        social: state.social,
+        promoCodes: state.promoCodes,
+        luckyConfig: state.luckyConfig
+      };
+    }
+    function getAdminSiteData() {
+      return {
+        automation: state.automation,
+        emailLogs: (state.emailLogs || []).slice(0, 250),
+        adminAuditLogs: (state.adminAuditLogs || []).slice(0, 500),
+        analytics: state.analytics
+      };
+    }
+    async function persistSharedSiteData(force = false) {
+      if (!cloudStateReady || !state.currentAdmin || cloudSaveInFlight) return;
+      const publicData = getPublicSiteData(), adminData = getAdminSiteData();
+      const publicJSON = JSON.stringify(publicData), adminJSON = JSON.stringify(adminData);
+      if (!force && publicJSON === lastCloudPublicJSON && adminJSON === lastCloudAdminJSON) return;
+      cloudSaveInFlight = true;
+      try {
+        const stamp = new Date().toISOString();
+        const [pub, priv] = await Promise.all([
+          supabaseClient.from('site_data').upsert({ key: 'public', data: publicData, updated_at: stamp }, { onConflict: 'key' }),
+          supabaseClient.from('site_data').upsert({ key: 'admin', data: adminData, updated_at: stamp }, { onConflict: 'key' })
+        ]);
+        if (pub.error || priv.error) throw pub.error || priv.error;
+        lastCloudPublicJSON = publicJSON;
+        lastCloudAdminJSON = adminJSON;
+      } catch (err) {
+        console.error('Shared site data save failed:', err);
+        showToast('تعذر مزامنة إعدادات الموقع مع Supabase: ' + (err.message || 'خطأ غير معروف'), 'error');
+      } finally {
+        cloudSaveInFlight = false;
+      }
+    }
+    function scheduleSharedSiteDataSave() {
+      if (!cloudStateReady || !state.currentAdmin) return;
+      if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => persistSharedSiteData(), 500);
+    }
+    async function loadSharedSiteData() {
+      cloudStateReady = false;
+      try {
+        const { data: publicRow, error: publicError } = await supabaseClient
+          .from('site_data').select('data').eq('key', 'public').maybeSingle();
+        if (publicError) throw publicError;
+        if (publicRow?.data) {
+          const d = publicRow.data;
+          if (d.branding) state.branding = { ...state.branding, ...d.branding };
+          if (d.social) state.social = { ...state.social, ...d.social };
+          if (Array.isArray(d.promoCodes)) state.promoCodes = d.promoCodes;
+          if (d.luckyConfig) state.luckyConfig = { ...state.luckyConfig, ...d.luckyConfig };
+          lastCloudPublicJSON = JSON.stringify(getPublicSiteData());
+        }
+        if (state.currentAdmin) {
+          const { data: adminRow, error: adminError } = await supabaseClient
+            .from('site_data').select('data').eq('key', 'admin').maybeSingle();
+          if (adminError) throw adminError;
+          if (adminRow?.data) {
+            const d = adminRow.data;
+            if (d.automation) state.automation = { ...state.automation, ...d.automation };
+            if (Array.isArray(d.emailLogs)) state.emailLogs = d.emailLogs;
+            if (Array.isArray(d.adminAuditLogs)) state.adminAuditLogs = d.adminAuditLogs;
+            if (d.analytics) state.analytics = { ...state.analytics, ...d.analytics };
+            lastCloudAdminJSON = JSON.stringify(getAdminSiteData());
+          }
+        }
+        cloudStateReady = true;
+        if (state.currentAdmin && (!publicRow || !lastCloudAdminJSON)) {
+          await persistSharedSiteData(true);
+        }
+        applyBrandingToDOM();
+        renderPublicSocialLinks();
+        renderAdminPromoCodesList();
+        renderEmailDispatchLog();
+        renderAdminAuditTable();
+        updateAnalyticsUI();
+        return true;
+      } catch (err) {
+        cloudStateReady = false;
+        console.error('Shared site data load failed:', err);
+        showToast('تعذر تحميل إعدادات الموقع المشتركة من Supabase.', 'error');
+        return false;
+      }
+    }
+
     function saveState() {
       try {
         const toSave = { ...state }; delete toSave.currentAdmin;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        scheduleSharedSiteDataSave();
         return true;
       } catch (e) {
         showToast('تعذر الحفظ: مساحة التخزين ممتلئة. قلّلي حجم الصور.', 'error');
@@ -1620,6 +1713,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           };
           recordAdminAction('تسجيل دخول الستاف', 'تم تسجيل الدخول بحساب موحد على Supabase.');
         }
+        await loadSharedSiteData();
         sessionStorage.setItem('zahya_logged_admin', state.currentAdmin.username);
         sessionStorage.setItem('zahya_admin_login_at', String(Date.now()));
         document.getElementById('staffPasswordInput').value = '';
@@ -2243,6 +2337,23 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         console.warn('Supabase Realtime unavailable; polling remains enabled.', err);
       }
 
+      try {
+        supabaseClient.channel('zahya-site-data-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'site_data', filter: 'key=eq.public' }, async () => {
+            if (state.currentAdmin && cloudSaveInFlight) return;
+            const { data } = await supabaseClient.from('site_data').select('data').eq('key', 'public').maybeSingle();
+            if (data?.data) {
+              const d = data.data;
+              if (d.branding) state.branding = { ...state.branding, ...d.branding };
+              if (d.social) state.social = { ...state.social, ...d.social };
+              if (Array.isArray(d.promoCodes)) state.promoCodes = d.promoCodes;
+              if (d.luckyConfig) state.luckyConfig = { ...state.luckyConfig, ...d.luckyConfig };
+              lastCloudPublicJSON = JSON.stringify(getPublicSiteData());
+              applyBrandingToDOM(); renderPublicSocialLinks(); renderAdminPromoCodesList();
+            }
+          }).subscribe();
+      } catch (err) { console.warn('Site settings realtime unavailable:', err); }
+
       // احتياطي: تحديث الكتالوج كل 30 ثانية حتى لو Realtime غير مفعّل.
       setInterval(loadSharedProducts, 30000);
     }
@@ -2251,6 +2362,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       try {
         applyBrandingToDOM(); checkAndTrackDailyAnalytics(); initEgyptGovernorates(); updateOrderSettingsUI(); updateHeaderAccountUI(); refreshProductCode();
         await restoreVerifiedAdminSession();
+        await loadSharedSiteData();
         await loadSharedProducts();
         subscribeToSharedProducts();
         renderCatalogGrid(); renderPublicSocialLinks(); renderCart(); attachKineticTyping(); checkStaffHashRoute(); startAutomatedMessageScheduler();
