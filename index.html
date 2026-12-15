@@ -443,11 +443,21 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           <p class="text-xs text-zahya-beige/65 mt-1">تسجيل دخول مصرح به للمالك وفريق الإدارة فقط</p>
         </div>
         <form id="staffEmailForm" onsubmit="staffPasswordLogin(event)" class="space-y-4">
-          <div><label class="lbl-d" for="staffUsernameInput">البريد الإلكتروني للإدارة</label><input type="email" id="staffUsernameInput" required autocomplete="username" placeholder="admin@example.com" class="inp-d !py-3 !text-sm" /></div>
-          <div><label class="lbl-d" for="staffPasswordInput">كلمة مرور الإدارة</label><input type="password" id="staffPasswordInput" required autocomplete="current-password" placeholder="كلمة المرور" class="inp-d !py-3 !text-sm" /></div>
+          <div><label class="lbl-d" for="staffUsernameInput">إيميل المالك أو اسم مستخدم الستاف</label><input type="text" id="staffUsernameInput" required autocomplete="username" placeholder="الإيميل أو Username" class="inp-d !py-3 !text-sm" /></div>
+          <div><label class="lbl-d" for="staffPasswordInput">كلمة المرور</label><input type="password" id="staffPasswordInput" required autocomplete="current-password" placeholder="كلمة المرور" class="inp-d !py-3 !text-sm" /></div>
           <button id="staffPasswordLoginButton" type="submit" class="btn-zahya w-full py-3.5 rounded-2xl bg-gradient-to-l from-zahya-rose to-zahya-gold text-zahya-charcoal font-black text-sm shadow-lg">تسجيل الدخول</button>
         </form>
         <button onclick="exitStaffPortal()" class="w-full mt-4 text-center text-xs text-zahya-beige/50 hover:text-white">العودة إلى واجهة المتجر</button>
+      </div>
+    </div>
+    <div id="staffPasswordChangeModal" class="hidden fixed inset-0 z-[120] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="max-w-md w-full bg-gradient-to-b from-zahya-espresso to-[#120E0D] border border-zahya-gold/40 rounded-[2rem] p-7 shadow-2xl text-white">
+        <div class="text-center mb-5"><div class="w-14 h-14 mx-auto rounded-2xl bg-zahya-gold/15 border border-zahya-gold/40 flex items-center justify-center text-zahya-gold text-2xl mb-3"><i class="fa-solid fa-key"></i></div><h3 class="font-amiri text-2xl font-bold">تغيير كلمة المرور لأول دخول</h3><p class="text-xs text-zahya-beige/70 mt-2">لازم تختار كلمة مرور جديدة قبل استخدام لوحة الإدارة.</p></div>
+        <form onsubmit="changeOwnStaffPassword(event)" class="space-y-3">
+          <input id="staffNewPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="كلمة المرور الجديدة (8 أحرف على الأقل)" class="inp-d !py-3 !text-sm" />
+          <input id="staffConfirmPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="تأكيد كلمة المرور الجديدة" class="inp-d !py-3 !text-sm" />
+          <button id="staffChangePasswordButton" type="submit" class="btn-zahya w-full py-3 rounded-2xl bg-gradient-to-l from-zahya-rose to-zahya-gold text-zahya-charcoal font-black text-sm">حفظ كلمة المرور والدخول</button>
+        </form>
       </div>
     </div>
 
@@ -1514,38 +1524,49 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
 
     async function staffPasswordLogin(e) {
       e.preventDefault();
-      const email = document.getElementById('staffUsernameInput').value.trim().toLowerCase();
+      const identifier = document.getElementById('staffUsernameInput').value.trim();
       const password = document.getElementById('staffPasswordInput').value;
       const btn = document.getElementById('staffPasswordLoginButton');
-      if (!email || !password || btn.disabled) return;
+      if (!identifier || !password || btn.disabled) return;
       btn.disabled = true;
       const originalText = btn.textContent;
       btn.textContent = 'جارٍ التحقق...';
       try {
-        if (email !== 'medoatlm83@gmail.com') throw new Error('البريد الإلكتروني غير مصرح له بدخول الإدارة.');
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error || !data?.user) throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
-        if ((data.user.email || '').toLowerCase() !== 'medoatlm83@gmail.com') {
-          await supabaseClient.auth.signOut();
-          throw new Error('الحساب غير مصرح له بدخول الإدارة.');
+        if (identifier.toLowerCase() === 'medoatlm83@gmail.com') {
+          const email = identifier.toLowerCase();
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error || !data?.user) throw new Error('الإيميل أو كلمة المرور غير صحيحة.');
+          if ((data.user.email || '').toLowerCase() !== 'medoatlm83@gmail.com') {
+            await supabaseClient.auth.signOut();
+            throw new Error('الحساب غير مصرح له بدخول الإدارة.');
+          }
+          const { data: adminStatus, error: roleError } = await supabaseClient.rpc('is_admin');
+          if (roleError || adminStatus !== true) {
+            await supabaseClient.auth.signOut();
+            throw new Error('هذا الحساب غير مسجل كمسؤول.');
+          }
+          state.currentAdmin = (state.admins || []).find(a => a.role === 'owner') || {
+            username: email, role: 'owner',
+            permissions: ['orders','products','promos','messaging','branding','social','staff','audit']
+          };
+          await loadSharedProducts();
+          await loadSharedOrders();
+          recordAdminAction('تسجيل دخول المالك', 'تم تسجيل الدخول باستخدام إيميل المالك.');
+        } else {
+          const found = (state.admins || []).find(a => a.role === 'staff' && String(a.username || '').toLowerCase() === identifier.toLowerCase());
+          if (!found || await hashPass(password) !== found.passHash) throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة.');
+          state.currentAdmin = found;
+          if (found.mustChangePassword !== false) found.mustChangePassword = true;
+          recordAdminAction('تسجيل دخول الستاف', 'تم تسجيل الدخول باسم المستخدم.');
         }
-        const { data: adminStatus, error: roleError } = await supabaseClient.rpc('is_admin');
-        if (roleError || adminStatus !== true) {
-          await supabaseClient.auth.signOut();
-          throw new Error('هذا الحساب غير مسجل كمسؤول.');
-        }
-        const found = (state.admins || []).find(a => a.role === 'owner') || {
-          username: email, role: 'owner',
-          permissions: ['orders','products','promos','messaging','branding','social','staff','audit']
-        };
-        state.currentAdmin = found;
-        sessionStorage.setItem('zahya_logged_admin', found.username);
+        sessionStorage.setItem('zahya_logged_admin', state.currentAdmin.username);
         sessionStorage.setItem('zahya_admin_login_at', String(Date.now()));
         document.getElementById('staffPasswordInput').value = '';
-        await loadSharedProducts();
-        await loadSharedOrders();
-        recordAdminAction('تسجيل دخول الإدارة', 'تم تسجيل الدخول باستخدام Supabase Auth.');
         showStaffDashboard();
+        if (state.currentAdmin.role === 'staff' && state.currentAdmin.mustChangePassword !== false) {
+          document.getElementById('staffPasswordChangeModal').classList.remove('hidden');
+          document.getElementById('staffNewPassword').focus();
+        }
       } catch (err) {
         console.error('Admin password login failed:', err);
         showToast(err.message || 'تعذر تسجيل الدخول. حاول مرة أخرى.', 'error');
@@ -1555,6 +1576,31 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       }
     }
 
+    async function changeOwnStaffPassword(e) {
+      e.preventDefault();
+      const admin = state.currentAdmin;
+      if (!admin || admin.role !== 'staff') return;
+      const password = document.getElementById('staffNewPassword').value;
+      const confirmPassword = document.getElementById('staffConfirmPassword').value;
+      const btn = document.getElementById('staffChangePasswordButton');
+      if (password.length < 8) { showToast('كلمة المرور لازم تكون 8 أحرف على الأقل.', 'error'); return; }
+      if (password !== confirmPassword) { showToast('كلمتا المرور غير متطابقتين.', 'error'); return; }
+      btn.disabled = true;
+      try {
+        admin.passHash = await hashPass(password);
+        admin.mustChangePassword = false;
+        if (!saveState()) throw new Error('تعذر حفظ كلمة المرور. حاول مرة أخرى.');
+        document.getElementById('staffPasswordChangeModal').classList.add('hidden');
+        document.getElementById('staffNewPassword').value = '';
+        document.getElementById('staffConfirmPassword').value = '';
+        recordAdminAction('تغيير كلمة المرور لأول دخول', 'قام المستخدم بتعيين كلمة مرور جديدة بنفسه.');
+        showToast('تم تغيير كلمة المرور بنجاح.', 'success');
+      } catch (err) {
+        showToast(err.message || 'تعذر تغيير كلمة المرور.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
     async function playStaffPuzzleSuccess() {
       const box=document.getElementById('staffPuzzleSuccess'),pieces=document.getElementById('staffPuzzlePieces'),label=document.getElementById('staffPuzzleSuccessText');
       box.classList.remove('hidden');pieces.innerHTML='';
@@ -1566,12 +1612,19 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     async function restoreVerifiedAdminSession() {
       try {
         const {data:{session}}=await supabaseClient.auth.getSession();
-        if(!session?.user){state.currentAdmin=null;sessionStorage.removeItem('zahya_logged_admin');sessionStorage.removeItem('zahya_admin_login_at');return;}
+        const storedName = sessionStorage.getItem('zahya_logged_admin');
+        const loginAt = Number(sessionStorage.getItem('zahya_admin_login_at') || '0');
+        const sessionValid = storedName && loginAt && (Date.now() - loginAt < SESSION_TIMEOUT_MS);
+        if (!session?.user) {
+          const localStaff = sessionValid && (state.admins || []).find(a => a.username === storedName && a.role === 'staff');
+          if (localStaff) { state.currentAdmin = localStaff; return; }
+          state.currentAdmin=null;sessionStorage.removeItem('zahya_logged_admin');sessionStorage.removeItem('zahya_admin_login_at');return;
+        }
         const email=(session.user.email||'').toLowerCase();
         const {data:isAdmin,error}=await supabaseClient.rpc('is_admin');
         if(email!=='medoatlm83@gmail.com'||error||isAdmin!==true){await supabaseClient.auth.signOut();state.currentAdmin=null;sessionStorage.removeItem('zahya_logged_admin');sessionStorage.removeItem('zahya_admin_login_at');return;}
         const uname=sessionStorage.getItem('zahya_logged_admin');
-        state.currentAdmin=(state.admins||[]).find(a=>a.username===uname)||{username:email,role:'owner',permissions:['orders','products','promos','messaging','branding','social','staff','audit']};
+        state.currentAdmin=(state.admins||[]).find(a=>a.username===uname && a.role === 'owner')||{username:email,role:'owner',permissions:['orders','products','promos','messaging','branding','social','staff','audit']};
       } catch(err){console.error('Admin session restore failed:',err);state.currentAdmin=null;}
     }
     function logoutStaff(isExpired = false) {
@@ -1632,6 +1685,11 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     }
     function switchAdminTab(tab) {
       if (!canAdminAccessTab(state.currentAdmin, tab)) { showToast('ليس لديك صلاحية للوصول إلى هذا القسم', 'error'); return; }
+      if (state.currentAdmin.role === 'staff' && state.currentAdmin.mustChangePassword !== false) {
+        document.getElementById('staffPasswordChangeModal')?.classList.remove('hidden');
+        showToast('غيّر كلمة المرور الأول علشان تقدر تستخدم لوحة الإدارة.', 'error');
+        return;
+      }
       document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
       const panel = document.getElementById(`tab-${tab}`); if (panel) panel.classList.remove('hidden');
       document.querySelectorAll('.admin-tab-btn').forEach(btn => {
@@ -1952,7 +2010,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const permissions = Array.from(document.querySelectorAll('.perm-cb:checked')).map(cb => cb.value);
       if (state.admins.some(a => a.username.toLowerCase() === username.toLowerCase())) { showToast('اسم المستخدم موجود بالفعل!', 'error'); return; }
       let h; try { h = await hashPass(password); } catch (_) { showToast('يلزم فتح الموقع عبر https', 'error'); return; }
-      state.admins.push({ username, passHash: h, role: 'staff', permissions }); saveState();
+      state.admins.push({ username, passHash: h, role: 'staff', permissions, mustChangePassword: true }); saveState();
       recordAdminAction('إنشاء حساب أدمن', `إضافة المشرف "${username}" بصلاحيات: ${permissions.join(', ')}`);
       renderStaffAccountsList(); e.target.reset(); showToast(`تم إنشاء حساب المشرف ${username}`, 'success');
     }
@@ -1977,7 +2035,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const np = prompt(`كلمة مرور جديدة للمستخدم "${t.username}" (8 أحرف على الأقل):`);
       if (!np || np.length < 8) { if (np !== null) showToast('كلمة المرور قصيرة', 'error'); return; }
       try { t.passHash = await hashPass(np); } catch (_) { showToast('يلزم فتح الموقع عبر https', 'error'); return; }
-      saveState(); recordAdminAction('تغيير كلمة مرور', `تغيير كلمة مرور "${t.username}"`); showToast('تم تغيير كلمة المرور', 'success');
+      t.mustChangePassword = true;
+      saveState(); recordAdminAction('تغيير كلمة مرور', `تغيير كلمة مرور "${t.username}"`); showToast('تم تغيير كلمة المرور، وسيُطلب من صاحب الحساب تغييرها عند دخوله القادم.', 'success');
     }
     function deleteSubAdmin(idx) {
       if (!requireAdmin('staff') || state.currentAdmin.role !== 'owner') return;
