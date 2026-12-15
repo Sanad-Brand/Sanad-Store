@@ -100,6 +100,22 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     #staffPinVisual.pin-complete .staff-pin-slot{animation:pinSlotPop .35s ease both}
     @media(prefers-reduced-motion:reduce){.staff-pin-slot,.staff-pin-slot.filled{animation:none!important;transition:none!important}}
 
+    .bank-vault-door{width:220px;height:220px;border-radius:50%;padding:11px;background:conic-gradient(from 10deg,#8f6c3b,#f4d88d,#4c3826,#d8b56f,#76552f,#f4d88d,#8f6c3b);box-shadow:0 12px 35px #000b,inset 0 0 0 3px #f7df9c66;animation:vaultDoorGlow 4s ease-in-out infinite}
+    .vault-door-rim{width:100%;height:100%;border-radius:50%;padding:10px;background:radial-gradient(circle,#4d3b2c 0 57%,#b68c4c 58% 63%,#241a16 64% 70%,#b28a4c 71% 100%);box-shadow:inset 0 0 18px #000}
+    .vault-door-face{position:relative;width:100%;height:100%;border-radius:50%;border:4px solid #d7b875;background:radial-gradient(circle at 35% 28%,#6b5540,#30251e 48%,#17110f 76%);box-shadow:inset 0 0 0 7px #1b1410,inset 0 0 25px #000;display:flex;align-items:center;justify-content:center}
+    .vault-wheel{position:absolute;width:88px;height:88px;border:8px solid #c9a45d;border-radius:50%;box-shadow:0 0 0 5px #33251a,inset 0 0 12px #000;background:radial-gradient(circle,#b38b4d,#463321 72%);animation:vaultWheelTurn 12s linear infinite}
+    .vault-wheel:before,.vault-wheel:after{content:"";position:absolute;background:linear-gradient(90deg,#6e512b,#e2c17a,#72532c);border:2px solid #302116;border-radius:8px;left:50%;top:50%;transform:translate(-50%,-50%)}
+    .vault-wheel:before{width:12px;height:100px}.vault-wheel:after{width:100px;height:12px}
+    .vault-wheel span{position:absolute;z-index:2;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0bd,#a77b38 60%,#322214);border:3px solid #2b1d13;left:50%;top:50%;transform:translate(-50%,-50%)}
+    .vault-wheel i{position:absolute;z-index:2;width:7px;height:7px;border-radius:50%;background:#f3d58b;left:50%;top:7px;transform:translateX(-50%)}
+    .vault-bolt{position:absolute;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff0bb,#a77b3d 55%,#382716);border:2px solid #211710;box-shadow:0 2px 3px #000}
+    .bolt-a{top:13%;left:48%}.bolt-b{right:13%;top:48%}.bolt-c{bottom:13%;left:48%}.bolt-d{left:13%;top:48%}
+    .vault-door-label{position:absolute;bottom:22px;text-align:center;font-size:8px;letter-spacing:2px;color:#d8bd83;text-shadow:0 1px 3px #000}.vault-door-label small{font-size:6px;letter-spacing:1.5px}
+    .vault-key{height:43px;border-radius:12px;border:1px solid #c6a15b55;background:linear-gradient(145deg,#382a21,#1b1411);color:#f4e6c6;font-weight:800;font-size:17px;box-shadow:0 3px 0 #090605,inset 0 1px #ffffff12;transition:transform .12s,background .12s}
+    .vault-key:active{transform:translateY(2px);background:#74532d}.vault-key-action{font-size:11px;color:#d9b875}
+    @keyframes vaultWheelTurn{0%,15%{transform:rotate(0)}35%{transform:rotate(90deg)}55%{transform:rotate(180deg)}75%{transform:rotate(270deg)}100%{transform:rotate(360deg)}}
+    @keyframes vaultDoorGlow{0%,100%{filter:drop-shadow(0 0 4px #c6a15b33)}50%{filter:drop-shadow(0 0 13px #c6a15b88)}}
+    @media(max-width:420px){.bank-vault-door{width:185px;height:185px}.vault-wheel{width:76px;height:76px}}
     .btn-zahya { transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease, background-color .2s ease; }
     .btn-zahya:hover { transform: translateY(-2px); }
     .btn-zahya:active { transform: scale(.96); }
@@ -452,32 +468,34 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
   <!-- بوابة الإدارة السرية #staff -->
   <div id="staffPortalOverlay" class="hidden fixed inset-0 z-[100] bg-[#0E0B0A] overflow-y-auto">
     <div id="staffLoginView" class="min-h-screen flex items-center justify-center p-4">
-      <div class="max-w-md w-full bg-gradient-to-b from-zahya-espresso to-[#120E0D] border border-zahya-rose/30 rounded-[2rem] p-7 sm:p-9 shadow-2xl text-white vault-animate">
-        <div class="text-center mb-6">
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-zahya-gold/15 border border-zahya-gold/40 flex items-center justify-center text-zahya-gold text-2xl mb-3"><i class="fa-solid fa-shield-halved"></i></div>
-          <span class="text-[10px] tracking-[0.25em] text-zahya-rose uppercase font-bold">ZAHYA EXECUTIVE VAULT</span>
-          <h2 class="font-amiri text-3xl font-bold mt-1">بوابة الإدارة والتحكم</h2>
-          <p class="text-xs text-zahya-beige/65 mt-1">تسجيل دخول مصرح به للمالك وفريق الإدارة فقط</p>
-        </div>
-        <form id="staffEmailForm" onsubmit="staffPasswordLogin(event)" class="space-y-4">
-          <div><label class="lbl-d" for="staffUsernameInput">إيميل المالك أو اسم مستخدم الستاف</label><input type="text" id="staffUsernameInput" required autocomplete="username" placeholder="الإيميل أو Username" class="inp-d !py-3 !text-sm" /></div>
-          <div><label class="lbl-d" for="staffPasswordInput">كلمة المرور أو PIN المؤقت</label><input type="password" id="staffPasswordInput" required autocomplete="current-password" placeholder="كلمة المرور أو PIN من 6 أرقام" oninput="animateStaffPinInput(this)" class="inp-d !py-3 !text-sm tracking-[0.25em]" /><div id="staffPinVisual" class="hidden mt-3 flex justify-center gap-2" aria-hidden="true"><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span></div><p id="staffPinHint" class="hidden text-[10px] text-zahya-gold text-center mt-2">PIN مؤقت — غيّره بعد أول تسجيل دخول</p></div>
-          <button id="staffPasswordLoginButton" type="submit" class="btn-zahya w-full py-3.5 rounded-2xl bg-gradient-to-l from-zahya-rose to-zahya-gold text-zahya-charcoal font-black text-sm shadow-lg">تسجيل الدخول</button>
+      <div class="max-w-lg w-full bg-gradient-to-b from-[#211815] via-zahya-espresso to-[#100C0B] border border-zahya-gold/35 rounded-[2rem] p-5 sm:p-8 shadow-[0_30px_100px_rgba(0,0,0,.65)] text-white vault-animate">
+        <div class="text-center mb-3"><span class="text-[10px] tracking-[0.3em] text-zahya-gold uppercase font-black">ZAHYA • PRIVATE BANKING SECURITY</span><h2 class="font-amiri text-3xl sm:text-4xl font-bold mt-1">الخزنة الرئيسية</h2><p class="text-xs text-zahya-beige/65 mt-1">بوابة آمنة للمالك وفريق الإدارة</p></div>
+        <div class="bank-vault-door mx-auto my-4" aria-hidden="true"><div class="vault-door-rim"><div class="vault-door-face"><span class="vault-bolt bolt-a"></span><span class="vault-bolt bolt-b"></span><span class="vault-bolt bolt-c"></span><span class="vault-bolt bolt-d"></span><div class="vault-wheel"><span></span><i></i></div><div class="vault-door-label">ZAHYA<br/><small>SECURE VAULT</small></div></div></div></div>
+        <form id="staffEmailForm" onsubmit="staffPasswordLogin(event)" class="space-y-3">
+          <div><label class="lbl-d" for="staffUsernameInput">اسم المستخدم</label><input type="text" id="staffUsernameInput" required autocomplete="username" placeholder="Username أو إيميل المالك" class="inp-d !py-3 !text-sm text-center tracking-wide" /></div>
+          <div><label class="lbl-d text-center" for="staffPasswordInput">أدخل رمز الخزنة • PIN من 4 أرقام</label><input type="password" id="staffPasswordInput" required autocomplete="current-password" inputmode="numeric" placeholder="••••" oninput="animateStaffPinInput(this)" class="inp-d !py-3 !text-xl tracking-[0.65em] text-center" /><div id="staffPinVisual" class="mt-3 flex justify-center gap-3" aria-hidden="true"><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span><span class="staff-pin-slot"></span></div><p id="staffPinHint" class="text-[10px] text-zahya-gold text-center mt-2">PIN مؤقت — غيّره بعد أول دخول. الحسابات القديمة تقدر تستخدم كلمة مرورها.</p></div>
+          <div id="staffVaultKeypad" class="grid grid-cols-3 gap-2 max-w-[270px] mx-auto pt-1">
+            <button type="button" onclick="staffVaultKey('1')" class="vault-key">1</button><button type="button" onclick="staffVaultKey('2')" class="vault-key">2</button><button type="button" onclick="staffVaultKey('3')" class="vault-key">3</button>
+            <button type="button" onclick="staffVaultKey('4')" class="vault-key">4</button><button type="button" onclick="staffVaultKey('5')" class="vault-key">5</button><button type="button" onclick="staffVaultKey('6')" class="vault-key">6</button>
+            <button type="button" onclick="staffVaultKey('7')" class="vault-key">7</button><button type="button" onclick="staffVaultKey('8')" class="vault-key">8</button><button type="button" onclick="staffVaultKey('9')" class="vault-key">9</button>
+            <button type="button" onclick="staffVaultKey('clear')" class="vault-key vault-key-action">مسح</button><button type="button" onclick="staffVaultKey('0')" class="vault-key">0</button><button type="button" onclick="staffVaultKey('back')" class="vault-key vault-key-action">⌫</button>
+          </div>
+          <button id="staffPasswordLoginButton" type="submit" class="btn-zahya w-full py-3.5 rounded-2xl bg-gradient-to-l from-zahya-rose to-zahya-gold text-zahya-charcoal font-black text-sm shadow-lg">فتح الخزنة <i class="fa-solid fa-lock-open mr-1"></i></button>
         </form>
+        <p class="text-[10px] text-center text-zahya-beige/45 mt-3">المحاولات الخاطئة المتكررة بتوقف الدخول مؤقتاً لحماية الحساب.</p>
         <button onclick="exitStaffPortal()" class="w-full mt-4 text-center text-xs text-zahya-beige/50 hover:text-white">العودة إلى واجهة المتجر</button>
       </div>
     </div>
     <div id="staffPasswordChangeModal" class="hidden fixed inset-0 z-[120] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="max-w-md w-full bg-gradient-to-b from-zahya-espresso to-[#120E0D] border border-zahya-gold/40 rounded-[2rem] p-7 shadow-2xl text-white">
-        <div class="text-center mb-5"><div class="w-14 h-14 mx-auto rounded-2xl bg-zahya-gold/15 border border-zahya-gold/40 flex items-center justify-center text-zahya-gold text-2xl mb-3"><i class="fa-solid fa-key"></i></div><h3 class="font-amiri text-2xl font-bold">تعيين كلمة المرور الخاصة بيك</h3><p class="text-xs text-zahya-beige/70 mt-2">دخلت بالـ PIN المؤقت اللي حدده المالك. اختار كلمة مرور شخصية جديدة قبل استخدام لوحة الإدارة.</p></div>
+        <div class="text-center mb-5"><div class="w-14 h-14 mx-auto rounded-2xl bg-zahya-gold/15 border border-zahya-gold/40 flex items-center justify-center text-zahya-gold text-2xl mb-3"><i class="fa-solid fa-vault"></i></div><h3 class="font-amiri text-2xl font-bold">اختار PIN الشخصي بتاعك</h3><p class="text-xs text-zahya-beige/70 mt-2">دي أول مرة تدخل بالرمز المؤقت. اختار PIN جديد من 4 أرقام، وهتستخدمه كل مرة تفتح فيها الخزنة.</p></div>
         <form onsubmit="changeOwnStaffPassword(event)" class="space-y-3">
-          <input id="staffNewPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="كلمة المرور الجديدة (8 أحرف على الأقل)" class="inp-d !py-3 !text-sm" />
-          <input id="staffConfirmPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="تأكيد كلمة المرور الجديدة" class="inp-d !py-3 !text-sm" />
-          <button id="staffChangePasswordButton" type="submit" class="btn-zahya w-full py-3 rounded-2xl bg-gradient-to-l from-zahya-rose to-zahya-gold text-zahya-charcoal font-black text-sm">حفظ كلمة المرور والدخول</button>
+          <input id="staffNewPassword" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="new-password" placeholder="PIN الجديد • 4 أرقام" class="inp-d !py-3 !text-xl tracking-[0.6em] text-center" />
+          <input id="staffConfirmPassword" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="new-password" placeholder="أكد الـ PIN الجديد" class="inp-d !py-3 !text-xl tracking-[0.6em] text-center" />
+          <button id="staffChangePasswordButton" type="submit" class="btn-zahya w-full py-3 rounded-2xl bg-gradient-to-l from-zahya-rose to-zahya-gold text-zahya-charcoal font-black text-sm">تثبيت الـ PIN وفتح الخزنة</button>
         </form>
       </div>
     </div>
-
     <div id="staffDashboardView" class="hidden min-h-screen bg-[#0E0B0A] text-zahya-cream flex flex-col">
       <header class="bg-gradient-to-l from-zahya-espresso via-[#1C1615] to-zahya-espresso border-b border-zahya-rose/25 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30 shadow-xl">
         <div class="flex items-center gap-3.5">
@@ -701,7 +719,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
               <form onsubmit="createSubAdmin(event)" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input type="text" id="newAdminUser" required placeholder="اسم مستخدم الستاف (إنجليزي)" class="inp-d" />
-                  <input type="text" id="newAdminPass" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="PIN مؤقت من 6 أرقام" class="inp-d tracking-[0.3em] text-center" />
+                  <input type="text" id="newAdminPass" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="PIN مؤقت من 4 أرقام" class="inp-d tracking-[0.3em] text-center" />
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs bg-zahya-charcoal/80 p-3.5 rounded-2xl border border-zahya-rose/20">
                   <label class="flex items-center gap-2"><input type="checkbox" class="perm-cb accent-zahya-rose" value="orders" checked /> الأوردرات</label>
@@ -1819,105 +1837,73 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     }
 
     function animateStaffPinInput(input) {
-      const visual = document.getElementById('staffPinVisual');
-      const hint = document.getElementById('staffPinHint');
-      if (!visual || !hint) return;
-      const isPin = /^[0-9]{1,6}$/.test(input.value);
-      visual.classList.toggle('hidden', !isPin);
-      hint.classList.toggle('hidden', !isPin);
-      visual.classList.toggle('pin-complete', /^[0-9]{6}$/.test(input.value));
-      visual.querySelectorAll('.staff-pin-slot').forEach((slot, index) => {
-        if (index < input.value.length) slot.classList.add('filled');
-        else slot.classList.remove('filled');
-      });
+      const visual=document.getElementById('staffPinVisual'),hint=document.getElementById('staffPinHint');
+      if(!visual||!hint)return;
+      const isPin=/^[0-9]{0,4}$/.test(input.value);
+      visual.classList.toggle('hidden',!isPin);hint.classList.toggle('hidden',!isPin);
+      visual.classList.toggle('pin-complete',/^[0-9]{4}$/.test(input.value));
+      visual.querySelectorAll('.staff-pin-slot').forEach((slot,index)=>slot.classList.toggle('filled',index<input.value.length));
     }
-
+    function staffVaultKey(key){
+      const input=document.getElementById('staffPasswordInput');if(!input)return;
+      if(key==='clear')input.value='';else if(key==='back')input.value=input.value.slice(0,-1);else if(/^[0-9]$/.test(key)&&input.value.length<4)input.value+=key;
+      animateStaffPinInput(input);input.focus();
+    }
     async function staffPasswordLogin(e) {
       e.preventDefault();
-      const rawIdentifier = document.getElementById('staffUsernameInput').value.trim();
-      const email = rawIdentifier.includes('@') ? rawIdentifier.toLowerCase() : staffAuthEmail(rawIdentifier);
-      const password = document.getElementById('staffPasswordInput').value;
-      const btn = document.getElementById('staffPasswordLoginButton');
-      if (!email || !password || btn.disabled) return;
-      btn.disabled = true;
-      const originalText = btn.textContent;
-      btn.textContent = 'جارٍ التحقق...';
-      try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error || !data?.user) throw new Error('الإيميل أو كلمة المرور غير صحيحة.');
-        if (email === 'medoatlm83@gmail.com') {
-          const { data: isOwner, error: ownerError } = await supabaseClient.rpc('is_admin');
-          if (ownerError || isOwner !== true) {
-            await supabaseClient.auth.signOut();
-            throw new Error('هذا الحساب غير مسجل كمالك.');
+      const rawIdentifier=document.getElementById('staffUsernameInput').value.trim(),credential=document.getElementById('staffPasswordInput').value;
+      const email=rawIdentifier.includes('@')?rawIdentifier.toLowerCase():staffAuthEmail(rawIdentifier),btn=document.getElementById('staffPasswordLoginButton');
+      if(!email||!credential||btn.disabled)return;
+      btn.disabled=true;const originalText=btn.textContent;btn.textContent='جاري فتح الخزنة...';
+      try{
+        let user=null;
+        if(rawIdentifier.includes('@')){
+          const {data,error}=await supabaseClient.auth.signInWithPassword({email,password:credential});
+          if(error||!data?.user)throw new Error('بيانات دخول المالك غير صحيحة.');
+          user=data.user;const {data:isOwner,error:ownerError}=await supabaseClient.rpc('is_admin');
+          if(ownerError||isOwner!==true){await supabaseClient.auth.signOut();throw new Error('هذا الحساب غير مسجل كمالك.');}
+          state.currentAdmin=(state.admins||[]).find(a=>a.role==='owner')||{username:email,role:'owner',permissions:['orders','products','promos','messaging','branding','social','staff','audit']};
+          await loadSharedProducts();await loadSharedOrders();recordAdminAction('تسجيل دخول المالك','تم تسجيل الدخول باستخدام إيميل المالك.');
+        }else{
+          if(!/^[0-9]{4}$/.test(credential)){
+            const {data,error}=await supabaseClient.auth.signInWithPassword({email,password:credential});
+            if(error||!data?.user)throw new Error('أدخل PIN من 4 أرقام. الحسابات القديمة تقدر تستخدم كلمة مرورها الحالية.');
+            user=data.user;
+          }else{
+            const {data:pinResult,error:pinError}=await supabaseClient.functions.invoke('staff-pin-auth',{body:{action:'login',username:rawIdentifier,pin:credential}});
+            if(pinError||pinResult?.error)throw new Error(pinResult?.error||pinError?.message||'تعذر التحقق من PIN.');
+            if(pinResult?.legacy)throw new Error('الحساب ده قديم. اطلب من المالك يعمل له إعادة تعيين PIN من 4 أرقام.');
+            const {data:verified,error:verifyError}=await supabaseClient.auth.verifyOtp({token_hash:pinResult.token_hash,type:'magiclink'});
+            if(verifyError||!verified?.user)throw new Error('تعذر فتح جلسة آمنة. جرّب تاني.');
+            user=verified.user;
           }
-          state.currentAdmin = (state.admins || []).find(a => a.role === 'owner') || {
-            username: email, role: 'owner',
-            permissions: ['orders','products','promos','messaging','branding','social','staff','audit']
-          };
-          await loadSharedProducts();
-          await loadSharedOrders();
-          recordAdminAction('تسجيل دخول المالك', 'تم تسجيل الدخول باستخدام إيميل المالك.');
-        } else {
-          const { data: profile, error: profileError } = await supabaseClient
-            .from('staff_profiles').select('user_id, username, email, permissions, must_change_password, pin_login_enabled, active')
-            .eq('user_id', data.user.id).maybeSingle();
-          if (profileError || !profile || !profile.active) {
-            await supabaseClient.auth.signOut();
-            throw new Error('حساب الستاف غير مفعل أو غير مسجل في قاعدة البيانات.');
-          }
-          state.currentAdmin = {
-            id: profile.user_id, username: profile.username, email: profile.email,
-            role: 'staff', permissions: profile.permissions || [],
-            mustChangePassword: !!profile.must_change_password && !!profile.pin_login_enabled
-          };
-          recordAdminAction('تسجيل دخول الستاف', 'تم تسجيل الدخول بحساب موحد على Supabase.');
+          const {data:profile,error:profileError}=await supabaseClient.from('staff_profiles').select('user_id,username,email,permissions,must_change_password,pin_login_enabled,active').eq('user_id',user.id).maybeSingle();
+          if(profileError||!profile||!profile.active){await supabaseClient.auth.signOut();throw new Error('حساب الستاف غير مفعل أو غير مسجل.');}
+          state.currentAdmin={id:profile.user_id,username:profile.username,email:profile.email,role:'staff',permissions:profile.permissions||[],mustChangePassword:!!profile.must_change_password&&!!profile.pin_login_enabled};
+          recordAdminAction('تسجيل دخول الستاف','تم فتح الخزنة باستخدام PIN.');
         }
-        await loadSharedSiteData();
-        sessionStorage.setItem('zahya_logged_admin', state.currentAdmin.username);
-        sessionStorage.setItem('zahya_admin_login_at', String(Date.now()));
-        document.getElementById('staffPasswordInput').value = '';
-        showStaffDashboard();
-        if (state.currentAdmin.role === 'staff' && state.currentAdmin.mustChangePassword) {
-          document.getElementById('staffPasswordChangeModal').classList.remove('hidden');
-          document.getElementById('staffNewPassword').focus();
-        }
-      } catch (err) {
-        console.error('Admin password login failed:', err);
-        showToast(err.message || 'تعذر تسجيل الدخول. حاول مرة أخرى.', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
-      }
+        await loadSharedSiteData();sessionStorage.setItem('zahya_logged_admin',state.currentAdmin.username);sessionStorage.setItem('zahya_admin_login_at',String(Date.now()));
+        document.getElementById('staffPasswordInput').value='';animateStaffPinInput(document.getElementById('staffPasswordInput'));showStaffDashboard();
+        if(state.currentAdmin.role==='staff'&&state.currentAdmin.mustChangePassword){document.getElementById('staffPasswordChangeModal').classList.remove('hidden');document.getElementById('staffNewPassword').focus();}
+      }catch(err){console.error('Admin vault login failed:',err);showToast(err.message||'تعذر تسجيل الدخول.','error');}
+      finally{btn.disabled=false;btn.textContent=originalText;}
     }
 
     async function changeOwnStaffPassword(e) {
-      e.preventDefault();
-      const admin = state.currentAdmin;
-      if (!admin || admin.role !== 'staff') return;
-      const password = document.getElementById('staffNewPassword').value;
-      const confirmPassword = document.getElementById('staffConfirmPassword').value;
-      const btn = document.getElementById('staffChangePasswordButton');
-      if (password.length < 8) { showToast('كلمة المرور لازم تكون 8 أحرف على الأقل.', 'error'); return; }
-      if (password !== confirmPassword) { showToast('كلمتا المرور غير متطابقتين.', 'error'); return; }
-      btn.disabled = true;
-      try {
-        const { error: authError } = await supabaseClient.auth.updateUser({ password });
-        if (authError) throw authError;
-        const { data: completed, error: profileError } = await supabaseClient.rpc('complete_staff_password_change');
-        if (profileError || completed !== true) throw profileError || new Error('تعذر تحديث حالة تغيير كلمة المرور في قاعدة البيانات.');
-        admin.mustChangePassword = false;
-        document.getElementById('staffPasswordChangeModal').classList.add('hidden');
-        document.getElementById('staffNewPassword').value = '';
-        document.getElementById('staffConfirmPassword').value = '';
-        recordAdminAction('تغيير كلمة المرور لأول دخول', 'قام المستخدم بتعيين كلمة مرور جديدة في Supabase Auth.');
-        showToast('تم تغيير كلمة المرور وحفظها على الحساب المشترك.', 'success');
-      } catch (err) {
-        console.error('Staff password update failed:', err);
-        showToast(err.message || 'تعذر تغيير كلمة المرور.', 'error');
-      } finally {
-        btn.disabled = false;
-      }
+      e.preventDefault();const admin=state.currentAdmin;if(!admin||admin.role!=='staff')return;
+      const pin=document.getElementById('staffNewPassword').value,confirmPin=document.getElementById('staffConfirmPassword').value,btn=document.getElementById('staffChangePasswordButton');
+      if(!/^[0-9]{4}$/.test(pin)){showToast('الـ PIN لازم يكون 4 أرقام بالضبط.','error');return;}
+      if(pin!==confirmPin){showToast('الـ PIN وتأكيده مش متطابقين.','error');return;}
+      btn.disabled=true;
+      try{
+        const {data,error}=await supabaseClient.functions.invoke('staff-pin-auth',{body:{action:'change_pin',new_pin:pin}});
+        if(error||data?.error)throw new Error(data?.error||error?.message||'تعذر حفظ PIN الجديد.');
+        admin.mustChangePassword=false;document.getElementById('staffPasswordChangeModal').classList.add('hidden');
+        document.getElementById('staffNewPassword').value='';document.getElementById('staffConfirmPassword').value='';
+        recordAdminAction('تغيير PIN لأول دخول','تم استبدال PIN المؤقت برمز شخصي من 4 أرقام.');
+        showToast('تم تثبيت PIN الشخصي. هتستخدمه في كل مرة تفتح فيها الخزنة.','success');
+      }catch(err){console.error('Staff PIN update failed:',err);showToast(err.message||'تعذر تغيير PIN.','error');}
+      finally{btn.disabled=false;}
     }
     async function playStaffPuzzleSuccess() {
       const box=document.getElementById('staffPuzzleSuccess'),pieces=document.getElementById('staffPuzzlePieces'),label=document.getElementById('staffPuzzleSuccessText');
@@ -2441,7 +2427,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         showToast('تعذر تحميل كل المستخدمين. راجعي صلاحيات قراءة بيانات العملاء.', 'error'); return;
       }
       const rows = [
-        ...(staffResult.data || []).map(u => ({name:u.username,email:u.email,phone:'—',role:'موظف',status:u.active?'نشط':'موقوف',created:u.created_at,extra:u.must_change_password?'يحتاج تغيير كلمة المرور':'كلمة المرور محدثة'})),
+        ...(staffResult.data || []).map(u => ({name:u.username,email:u.email,phone:'—',role:'موظف',status:u.active?'نشط':'موقوف',created:u.created_at,extra:u.must_change_password?'يحتاج إعادة تعيين PIN':'PIN الشخصي مفعل'})),
         ...(customerResult.data || []).map(u => ({name:u.full_name,email:u.email,phone:u.phone,role:'عميل',status:'مسجل',created:u.created_at,extra:'—'}))
       ];
       const safe = v => String(v ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2467,7 +2453,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       const username = document.getElementById('newAdminUser').value.trim();
       const pin = document.getElementById('newAdminPass').value.trim();
       const permissions = Array.from(document.querySelectorAll('.perm-cb:checked')).map(cb => cb.value);
-      if (!username || !staffAuthEmail(username) || !/^[0-9]{6}$/.test(pin)) { showToast('اكتب اسم مستخدم إنجليزي وPIN مؤقت مكوّن من 6 أرقام بالضبط.', 'error'); return; }
+      if (!username || !staffAuthEmail(username) || !/^[0-9]{4}$/.test(pin)) { showToast('اكتب اسم مستخدم إنجليزي وPIN مؤقت مكوّن من 4 أرقام بالضبط.', 'error'); return; }
       const { data, error } = await supabaseClient.functions.invoke('staff-admin', {
         body: { action: 'create', username, pin, permissions }
       });
@@ -2475,7 +2461,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       recordAdminAction('إنشاء حساب ستاف مشترك', `إضافة "${username}" بصلاحيات: ${permissions.join(', ')}`);
       await loadStaffAccounts();
       e.target.reset();
-      showToast(`تم إنشاء حساب ${username}. سلّم الموظف الـ PIN المؤقت اللي حددته؛ وهيختار كلمة مروره بنفسه أول مرة.`, 'success');
+      showToast(`تم إنشاء حساب ${username}. سلّم الموظف الـ PIN المؤقت المكوّن من 4 أرقام؛ وهيختار PIN شخصي أول مرة.`, 'success');
     }
     function renderStaffAccountsList() {
       const list = document.getElementById('staffAccountsList'); if (!list) return;
@@ -2496,13 +2482,13 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     });
     async function changeAdminPassword(userId, username) {
       if (!requireAdmin('staff') || state.currentAdmin.role !== 'owner') return;
-      const np = prompt(`PIN مؤقت جديد للمستخدم "${username}" (6 أرقام بالضبط):`);
-      if (!np || !/^[0-9]{6}$/.test(np)) { if (np !== null) showToast('الـ PIN لازم يكون 6 أرقام بالضبط.', 'error'); return; }
+      const np = prompt(`PIN مؤقت جديد للمستخدم "${username}" (4 أرقام بالضبط):`);
+      if (!np || !/^[0-9]{6}$/.test(np)) { if (np !== null) showToast('الـ PIN لازم يكون 4 أرقام بالضبط.', 'error'); return; }
       const { data, error } = await supabaseClient.functions.invoke('staff-admin', {
         body: { action: 'reset_password', user_id: userId, pin: np }
       });
       if (error || data?.error) { showToast(data?.error || error?.message || 'فشل إعادة تعيين كلمة المرور.', 'error'); return; }
-      recordAdminAction('إعادة تعيين كلمة مرور ستاف', `إعادة تعيين كلمة مرور "${username}" وإجباره على تغييرها عند الدخول.`);
+      recordAdminAction('إعادة تعيين PIN ستاف', `إعادة تعيين كلمة مرور "${username}" وإجباره على تغييرها عند الدخول.`);
       await loadStaffAccounts();
       showToast('تم تعيين PIN مؤقت جديد، وسيُطلب من الموظف تغييره عند الدخول.', 'success');
     }
