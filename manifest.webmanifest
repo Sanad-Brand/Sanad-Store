@@ -1,0 +1,21 @@
+{
+  "name": "زاهية | ZAHYA",
+  "short_name": "زاهية",
+  "description": "متجر زاهية للأزياء والعبايات والفساتين",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF3EC",
+  "theme_color": "#231C1A",
+  "icons": [
+    {
+      "src": "./icons/zahya-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
