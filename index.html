@@ -2483,14 +2483,14 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     async function changeAdminPassword(userId, username) {
       if (!requireAdmin('staff') || state.currentAdmin.role !== 'owner') return;
       const np = prompt(`PIN مؤقت جديد للمستخدم "${username}" (4 أرقام بالضبط):`);
-      if (!np || !/^[0-9]{6}$/.test(np)) { if (np !== null) showToast('الـ PIN لازم يكون 4 أرقام بالضبط.', 'error'); return; }
+      if (!np || !/^[0-9]{4}$/.test(np)) { if (np !== null) showToast('الـ PIN لازم يكون 4 أرقام بالضبط.', 'error'); return; }
       const { data, error } = await supabaseClient.functions.invoke('staff-admin', {
         body: { action: 'reset_password', user_id: userId, pin: np }
       });
-      if (error || data?.error) { showToast(data?.error || error?.message || 'فشل إعادة تعيين كلمة المرور.', 'error'); return; }
-      recordAdminAction('إعادة تعيين PIN ستاف', `إعادة تعيين كلمة مرور "${username}" وإجباره على تغييرها عند الدخول.`);
+      if (error || data?.error) { showToast(data?.error || error?.message || 'فشل إعادة تعيين PIN.', 'error'); return; }
+      recordAdminAction('إعادة تعيين PIN ستاف', `إعادة تعيين PIN للمستخدم "${username}" وإجباره على تغييره عند الدخول.`);
       await loadStaffAccounts();
-      showToast('تم تعيين PIN مؤقت جديد، وسيُطلب من الموظف تغييره عند الدخول.', 'success');
+      showToast('تم تعيين PIN مؤقت جديد من 4 أرقام، وسيُطلب من الموظف تغييره عند الدخول.', 'success');
     }
     async function deleteSubAdmin(userId, username) {
       if (!requireAdmin('staff') || state.currentAdmin.role !== 'owner') return;
