@@ -778,8 +778,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
 
     /* =====================================================================
        2. الحالة العامة والتخزين
-       تنبيه: التخزين هنا localStorage (داخل متصفح كل مستخدم). لنشر حقيقي
-       متعدد المستخدمين لازم Backend (Firebase / Supabase).
+       المنتجات والطلبات وحالة الموقع المشتركة وإعدادات الإدارة مصدرها Supabase.
+       localStorage يحتفظ مؤقتاً بحالة المتصفح مثل السلة وبيانات حساب العميل القديمة.
     ===================================================================== */
     const STORAGE_KEY = 'zahya_erp_state_v4';
     const DEFAULT_STATE = {
@@ -1635,7 +1635,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         'نجمع بياناتك (الاسم، الهاتف، البريد، تاريخ الميلاد، العنوان) فقط لإتمام الطلبات وتحسين الخدمة.',
         'لا نبيع بياناتك لأي طرف ثالث، ونشاركها فقط مع شركات الشحن بالقدر اللازم للتوصيل.',
         'يحق لكِ طلب الاطلاع على بياناتك أو تعديلها أو حذفها في أي وقت عبر التواصل معنا، وفقاً لقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020.',
-        'نستخدم التخزين المحلي في متصفحك لحفظ الحقيبة والحساب.',
+        'نستخدم Supabase لحفظ بيانات المتجر والطلبات والإعدادات المشتركة، وقد يحتفظ متصفحك مؤقتاً بالحقيبة وبيانات حساب العميل لتسهيل الاستخدام.',
         '[أضيفي بيانات المسؤول عن البيانات وبريد التواصل قبل الإطلاق]' ] },
       terms: { t: 'الشروط والأحكام', b: [
         'الأسعار بالجنيه المصري، وقد تتغير دون إشعار مسبق، ويُعتمد السعر وقت تأكيد الطلب.',
@@ -2296,9 +2296,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     // القراءة عامة للمنتجات المنشورة فقط؛ الكتابة الإدارية تحتاج مصادقة آمنة على الخادم.
     async function loadSharedOrders() {
       if (!state.currentAdmin) return false;
-      const { data, error } = await supabaseClient.from('orders').select('order_code, data, status').order('created_at', { ascending: false });
+      const { data, error } = await supabaseClient.from('orders').select('order_code, data, status, created_at').order('created_at', { ascending: false });
       if (error) { console.error('Supabase orders load failed:', error); showToast('تعذر تحميل الطلبات المشتركة.', 'error'); return false; }
       state.orders = (data || []).map(row => ({ ...(row.data || {}), id: row.order_code, status: row.status || row.data?.status })).filter(o => o.id);
+      const today = new Date().toDateString();
+      state.analytics = { ...(state.analytics || {}), dateKey: today,
+        orders: (data || []).filter(row => row.created_at && new Date(row.created_at).toDateString() === today).length };
       renderAdminOrdersList(); updateAnalyticsUI(); return true;
     }
 
