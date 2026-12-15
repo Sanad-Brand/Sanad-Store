@@ -304,7 +304,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         <div class="text-center mb-5">
           <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-zahya-beige to-zahya-roseLight border border-zahya-rose flex items-center justify-center mb-3 shadow-md"><i class="fa-solid fa-user-check text-2xl text-zahya-roseDark"></i></div>
           <h2 class="font-amiri text-3xl font-bold">بوابة حسابات عملاء زَاهِيَة</h2>
-          <p class="text-xs text-zahya-charcoal/70 mt-1">سجلي الدخول لحسابك السابق أو أنشئي حساباً جديداً</p>
+          <p class="text-xs text-zahya-charcoal/70 mt-1">سجلي الدخول أو أنشئي حساباً جديداً. الحسابات القديمة تنتقل تلقائياً عند أول دخول ناجح من نفس الجهاز.</p>
         </div>
         <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-zahya-beige/80 border border-zahya-rose/40 mb-5">
           <button type="button" onclick="switchCustomerAuthMode('login')" id="authModeBtn-login" class="py-2.5 rounded-xl text-xs font-bold bg-zahya-charcoal text-white shadow-sm transition-all"><i class="fa-solid fa-right-to-bracket ml-1"></i> تسجيل الدخول</button>
@@ -312,8 +312,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         </div>
 
         <form id="customerSignInForm" onsubmit="loginExistingCustomer(event)" class="space-y-4">
-          <div><label class="lbl" for="custLoginIdentifier">البريد الإلكتروني أو رقم الهاتف *</label>
-            <input type="text" id="custLoginIdentifier" required autocomplete="username" placeholder="الإيميل أو رقم الموبايل المسجل به" class="inp" /></div>
+          <div><label class="lbl" for="custLoginIdentifier">البريد الإلكتروني المسجل بالحساب (أو رقم الهاتف للحسابات القديمة على نفس الجهاز) *</label>
+            <input type="text" id="custLoginIdentifier" required autocomplete="username" placeholder="البريد الإلكتروني المسجل بحسابك" class="inp" /></div>
           <div><label class="lbl" for="custLoginPassword">كلمة المرور *</label>
             <input type="password" id="custLoginPassword" required autocomplete="current-password" class="inp" /></div>
           <button type="submit" class="btn-zahya w-full py-3.5 rounded-2xl bg-zahya-charcoal text-white font-bold text-sm shadow-lg">دخول لحسابي واسترجاع فواتيري</button>
