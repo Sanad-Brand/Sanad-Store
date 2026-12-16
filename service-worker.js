@@ -1,4 +1,4 @@
-const CACHE_NAME = "zahya-shell-v1";
+const CACHE_NAME = "zahya-shell-v2";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/zahya-app.svg"];
 
 self.addEventListener("install", event => {
