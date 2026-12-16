@@ -2872,6 +2872,107 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       } catch (err) { console.error('Initialization error:', err); }
     });
   </script>
+
+  <style id="zahya-notifications-style">
+    #zahyaNotifBell{position:fixed;left:18px;bottom:20px;z-index:99990;width:54px;height:54px;border-radius:50%;border:1px solid #c6a15b;background:#231c1a;color:#f5dfb0;box-shadow:0 8px 28px #0005;font-size:20px}
+    #zahyaNotifBadge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#b95750;color:#fff;font:700 11px Cairo;display:none;align-items:center;justify-content:center}
+    #zahyaNotifPanel{position:fixed;left:16px;bottom:84px;z-index:99991;width:min(390px,calc(100vw - 32px));max-height:min(75vh,650px);overflow:auto;border:1px solid #c6a15b88;border-radius:20px;background:#231c1a;color:#f7eee1;box-shadow:0 20px 70px #0009;display:none}
+    #zahyaNotifPanel.open{display:block}
+    #zahyaNotifPanel input,#zahyaNotifPanel textarea,#zahyaNotifPanel select{width:100%;background:#171211;color:#fff;border:1px solid #806748;border-radius:10px;padding:9px;font:13px Cairo}
+    #zahyaNotifPanel button{cursor:pointer}
+    .zahya-notif-item{padding:12px;border-bottom:1px solid #ffffff16}
+    .zahya-notif-item:last-child{border:0}
+    @media(prefers-reduced-motion:no-preference){#zahyaNotifPanel.open{animation:vaultOpen .2s ease-out}}
+  </style>
+
+
+  <script id="zahya-notifications-runtime">
+  (() => {
+    const escN = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let notifChannel = null;
+    let notifRows = [];
+    let notifReady = false;
+    function notifToast(msg, type='success') {
+      if (typeof window.showToast === 'function') window.showToast(msg, type);
+      else console.log('[ZAHYA notification]', msg);
+    }
+    function buildNotifUI() {
+      if (document.getElementById('zahyaNotifBell')) return;
+      const bell = document.createElement('button');
+      bell.id='zahyaNotifBell'; bell.type='button'; bell.setAttribute('aria-label','مركز الإشعارات');
+      bell.innerHTML='<i class="fa-regular fa-bell"></i><span id="zahyaNotifBadge"></span>';
+      const panel=document.createElement('section'); panel.id='zahyaNotifPanel'; panel.dir='rtl';
+      panel.innerHTML=`
+        <div style="position:sticky;top:0;background:#231c1a;padding:14px 16px;border-bottom:1px solid #c6a15b55;display:flex;align-items:center;justify-content:space-between">
+          <strong style="color:#e5c98d">إشعارات زاهية</strong>
+          <button id="zahyaNotifClose" style="color:#e5c98d;font-size:22px" aria-label="إغلاق">×</button>
+        </div>
+        <div id="zahyaNotifList"><p style="padding:18px;text-align:center;color:#c9b8ad">جاري تحميل الإشعارات...</p></div>
+        <div id="zahyaNotifAdmin" style="display:none;padding:14px;border-top:1px solid #c6a15b55">
+          <strong style="display:block;margin-bottom:10px;color:#e5c98d">إرسال إشعار من الإدارة</strong>
+          <form id="zahyaNotifForm" style="display:grid;gap:9px">
+            <input id="zahyaNotifTitle" maxlength="90" required placeholder="عنوان الإشعار">
+            <textarea id="zahyaNotifMessage" maxlength="500" required rows="3" placeholder="اكتب رسالة الإشعار"></textarea>
+            <select id="zahyaNotifAudience"><option value="customers">العملاء</option><option value="staff">الاستاف</option><option value="all">الكل</option></select>
+            <button type="submit" style="border-radius:10px;background:#c6a15b;color:#231c1a;padding:10px;font-weight:800">إرسال الإشعار</button>
+          </form>
+        </div>`;
+      document.body.append(bell,panel);
+      bell.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open')) loadNotifRows();});
+      panel.querySelector('#zahyaNotifClose').addEventListener('click',()=>panel.classList.remove('open'));
+      panel.querySelector('#zahyaNotifForm').addEventListener('submit',sendAdminNotif);
+    }
+    function renderNotifRows() {
+      const list=document.getElementById('zahyaNotifList'); if(!list)return;
+      if(!notifRows.length){list.innerHTML='<p style="padding:20px;text-align:center;color:#c9b8ad">مفيش إشعارات جديدة حاليًا.</p>';return;}
+      list.innerHTML=notifRows.map(n=>`<article class="zahya-notif-item"><div style="font-weight:800;color:#f0d9a7">${escN(n.title)}</div><p style="margin:4px 0;color:#eee2d5;font-size:13px;line-height:1.7">${escN(n.message)}</p><small style="color:#aa9b8c">${new Date(n.created_at).toLocaleString('ar-EG')}</small></article>`).join('');
+    }
+    function updateNotifBadge() {
+      const badge=document.getElementById('zahyaNotifBadge'); if(!badge)return;
+      const count=notifRows.length;
+      badge.textContent=count>99?'99+':String(count);badge.style.display=count?'flex':'none';
+    }
+    async function loadNotifRows() {
+      if(!window.supabaseClient)return;
+      const {data,error}=await supabaseClient.from('notifications').select('id,title,message,audience,source,created_at').order('created_at',{ascending:false}).limit(30);
+      if(error){console.warn('Notifications load:',error.message);const l=document.getElementById('zahyaNotifList');if(l)l.innerHTML='<p style="padding:18px;color:#e7aaa0">تعذر تحميل الإشعارات حاليًا.</p>';return;}
+      notifRows=data||[];renderNotifRows();updateNotifBadge();
+    }
+    async function sendAdminNotif(e) {
+      e.preventDefault();
+      if(!window.state?.currentAdmin){notifToast('الإرسال متاح للإدارة فقط.','error');return;}
+      const {data:{session}}=await supabaseClient.auth.getSession();
+      if(!session?.user){notifToast('جلسة الإدارة انتهت. سجّل الدخول من جديد.','error');return;}
+      const title=document.getElementById('zahyaNotifTitle').value.trim();
+      const message=document.getElementById('zahyaNotifMessage').value.trim();
+      const audience=document.getElementById('zahyaNotifAudience').value;
+      if(!title||!message)return;
+      const {error}=await supabaseClient.from('notifications').insert({title,message,audience,source:'admin',created_by:session.user.id});
+      if(error){console.error(error);notifToast('فشل إرسال الإشعار: '+error.message,'error');return;}
+      document.getElementById('zahyaNotifForm').reset();
+      notifToast('تم نشر الإشعار بنجاح للأجهزة المتصلة.','success');
+      await loadNotifRows();
+    }
+    async function initZahyaNotifications() {
+      if(notifReady||!window.supabaseClient)return;notifReady=true;buildNotifUI();
+      const adminBox=document.getElementById('zahyaNotifAdmin');
+      if(adminBox&&window.state?.currentAdmin)adminBox.style.display='block';
+      await loadNotifRows();
+      notifChannel=supabaseClient.channel('zahya-notifications-live')
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications'},payload=>{
+          const n=payload.new;
+          if(n.audience==='staff'&&!window.state?.currentAdmin)return;
+          if(!notifRows.some(x=>x.id===n.id)){notifRows.unshift(n);notifRows=notifRows.slice(0,30);}
+          renderNotifRows();updateNotifBadge();
+          notifToast(n.title||'إشعار جديد','success');
+        }).subscribe();
+    }
+    window.initZahyaNotifications=initZahyaNotifications;
+    document.addEventListener('DOMContentLoaded',()=>setTimeout(initZahyaNotifications,1200));
+    window.addEventListener('zahya:admin-ready',()=>{const a=document.getElementById('zahyaNotifAdmin');if(a&&window.state?.currentAdmin)a.style.display='block';});
+  })();
+  </script>
+
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
