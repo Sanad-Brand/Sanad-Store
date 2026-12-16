@@ -2918,7 +2918,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           </form>
         </div>`;
       document.body.append(bell,panel);
-      bell.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open')) loadNotifRows();});
+      bell.addEventListener('click',()=>{panel.classList.toggle('open');const ab=document.getElementById('zahyaNotifAdmin');if(ab && typeof state!=='undefined' && state.currentAdmin)ab.style.display='block';if(panel.classList.contains('open')) loadNotifRows();});
       panel.querySelector('#zahyaNotifClose').addEventListener('click',()=>panel.classList.remove('open'));
       panel.querySelector('#zahyaNotifForm').addEventListener('submit',sendAdminNotif);
     }
@@ -2933,7 +2933,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       badge.textContent=count>99?'99+':String(count);badge.style.display=count?'flex':'none';
     }
     async function loadNotifRows() {
-      if(!window.supabaseClient)return;
+      if(typeof supabaseClient==='undefined')return;
       const {data,error}=await supabaseClient.from('notifications').select('id,title,message,audience,source,created_at').order('created_at',{ascending:false}).limit(30);
       if(error){console.warn('Notifications load:',error.message);const l=document.getElementById('zahyaNotifList');if(l)l.innerHTML='<p style="padding:18px;color:#e7aaa0">تعذر تحميل الإشعارات حاليًا.</p>';return;}
       notifRows=data||[];renderNotifRows();updateNotifBadge();
@@ -2954,7 +2954,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       await loadNotifRows();
     }
     async function initZahyaNotifications() {
-      if(notifReady||!window.supabaseClient)return;notifReady=true;buildNotifUI();
+      if(notifReady||typeof supabaseClient==='undefined')return;notifReady=true;buildNotifUI();
       const adminBox=document.getElementById('zahyaNotifAdmin');
       if(adminBox && (typeof state !== 'undefined' && state.currentAdmin))adminBox.style.display='block';
       await loadNotifRows();
