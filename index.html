@@ -2940,7 +2940,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     }
     async function sendAdminNotif(e) {
       e.preventDefault();
-      if(!window.state?.currentAdmin){notifToast('الإرسال متاح للإدارة فقط.','error');return;}
+      if(!(typeof state !== 'undefined' && state.currentAdmin)){notifToast('الإرسال متاح للإدارة فقط.','error');return;}
       const {data:{session}}=await supabaseClient.auth.getSession();
       if(!session?.user){notifToast('جلسة الإدارة انتهت. سجّل الدخول من جديد.','error');return;}
       const title=document.getElementById('zahyaNotifTitle').value.trim();
@@ -2956,12 +2956,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     async function initZahyaNotifications() {
       if(notifReady||!window.supabaseClient)return;notifReady=true;buildNotifUI();
       const adminBox=document.getElementById('zahyaNotifAdmin');
-      if(adminBox&&window.state?.currentAdmin)adminBox.style.display='block';
+      if(adminBox && (typeof state !== 'undefined' && state.currentAdmin))adminBox.style.display='block';
       await loadNotifRows();
       notifChannel=supabaseClient.channel('zahya-notifications-live')
         .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications'},payload=>{
           const n=payload.new;
-          if(n.audience==='staff'&&!window.state?.currentAdmin)return;
+          if(n.audience==='staff'&&!(typeof state !== 'undefined' && state.currentAdmin))return;
           if(!notifRows.some(x=>x.id===n.id)){notifRows.unshift(n);notifRows=notifRows.slice(0,30);}
           renderNotifRows();updateNotifBadge();
           notifToast(n.title||'إشعار جديد','success');
@@ -2969,7 +2969,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     }
     window.initZahyaNotifications=initZahyaNotifications;
     document.addEventListener('DOMContentLoaded',()=>setTimeout(initZahyaNotifications,1200));
-    window.addEventListener('zahya:admin-ready',()=>{const a=document.getElementById('zahyaNotifAdmin');if(a&&window.state?.currentAdmin)a.style.display='block';});
+    window.addEventListener('zahya:admin-ready',()=>{const a=document.getElementById('zahyaNotifAdmin');if(a && (typeof state !== 'undefined' && state.currentAdmin))a.style.display='block';});
   })();
   </script>
 
