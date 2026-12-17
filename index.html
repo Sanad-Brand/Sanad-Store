@@ -263,47 +263,58 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       .no-print { display:none !important; }
     }
 
-    /* ZAHYA auth refresh — inspired by the supplied reference */
-    #customerAccountModal{background:radial-gradient(ellipse at 50% 12%,rgba(69,104,121,.28),transparent 42%),rgba(5,13,23,.88)!important}
-    #customerAccountModal>div{color:#edf5f7!important;background:linear-gradient(150deg,rgba(19,39,53,.98),rgba(9,20,31,.99) 68%,rgba(17,34,45,.98))!important;border:1px solid rgba(165,205,218,.28)!important;border-radius:30px!important;box-shadow:0 28px 90px #0009,inset 0 1px #ffffff18!important}
-    #customerLoginSection{max-width:540px!important;padding:clamp(22px,5vw,42px)!important}
-    #customerLoginSection>div:first-child{margin-bottom:26px!important}
-    #customerLoginSection>div:first-child>div:first-child{width:88px!important;height:88px!important;border-radius:26px!important;background:linear-gradient(145deg,#254b60,#142d40)!important;border:1px solid #9dc6d455!important;box-shadow:0 14px 38px #0005!important}
+    /* ZAHYA auth screens — faithful layout recreation of the supplied TUCK reference */
+    @keyframes zahyaAuthFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @keyframes zahyaAuthGlow{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}
+    @keyframes zahyaAuthBlink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+    #customerAccountModal,#staffPortalOverlay{background:#080b1b!important}
+    #customerAccountModal{padding:16px!important}
+    #customerAccountModal:before,#staffLoginView:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 78%,rgba(24,87,180,.27),transparent 30%),radial-gradient(ellipse at 82% 84%,rgba(171,65,38,.24),transparent 29%),radial-gradient(ellipse at 50% 25%,rgba(48,77,150,.17),transparent 38%);filter:blur(10px)}
+    #customerAccountModal>div{position:relative;width:min(100%,440px)!important;max-width:440px!important;max-height:calc(100svh - 32px);overflow-y:auto;color:#f5f5fb!important;background:linear-gradient(155deg,rgba(20,24,48,.96),rgba(11,14,31,.985) 65%,rgba(17,19,39,.98))!important;border:1px solid rgba(155,177,220,.16)!important;border-radius:23px!important;box-shadow:0 28px 90px #000a,inset 0 1px #ffffff12!important;backdrop-filter:blur(20px)}
+    #customerLoginSection{max-width:410px!important;padding:26px 25px 22px!important}
+    #customerLoginSection>div:first-child{margin:0 auto 20px!important}
+    #customerLoginSection>div:first-child>div:first-child{position:relative;width:108px!important;height:75px!important;margin:0 auto 18px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible}
     #customerLoginSection>div:first-child>div:first-child i{display:none}
-    #customerLoginSection>div:first-child>div:first-child:after{content:"🐌";font-size:43px;filter:drop-shadow(0 7px 8px #0006);animation:authSnailFloat 3.4s ease-in-out infinite}
-    #customerLoginSection h2{font-family:Cairo,sans-serif!important;font-size:clamp(23px,5vw,30px)!important;color:#f2f7f8!important}
-    #customerLoginSection>div:first-child p{color:#a9c0ca!important;line-height:1.9}
-    #customerLoginSection .grid.grid-cols-2{background:#0b1c29!important;border:1px solid #b5d2df30!important;border-radius:16px!important;padding:5px!important}
-    #customerLoginSection .grid.grid-cols-2 button{border-radius:12px!important;color:#b8cbd2!important}
-    #customerLoginSection .grid.grid-cols-2 button.bg-zahya-charcoal{background:linear-gradient(135deg,#426c80,#25485c)!important;color:#fff!important;box-shadow:0 5px 18px #0004!important}
-    #customerLoginSection .lbl{color:#c9dce2!important;font-size:12px!important}
-    #customerLoginSection .inp{background:rgba(4,14,23,.72)!important;border:1px solid rgba(151,192,207,.28)!important;border-radius:14px!important;color:#f3f8fa!important;min-height:49px!important;transition:border-color .2s,box-shadow .2s}
-    #customerLoginSection .inp::placeholder{color:#7894a1!important}
-    #customerLoginSection .inp:focus{border-color:#8bb9cb!important;box-shadow:0 0 0 3px #8bb9cb20!important;outline:none}
-    #customerLoginSection form button[type=submit]{background:linear-gradient(110deg,#6d9daf,#416f84)!important;color:#071722!important;border:1px solid #b9d8e2!important;border-radius:15px!important;box-shadow:0 10px 25px #0004!important;min-height:51px}
-    #customerLoginSection form button[type=submit]:hover{filter:brightness(1.08);transform:translateY(-1px)}
-    #customerLoginSection p.text-\[11px\]{color:#9fb5bf!important}
-    #customerLoginSection .underline{color:#b9dce8!important}
-    #customerAccountModal>div>button[aria-label="إغلاق"]{background:#183142!important;color:#dcebf0!important;border-color:#8bb9cb55!important}
-    #staffPortalOverlay{background:#07131f!important}
-    #staffLoginView{background:radial-gradient(ellipse at 50% 18%,rgba(76,123,145,.28),transparent 43%),linear-gradient(145deg,#07131f,#102635 52%,#07131f)!important}
-    #staffLoginView:before{background:radial-gradient(ellipse at 50% 45%,#6b9eb01c,transparent 55%),repeating-linear-gradient(120deg,transparent 0 90px,#ffffff05 91px 92px)!important}
-    #staffLoginView:after{opacity:.25}
-    #staffLoginView>div{max-width:540px!important;border:1px solid #a9d0df44!important;border-radius:30px!important;background:linear-gradient(150deg,rgba(19,39,53,.98),rgba(9,20,31,.99) 68%,rgba(17,34,45,.98))!important;box-shadow:0 28px 90px #0009,inset 0 1px #ffffff18!important}
+    #customerLoginSection>div:first-child>div:first-child:after{content:"";position:absolute;left:8px;right:5px;bottom:6px;height:48px;background:radial-gradient(circle at 71% 43%,#f5a27b 0 23%,#d66f55 24% 28%,#b94f42 29% 31%,transparent 32%),radial-gradient(ellipse at 42% 76%,#efbd8b 0 31%,transparent 32%),linear-gradient(90deg,transparent 0 15%,#eebc89 16% 83%,transparent 84%);border-radius:48% 55% 35% 28%;filter:drop-shadow(0 10px 13px #0008);animation:zahyaAuthFloat 3.5s ease-in-out infinite}
+    #customerLoginSection>div:first-child>div:first-child:before{content:"";position:absolute;z-index:2;left:29px;top:1px;width:33px;height:26px;border-left:2px solid #e8c7a4;border-right:2px solid #e8c7a4;border-radius:50%;background:radial-gradient(circle at 0 0,#fff 0 3px,#273047 4px 5px,transparent 6px),radial-gradient(circle at 100% 0,#fff 0 3px,#273047 4px 5px,transparent 6px);transform-origin:bottom;animation:zahyaAuthBlink 5s infinite}
+    #customerLoginSection h2{font-family:Cairo,sans-serif!important;font-size:0!important;line-height:1.1!important;color:#f8f8ff!important;margin:0 0 8px!important}
+    #customerLoginSection h2:before{content:"Welcome";font-size:clamp(32px,8vw,43px);font-weight:900;letter-spacing:-1.7px;display:block}
+    #customerLoginSection>div:first-child p{font-size:11px!important;color:#a9b0c8!important;line-height:1.7!important;margin-top:8px!important}
+    #customerLoginSection .grid.grid-cols-2{background:rgba(6,10,25,.72)!important;border:1px solid #9aa9d022!important;border-radius:12px!important;padding:4px!important;margin:0 0 18px!important}
+    #customerLoginSection .grid.grid-cols-2 button{border-radius:9px!important;color:#aeb5cc!important;font-size:11px!important;padding:9px 5px!important}
+    #customerLoginSection .grid.grid-cols-2 button.bg-zahya-charcoal{background:linear-gradient(110deg,#347bd1,#2857a8)!important;color:#fff!important;box-shadow:0 5px 18px #0005!important}
+    #customerLoginSection form{gap:12px!important}
+    #customerLoginSection .lbl{color:#aeb8d1!important;font-size:10px!important;margin:0 0 5px!important}
+    #customerLoginSection .inp{background:rgba(4,8,21,.7)!important;border:1px solid rgba(156,174,218,.17)!important;border-radius:10px!important;color:#f7f8ff!important;min-height:43px!important;padding:10px 12px!important;font-size:12px!important;box-shadow:inset 0 1px 5px #0003!important;transition:border-color .2s,box-shadow .2s}
+    #customerLoginSection .inp::placeholder{color:#727d9e!important}
+    #customerLoginSection .inp:focus{border-color:#4d91e9!important;box-shadow:0 0 0 3px #4d91e922!important;outline:none}
+    #customerLoginSection form button[type=submit]{background:linear-gradient(100deg,#2878dc,#2455ad)!important;color:#fff!important;border:1px solid #73a9f080!important;border-radius:10px!important;box-shadow:0 9px 22px #174d9b55!important;min-height:43px!important;font-size:12px!important;margin-top:3px}
+    #customerLoginSection form button[type=submit]:hover{filter:brightness(1.12);transform:translateY(-1px)}
+    #customerLoginSection p.text-\\[11px\\]{color:#9da8c2!important}
+    #customerLoginSection .underline{color:#8db8fa!important}
+    #customerAccountModal>div>button[aria-label="إغلاق"]{background:#19213b!important;color:#dce7ff!important;border-color:#91a7d533!important}
+    #staffPortalOverlay{background:#080b1b!important}
+    #staffLoginView{position:relative;isolation:isolate;min-height:100svh!important;padding:24px 16px!important;overflow:hidden;background:radial-gradient(ellipse at 18% 78%,rgba(24,87,180,.27),transparent 30%),radial-gradient(ellipse at 82% 84%,rgba(171,65,38,.24),transparent 29%),linear-gradient(145deg,#080b1b,#11162c 52%,#080b1b)!important}
+    #staffLoginView:before{z-index:-1}
+    #staffLoginView:after{display:none!important}
+    #staffLoginView>div{position:relative;max-width:440px!important;width:min(100%,440px)!important;padding:26px 25px 22px!important;border:1px solid rgba(155,177,220,.16)!important;border-radius:23px!important;background:linear-gradient(155deg,rgba(20,24,48,.96),rgba(11,14,31,.985) 65%,rgba(17,19,39,.98))!important;box-shadow:0 28px 90px #000a,inset 0 1px #ffffff12!important;backdrop-filter:blur(20px)}
     #staffLoginView .bank-vault-door{display:none!important}
-    #staffLoginView>div>.text-center:first-child{margin:0 auto 25px!important}
-    #staffLoginView>div>.text-center:first-child:before{content:"🐌";display:flex;align-items:center;justify-content:center;width:88px;height:88px;margin:0 auto 16px;border-radius:26px;background:linear-gradient(145deg,#254b60,#142d40);border:1px solid #9dc6d455;font-size:43px;filter:drop-shadow(0 7px 8px #0006);animation:authSnailFloat 3.4s ease-in-out infinite}
-    #staffLoginView>div>.text-center:first-child span{color:#9fc5d4!important;letter-spacing:.22em!important}
-    #staffLoginView>div>.text-center:first-child h2{font-family:Cairo,sans-serif!important;color:#f2f7f8!important;font-size:29px!important}
-    #staffLoginView>div>.text-center:first-child p{color:#a9c0ca!important}
-    #staffLoginView .lbl-d{color:#c9dce2!important}
-    #staffLoginView .inp-d{background:rgba(4,14,23,.72)!important;border:1px solid rgba(151,192,207,.28)!important;border-radius:14px!important;color:#f3f8fa!important;min-height:49px!important}
-    #staffLoginView .inp-d:focus{border-color:#8bb9cb!important;box-shadow:0 0 0 3px #8bb9cb20!important;outline:none}
-    #staffLoginView .vault-key{background:linear-gradient(145deg,#31586b,#142d3d)!important;border-color:#8bb9cb66!important;color:#eff8fa!important;border-radius:12px!important}
-    #staffCredentialModeToggle{color:#a9d1df!important}
-    #staffPasswordLoginButton{background:linear-gradient(110deg,#6d9daf,#416f84)!important;color:#071722!important;border:1px solid #b9d8e2!important;border-radius:15px!important;min-height:51px}
-    @keyframes authSnailFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
-    @media(max-width:480px){#customerAccountModal>div{border-radius:24px!important}#staffLoginView>div{padding:24px!important}}
+    #staffLoginView>div>.text-center:first-child{margin:0 auto 20px!important}
+    #staffLoginView>div>.text-center:first-child:before{content:"";display:block;width:108px;height:75px;margin:0 auto 18px;background:radial-gradient(circle at 71% 43%,#f5a27b 0 23%,#d66f55 24% 28%,#b94f42 29% 31%,transparent 32%),radial-gradient(ellipse at 42% 76%,#efbd8b 0 31%,transparent 32%),linear-gradient(90deg,transparent 0 15%,#eebc89 16% 83%,transparent 84%);border-radius:48% 55% 35% 28%;filter:drop-shadow(0 10px 13px #0008);animation:zahyaAuthFloat 3.5s ease-in-out infinite}
+    #staffLoginView>div>.text-center:first-child span{color:#8caee9!important;letter-spacing:.22em!important;font-size:9px!important}
+    #staffLoginView>div>.text-center:first-child h2{font-family:Cairo,sans-serif!important;color:#f8f8ff!important;font-size:0!important;line-height:1.1!important}
+    #staffLoginView>div>.text-center:first-child h2:before{content:"Welcome";font-size:clamp(32px,8vw,43px);font-weight:900;letter-spacing:-1.7px}
+    #staffLoginView>div>.text-center:first-child p{color:#a9b0c8!important;font-size:11px!important}
+    #staffLoginView .lbl-d{color:#aeb8d1!important;font-size:10px!important;margin-bottom:5px!important}
+    #staffLoginView .inp-d{background:rgba(4,8,21,.7)!important;border:1px solid rgba(156,174,218,.17)!important;border-radius:10px!important;color:#f7f8ff!important;min-height:43px!important;padding:10px 12px!important;font-size:12px!important;box-shadow:inset 0 1px 5px #0003!important}
+    #staffLoginView .inp-d:focus{border-color:#4d91e9!important;box-shadow:0 0 0 3px #4d91e922!important;outline:none}
+    #staffLoginView .vault-key{height:39px!important;background:rgba(27,42,75,.9)!important;border:1px solid #8099d033!important;color:#eff4ff!important;border-radius:9px!important;box-shadow:0 3px 8px #0004!important}
+    #staffCredentialModeToggle{color:#8db8fa!important}
+    #staffPasswordLoginButton{background:linear-gradient(100deg,#2878dc,#2455ad)!important;color:#fff!important;border:1px solid #73a9f080!important;border-radius:10px!important;min-height:43px!important;font-size:12px!important}
+    #staffLoginView>div>p.text-\\[10px\\]{color:#8995b3!important}
+    @media(max-width:480px){#customerAccountModal>div{border-radius:20px!important}#customerLoginSection{padding:24px 20px 20px!important}#staffLoginView>div{padding:24px 20px 20px!important}}
+    @media(prefers-reduced-motion:reduce){#customerLoginSection *,#staffLoginView *{animation:none!important;transition:none!important}}
+
 
   </style>
 </head>
