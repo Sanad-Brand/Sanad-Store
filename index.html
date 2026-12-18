@@ -2509,15 +2509,20 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
         }
         const email = (session.user.email || '').toLowerCase();
         const storedLoginAt = Number(sessionStorage.getItem('zahya_admin_login_at') || '0');
-        if (!storedLoginAt || !Number.isFinite(storedLoginAt) || Date.now() - storedLoginAt >= SESSION_TIMEOUT_MS) {
+        // OAuth customer sessions do not have an admin-login timestamp. Do not reject them here.
+        if (storedLoginAt && (!Number.isFinite(storedLoginAt) || Date.now() - storedLoginAt >= SESSION_TIMEOUT_MS)) {
           state.currentAdmin = null;
           sessionStorage.removeItem('zahya_logged_admin');
           sessionStorage.removeItem('zahya_admin_login_at');
           await supabaseClient.auth.signOut();
           return;
         }
-        sessionStorage.setItem('zahya_logged_admin', email);
         if (email === 'medoatlm83@gmail.com') {
+          if (!storedLoginAt) {
+            state.currentAdmin = null;
+            await supabaseClient.auth.signOut();
+            return;
+          }
           const { data: isOwner, error } = await supabaseClient.rpc('is_admin');
           if (error || isOwner !== true) {
             await supabaseClient.auth.signOut();
@@ -2533,6 +2538,11 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
             .select('user_id, username, email, permissions, must_change_password, pin_login_enabled, active')
             .eq('user_id', session.user.id).maybeSingle();
           if (!staffError && staffProfile?.active) {
+            if (!storedLoginAt) {
+              state.currentAdmin = null;
+              await supabaseClient.auth.signOut();
+              return;
+            }
             state.currentAdmin = {
               id: staffProfile.user_id, username: staffProfile.username, email: staffProfile.email,
               role: 'staff', permissions: staffProfile.permissions || [],
