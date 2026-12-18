@@ -1132,12 +1132,11 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
         } : JSON.parse(JSON.stringify(DEFAULT_STATE));
         // لا نعتبر بيانات العميل المحلية جلسة دخول؛ جلسات العملاء تُستعاد من Supabase Auth.
         base.customer = null;
-        // الجلسة تخزن اسم المستخدم فقط، والصلاحيات تُقرأ من القائمة (لا تُصدَّق من sessionStorage)
-        const uname = sessionStorage.getItem('zahya_logged_admin');
-        const loginAt = Number(sessionStorage.getItem('zahya_admin_login_at') || '0');
-        const valid = uname && loginAt && (Date.now() - loginAt < SESSION_TIMEOUT_MS);
-        base.currentAdmin = valid ? (base.admins.find(a => a.username === uname) || null) : null;
-        if (!base.currentAdmin) { sessionStorage.removeItem('zahya_logged_admin'); sessionStorage.removeItem('zahya_admin_login_at'); }
+        // لا تستعد صلاحيات الأدمن من localStorage/sessionStorage مطلقاً.
+        // الجلسة والصلاحيات تُستعاد لاحقاً حصرياً من Supabase Auth + admin_users/staff_profiles.
+        base.currentAdmin = null;
+        sessionStorage.removeItem('zahya_logged_admin');
+        // يظل login_at مؤقتاً لتدقيق مدة الجلسة بعد التحقق من جلسة Supabase فقط.
         return base;
       } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
     }
