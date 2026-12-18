@@ -320,6 +320,7 @@ public class MainActivity extends FragmentActivity {
                 });
             } catch (Exception ignored) {}
         }
+        @JavascriptInterface public boolean isStoreApp() { return !isControl; }
         @JavascriptInterface public void printInvoice() {
             runOnUiThread(() -> {
                 try {
