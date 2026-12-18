@@ -1,6 +1,16 @@
 package com.zahya.app;
 
 import android.app.Activity;
+import android.print.PrintManager;
+import android.print.PrintAttributes;
+import android.webkit.JavascriptInterface;
+import android.widget.PopupMenu;
+import android.content.SharedPreferences;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.fragment.app.FragmentActivity;
+import androidx.core.content.ContextCompat;
+import java.util.concurrent.Executor;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -26,7 +36,7 @@ import android.widget.TextView;
 import android.widget.ProgressBar;
 import androidx.core.view.WindowCompat;
 
-public class MainActivity extends Activity {
+public class MainActivity extends FragmentActivity {
     private static final int DARK = Color.rgb(23,18,17);
     private static final int GOLD = Color.rgb(198,161,91);
     private static final int CREAM = Color.rgb(250,243,236);
@@ -36,6 +46,10 @@ public class MainActivity extends Activity {
     private ConnectivityManager connectivity;
     private ConnectivityManager.NetworkCallback networkCallback;
     private boolean isControl;
+    private boolean biometricPromptShownThisLaunch = false;
+    private SharedPreferences appPrefs;
+    private static final String PREFS = "zahya_app_preferences";
+    private static final String BIOMETRIC_MODE = "staff_biometric_mode";
 
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + .5f); }
 
@@ -79,11 +93,19 @@ public class MainActivity extends Activity {
         refresh.setContentDescription("تحديث الصفحة");
         refresh.setOnClickListener(v -> { if(web != null) web.reload(); });
         toolbar.addView(refresh, new LinearLayout.LayoutParams(dp(42),dp(52)));
+        TextView settings = new TextView(this);
+        settings.setText("⚙");
+        settings.setTextColor(GOLD); settings.setTextSize(22); settings.setGravity(Gravity.CENTER);
+        settings.setContentDescription("إعدادات اللغة والمظهر");
+        settings.setOnClickListener(v -> showAppPreferencesMenu(v));
+        toolbar.addView(settings, new LinearLayout.LayoutParams(dp(42),dp(52)));
         root.addView(toolbar, new LinearLayout.LayoutParams(-1,dp(56)));
 
         FrameLayout webFrame = new FrameLayout(this);
         web = new WebView(this);
         web.setBackgroundColor(CREAM);
+        appPrefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        web.addJavascriptInterface(new ZahyaBridge(), "ZahyaNative");
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -104,6 +126,10 @@ public class MainActivity extends Activity {
                 dismissSplash();
                 if(isControl) view.evaluateJavascript("if(typeof checkStaffHashRoute==='function'){checkStaffHashRoute();}", null);
                 updateNetworkState();
+                if(isControl && !biometricPromptShownThisLaunch) {
+                    biometricPromptShownThisLaunch = true;
+                    view.postDelayed(() -> authenticateStaffAppIfEnabled(), 450);
+                }
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) { dismissSplash(); showConnectionError(); }
@@ -161,6 +187,92 @@ public class MainActivity extends Activity {
     private void showNotFound() {
         String html = "<html><meta name='viewport' content='width=device-width,initial-scale=1'><body style='margin:0;background:#171211;color:#fff;font-family:sans-serif;display:grid;place-items:center;height:100vh;text-align:center'><main><div style='font-size:64px;color:#c6a15b'>✦</div><h1>الصفحة مش موجودة</h1><p>الرابط ده مش تابع لزاهية.</p><button onclick='location.href=\""+BuildConfig.START_URL+"\"' style='border:0;border-radius:30px;padding:14px 28px;background:#c6a15b'>العودة</button></main></body></html>";
         web.loadDataWithBaseURL(BuildConfig.START_URL, html, "text/html", "UTF-8", null);
+    }
+
+    private void showAppPreferencesMenu(View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(0, 1, 0, "اللغة: العربية");
+        menu.getMenu().add(0, 2, 1, "Language: English");
+        menu.getMenu().add(0, 3, 2, "المظهر: حسب الهاتف");
+        menu.getMenu().add(0, 4, 3, "المظهر: فاتح");
+        menu.getMenu().add(0, 5, 4, "المظهر: داكن");
+        menu.setOnMenuItemClickListener(item -> {
+            String js = null;
+            switch(item.getItemId()) {
+                case 1: js = "if(window.setSiteLanguage) setSiteLanguage('ar');"; break;
+                case 2: js = "if(window.setSiteLanguage) setSiteLanguage('en');"; break;
+                case 3: js = "if(window.setSiteTheme) setSiteTheme('system');"; break;
+                case 4: js = "if(window.setSiteTheme) setSiteTheme('light');"; break;
+                case 5: js = "if(window.setSiteTheme) setSiteTheme('dark');"; break;
+            }
+            if(js != null && web != null) web.evaluateJavascript(js, null);
+            return true;
+        });
+        menu.show();
+    }
+
+    private void authenticateStaffAppIfEnabled() {
+        if(!isControl || appPrefs == null) return;
+        String mode = appPrefs.getString(BIOMETRIC_MODE, "off");
+        if("off".equals(mode)) return;
+        int authenticators = BiometricManager.Authenticators.BIOMETRIC_WEAK
+                | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+        BiometricManager manager = BiometricManager.from(this);
+        if(manager.canAuthenticate(authenticators) != BiometricManager.BIOMETRIC_SUCCESS) {
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("البصمة غير جاهزة")
+                    .setMessage("فعّل بصمة الوجه أو الإصبع وقفل الشاشة من إعدادات الهاتف، أو اطلب من المالك تعطيل قفل البصمة لهذا الجهاز.")
+                    .setPositiveButton("حسناً", (d,w) -> finish())
+                    .setCancelable(false).show();
+            return;
+        }
+        Executor executor = ContextCompat.getMainExecutor(this);
+        BiometricPrompt prompt = new BiometricPrompt(this, executor, new BiometricPrompt.AuthenticationCallback() {
+            @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                super.onAuthenticationSucceeded(result);
+            }
+            @Override public void onAuthenticationError(int errorCode, CharSequence errString) {
+                super.onAuthenticationError(errorCode, errString);
+                if(errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+                    new android.app.AlertDialog.Builder(MainActivity.this)
+                            .setTitle("تعذر التحقق")
+                            .setMessage("لا يمكن فتح تطبيق الإدارة بدون التحقق من هوية المستخدم.")
+                            .setPositiveButton("إغلاق", (d,w) -> finish())
+                            .setCancelable(false).show();
+                }
+            }
+        });
+        BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle("تأمين ZAHYA CONTROL")
+                .setSubtitle("تحقق من هويتك لفتح تطبيق الإدارة")
+                .setAllowedAuthenticators(authenticators)
+                .build();
+        prompt.authenticate(info);
+    }
+
+    private class ZahyaBridge {
+        @JavascriptInterface public void printInvoice() {
+            runOnUiThread(() -> {
+                try {
+                    if(web == null) return;
+                    PrintManager printManager = (PrintManager)getSystemService(Context.PRINT_SERVICE);
+                    if(printManager == null) throw new IllegalStateException("خدمة الطباعة غير متاحة");
+                    String jobName = "ZAHYA-Invoice";
+                    printManager.print(jobName, web.createPrintDocumentAdapter(jobName),
+                            new PrintAttributes.Builder().build());
+                } catch(Exception ex) {
+                    android.widget.Toast.makeText(MainActivity.this, "تعذر تجهيز PDF: " + ex.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        @JavascriptInterface public void setBiometricMode(String mode) {
+            if(!isControl || appPrefs == null) return;
+            String safe = ("face".equals(mode) || "fingerprint".equals(mode) || "system".equals(mode)) ? mode : "off";
+            appPrefs.edit().putString(BIOMETRIC_MODE, safe).apply();
+        }
+        @JavascriptInterface public String getBiometricMode() {
+            return appPrefs == null ? "off" : appPrefs.getString(BIOMETRIC_MODE, "off");
+        }
     }
 
     private void observeNetwork() {
