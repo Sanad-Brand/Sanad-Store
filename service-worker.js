@@ -1,5 +1,5 @@
-const CACHE_NAME = "zahya-shell-v2";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/zahya-app.svg"];
+const CACHE_NAME = "zahya-shell-v3";
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/zahya-app.svg", "./support-center.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
