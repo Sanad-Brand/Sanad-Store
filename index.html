@@ -1940,6 +1940,44 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       })).filter(order => order.id);
       return true;
     }
+    // Google OAuth for web and the Android wrapper.
+    async function signInWithZahyaProvider(provider) {
+      if (provider !== 'google') {
+        showToast('تسجيل الدخول المتاح حالياً هو Google فقط.', 'error');
+        return;
+      }
+      const button = document.querySelector('#zahyaSocialLoginButtons button');
+      if (button) { button.disabled = true; button.dataset.oldText = button.innerHTML; button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الاتصال بـ Google...'; }
+      try {
+        const nativeStore = !!(window.ZahyaNative &&
+          typeof window.ZahyaNative.isStoreApp === 'function' &&
+          window.ZahyaNative.isStoreApp());
+        const redirectTo = nativeStore
+          ? 'zahya://auth-callback'
+          : (window.location.origin + window.location.pathname);
+        const { data, error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo,
+            skipBrowserRedirect: nativeStore,
+            queryParams: { prompt: 'select_account' }
+          }
+        });
+        if (error) throw error;
+        if (nativeStore) {
+          if (!data?.url) throw new Error('لم يتم إنشاء رابط تسجيل الدخول من Google.');
+          window.ZahyaNative.openExternalUrl(data.url);
+        }
+        // On the website, Supabase redirects the current tab automatically.
+      } catch (err) {
+        console.error('Google sign-in failed:', err);
+        showToast(err?.message || 'تعذر بدء تسجيل الدخول باستخدام Google. حاول مرة أخرى.', 'error');
+        if (button) button.disabled = false;
+      } finally {
+        if (button && !button.disabled) button.innerHTML = button.dataset.oldText || 'المتابعة باستخدام Google';
+      }
+    }
+
     async function loginExistingCustomer(e) {
       e.preventDefault();
       const raw = document.getElementById('custLoginIdentifier').value.trim();
