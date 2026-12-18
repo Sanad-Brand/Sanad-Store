@@ -1670,15 +1670,14 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
         state.orders[state.orders.findIndex(o => o.id === old.id)] = order;
         showToast(`تم حفظ تعديلات الأوردر ${order.id}`, 'success');
       } else {
-        let insertError = null;
-        for (let attempt = 0; attempt < 4; attempt++) {
-          order.id = generateOrderCode();
-          const { error } = await supabaseClient.from('orders').insert({ order_code: order.id, data: order, status: order.status });
-          if (!error) { insertError = null; break; }
-          insertError = error;
-          if (error.code !== '23505') break;
+        const { data: secureResult, error: insertError } = await supabaseClient.rpc('create_secure_order', { p_order: order });
+        if (insertError || !secureResult?.data || !secureResult?.order_code) {
+          console.error('Secure order creation failed:', insertError || secureResult);
+          showToast('تعذر اعتماد الطلب. راجعي السلة وكود الخصم وحاولي مرة أخرى.', 'error');
+          return;
         }
-        if (insertError) { console.error('Order insert failed:', insertError); showToast('فشل حفظ الطلب: ' + (insertError.message || insertError.code || 'خطأ غير معروف'), 'error'); return; }
+        Object.assign(order, secureResult.data);
+        order.id = secureResult.order_code;
         state.orders.unshift(order); state.analytics.orders += 1;
         const emailVars = {
           order_id: order.id,
