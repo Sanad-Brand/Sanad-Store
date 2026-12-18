@@ -46,6 +46,8 @@ public class MainActivity extends FragmentActivity {
     private ConnectivityManager connectivity;
     private ConnectivityManager.NetworkCallback networkCallback;
     private boolean isControl;
+    private LinearLayout appRoot;
+    private LinearLayout appToolbar;
     private boolean biometricPromptShownThisLaunch = false;
     private SharedPreferences appPrefs;
     private static final String PREFS = "zahya_app_preferences";
@@ -57,16 +59,20 @@ public class MainActivity extends FragmentActivity {
         super.onCreate(state);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
         isControl = BuildConfig.FLAVOR.equals("control");
+        appPrefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        applyNativeTheme("system");
         getWindow().setStatusBarColor(DARK);
         getWindow().setNavigationBarColor(DARK);
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().getDecorView().setSystemUiVisibility(0);
 
         LinearLayout root = new LinearLayout(this);
+        appRoot = root;
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(DARK);
 
         LinearLayout toolbar = new LinearLayout(this);
+        appToolbar = toolbar;
         toolbar.setOrientation(LinearLayout.HORIZONTAL);
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
         toolbar.setPadding(dp(16), 0, dp(12), 0);
@@ -104,7 +110,6 @@ public class MainActivity extends FragmentActivity {
         FrameLayout webFrame = new FrameLayout(this);
         web = new WebView(this);
         web.setBackgroundColor(CREAM);
-        appPrefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         web.addJavascriptInterface(new ZahyaBridge(), "ZahyaNative");
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -189,6 +194,22 @@ public class MainActivity extends FragmentActivity {
         web.loadDataWithBaseURL(BuildConfig.START_URL, html, "text/html", "UTF-8", null);
     }
 
+    private void applyNativeTheme(String mode) {
+        boolean dark = "dark".equals(mode) || ("system".equals(mode)
+                && (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES);
+        int bg = dark ? Color.rgb(18,18,18) : Color.rgb(250,250,250);
+        if(appRoot != null) appRoot.setBackgroundColor(bg);
+        if(appToolbar != null) appToolbar.setBackgroundColor(bg);
+        getWindow().setStatusBarColor(bg);
+        getWindow().setNavigationBarColor(bg);
+        if(android.os.Build.VERSION.SDK_INT >= 23) {
+            int flags = getWindow().getDecorView().getSystemUiVisibility();
+            flags = dark ? (flags & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (flags | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+            getWindow().getDecorView().setSystemUiVisibility(flags);
+        }
+    }
+
     private void showAppPreferencesMenu(View anchor) {
         PopupMenu menu = new PopupMenu(this, anchor);
         menu.getMenu().add(0, 1, 0, "اللغة: العربية");
@@ -198,13 +219,15 @@ public class MainActivity extends FragmentActivity {
         menu.getMenu().add(0, 5, 4, "المظهر: داكن");
         menu.setOnMenuItemClickListener(item -> {
             String js = null;
+            String nativeTheme = null;
             switch(item.getItemId()) {
                 case 1: js = "if(window.setSiteLanguage) setSiteLanguage('ar');"; break;
                 case 2: js = "if(window.setSiteLanguage) setSiteLanguage('en');"; break;
-                case 3: js = "if(window.setSiteTheme) setSiteTheme('system');"; break;
-                case 4: js = "if(window.setSiteTheme) setSiteTheme('light');"; break;
-                case 5: js = "if(window.setSiteTheme) setSiteTheme('dark');"; break;
+                case 3: js = "if(window.setSiteTheme) setSiteTheme('system');"; nativeTheme = "system"; break;
+                case 4: js = "if(window.setSiteTheme) setSiteTheme('light');"; nativeTheme = "light"; break;
+                case 5: js = "if(window.setSiteTheme) setSiteTheme('dark');"; nativeTheme = "dark"; break;
             }
+            if(nativeTheme != null) applyNativeTheme(nativeTheme);
             if(js != null && web != null) web.evaluateJavascript(js, null);
             return true;
         });
