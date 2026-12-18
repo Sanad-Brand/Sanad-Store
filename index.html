@@ -697,11 +697,11 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
         <div class="flex flex-wrap gap-2 my-4">
           <button onclick="switchCustomerTab('active')" id="custTabBtn-active" class="px-4 py-2 rounded-xl text-xs font-bold bg-zahya-charcoal text-white">أوردراتي الجارية (تعديل 24 ساعة)</button>
           <button onclick="switchCustomerTab('invoices')" id="custTabBtn-invoices" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-zahya-rose/40">سجل فواتيري</button>
-          <button onclick="switchCustomerTab('lucky')" id="custTabBtn-lucky" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-zahya-rose/40">البطاقة المحظوظة</button>
+          <button onclick="switchCustomerTab('support')" id="custTabBtn-support" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border">الشات وخدمة العملاء</button> <button onclick="switchCustomerTab('lucky')" id="custTabBtn-lucky" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-zahya-rose/40">البطاقة المحظوظة</button>
         </div>
         <div id="custTabContent-active" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
         <div id="custTabContent-invoices" class="hidden space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
-        <div id="custTabContent-lucky" class="hidden"></div>
+        <div id="custTabContent-lucky" class="hidden"></div><section id="custTabContent-support" class="hidden space-y-3"><div id="supportIntakeBox" class="bg-white border rounded-2xl p-4 space-y-3"><h3 class="font-bold">قبل ما نوصلك بالمساعد الذكي</h3><p class="text-xs text-gray-500">جاوب على الأسئلة دي عشان نوجهك صح.</p><label class="lbl">١) نوع الاستفسار *</label><select id="supportIntakeCategory" class="inp inp-c"><option value="">اختار نوع الاستفسار</option><option value="order">طلب أو متابعة أوردر</option><option value="product">منتج أو مقاس أو خامة</option><option value="shipping">الشحن والتوصيل</option><option value="payment">الدفع</option><option value="return">استبدال أو استرجاع</option><option value="account">الحساب</option><option value="complaint">شكوى أو اقتراح</option><option value="other">استفسار آخر</option></select><label class="lbl">٢) رقم الطلب (إن وجد)</label><input id="supportIntakeOrder" class="inp inp-c" maxlength="80" placeholder="رقم الطلب"><label class="lbl">٣) اشرح سؤالك أو المشكلة *</label><textarea id="supportIntakeSummary" class="inp inp-c min-h-[90px]" maxlength="3000" required placeholder="اكتب التفاصيل هنا..."></textarea><button type="button" onclick="startCustomerSupport()" class="w-full rounded-xl bg-zahya-charcoal text-white py-3 font-bold">ابدأ مع مساعد زاهية الذكي</button><p id="supportIntakeStatus" class="text-xs text-red-600"></p></div><div id="customerSupportChatBox" class="hidden space-y-3"><div class="flex justify-between"><span id="customerSupportMode" class="text-xs font-bold">مساعد زاهية الذكي</span><button type="button" onclick="newCustomerSupportConversation()" class="text-xs underline">محادثة جديدة</button></div><div id="customerSupportMessages" class="h-72 overflow-y-auto rounded-2xl border bg-white p-3 space-y-2"></div><form onsubmit="sendCustomerSupportMessage(event)" class="flex gap-2"><input id="customerSupportInput" required maxlength="8000" class="inp inp-c flex-1" placeholder="اكتب رسالتك"><button class="bg-zahya-charcoal text-white px-4 rounded-xl">إرسال</button></form><p id="customerSupportStatus" class="text-xs text-gray-500"></p></div></section>
       </div>
     </div>
   </div>
@@ -2211,10 +2211,8 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       showToast('تم تسجيل الخروج', 'info');
     }
     function switchCustomerTab(tab) {
-      ['active','invoices','lucky'].forEach(t => {
-        document.getElementById(`custTabContent-${t}`).classList.toggle('hidden', t !== tab);
-        document.getElementById(`custTabBtn-${t}`).className = t === tab ? 'px-4 py-2 rounded-xl text-xs font-bold bg-zahya-charcoal text-white' : 'px-4 py-2 rounded-xl text-xs font-bold bg-white border border-zahya-rose/40 text-zahya-charcoal';
-      });
+      ['active','invoices','lucky','support'].forEach(t=>{const p=document.getElementById('custTabContent-'+t),b=document.getElementById('custTabBtn-'+t);if(p)p.classList.toggle('hidden',t!==tab);if(b)b.className=t===tab?'px-4 py-2 rounded-xl text-xs font-bold bg-zahya-charcoal text-white':'px-4 py-2 rounded-xl text-xs font-bold bg-white border border-zahya-rose/40 text-zahya-charcoal';});
+      if(tab==='support')openCustomerSupport();
     }
     async function renderCustomerDashboard() {
       const c = state.customer; if (!c) return;
