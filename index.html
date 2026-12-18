@@ -2707,6 +2707,45 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
  if(typeof original==='function')window.openCustomerAccountModal=function(){hide();localStorage.removeItem('zahya_guest_mode');original()};
 })();
 </script>
+<div id="zahyaSocialProfileModal" class="hidden fixed inset-0 z-[1000001] bg-black/75 backdrop-blur-md items-center justify-center p-4">
+<form class="w-full max-w-md rounded-3xl bg-zahya-cream p-6 shadow-2xl" onsubmit="completeZahyaSocialProfile(event)">
+<div class="text-center mb-5"><div class="w-14 h-14 rounded-2xl bg-zahya-roseLight mx-auto grid place-items-center text-2xl text-zahya-roseDark"><i class="fa-solid fa-user-check"></i></div><h2 class="font-amiri text-2xl font-bold mt-3">كمّل بيانات حسابك</h2><p class="text-xs text-zahya-charcoal/65 mt-1">محتاجين رقم موبايلك لتأكيد الطلبات ومتابعة التوصيل.</p></div>
+<label class="lbl" for="zahyaSocialName">الاسم بالكامل</label><input id="zahyaSocialName" class="inp mb-3" required autocomplete="name">
+<label class="lbl" for="zahyaSocialPhone">رقم الموبايل</label><input id="zahyaSocialPhone" class="inp mb-4" required inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+<button class="btn-zahya w-full py-3.5 rounded-2xl bg-zahya-charcoal text-white font-bold" type="submit">حفظ ومتابعة</button>
+</form></div>
+<script>
+(()=>{
+ async function restoreSocialCustomer(){
+  if(!(window.ZahyaNative&&ZahyaNative.isStoreApp&&ZahyaNative.isStoreApp()))return;
+  try{
+   const {data,error}=await supabaseClient.auth.getSession();if(error||!data?.session?.user)return;
+   const user=data.session.user;
+   const {data:profile,error:profileError}=await supabaseClient.from('customer_profiles').select('user_id,full_name,email,phone,date_of_birth,gender').eq('user_id',user.id).maybeSingle();
+   if(profileError)throw profileError;
+   if(profile){applyCustomerProfile(profile,user.id);await loadCustomerOrders();localStorage.removeItem('zahya_guest_mode');return;}
+   document.getElementById('zahyaSocialName').value=user.user_metadata?.full_name||user.user_metadata?.name||'';
+   const box=document.getElementById('zahyaSocialProfileModal');box.classList.remove('hidden');box.classList.add('flex');
+  }catch(err){console.warn('Social account profile restore failed:',err);}
+ }
+ window.completeZahyaSocialProfile=async e=>{
+  e.preventDefault();
+  const {data,error}=await supabaseClient.auth.getSession();const user=data?.session?.user;
+  if(error||!user){showToast('جلسة تسجيل الدخول انتهت. سجّل دخولك من جديد.','error');return;}
+  const name=document.getElementById('zahyaSocialName').value.trim();
+  const phone=normalizeEgyptPhone(document.getElementById('zahyaSocialPhone').value);
+  if(!name||!/^01[0-9]{9}$/.test(phone)){showToast('اكتب الاسم ورقم موبايل مصري صحيح.','error');return;}
+  try{
+   const profile=await saveCustomerCloudProfile({name,email:user.email,phone,dob:'',gender:''},user.id);
+   applyCustomerProfile(profile,user.id);await loadCustomerOrders();
+   const box=document.getElementById('zahyaSocialProfileModal');box.classList.add('hidden');box.classList.remove('flex');
+   localStorage.removeItem('zahya_guest_mode');if(typeof openCustomerAccountModal==='function')openCustomerAccountModal();
+   showToast('أهلاً بيك في زاهية! حسابك اتجهّز بنجاح.','success');
+  }catch(err){console.error(err);showToast('تم تسجيل الدخول لكن تعذر حفظ بيانات الحساب. حاول مرة أخرى.','error');}
+ };
+ window.addEventListener('load',()=>setTimeout(restoreSocialCustomer,1100));
+})();
+</script>
 </body></html>');
       printWindow.document.close();
       showToast('جاري تحميل الأوردرات وتجهيز ملف PDF...', 'info');
