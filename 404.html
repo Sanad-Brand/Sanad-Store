@@ -434,12 +434,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         </div>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
-        <button onclick="openLegalModal('returns')" class="hover:text-white underline-offset-2 hover:underline">سياسة الاستبدال والاسترجاع</button>
-        <button onclick="openLegalModal('privacy')" class="hover:text-white underline-offset-2 hover:underline">سياسة الخصوصية</button>
-        <button onclick="openLegalModal('terms')" class="hover:text-white underline-offset-2 hover:underline">الشروط والأحكام</button>
-        <button onclick="openTrackModal()" class="hover:text-white underline-offset-2 hover:underline">تتبع طلبي</button>
+        <button onclick="openLegalModal('returns')" data-zahya-label="returns" class="hover:text-white underline-offset-2 hover:underline">سياسة الاستبدال والاسترجاع</button>
+        <button onclick="openLegalModal('privacy')" data-zahya-label="privacy" class="hover:text-white underline-offset-2 hover:underline">سياسة الخصوصية</button>
+        <button onclick="openLegalModal('terms')" data-zahya-label="terms" class="hover:text-white underline-offset-2 hover:underline">الشروط والأحكام</button>
+        <button onclick="openTrackModal()" data-zahya-label="track" class="hover:text-white underline-offset-2 hover:underline">تتبع طلبي</button>
       </div>
-      <div id="publicContactInfo" class="text-xs text-zahya-beige/80 flex flex-col gap-1 text-center sm:text-right"></div>
+      <div class="text-center sm:text-right"><h3 id="contactHeading" class="text-sm font-bold text-white mb-1" data-zahya-label="contact">تواصل معنا</h3><div id="publicContactInfo" class="text-xs text-zahya-beige/80 flex flex-col gap-1"></div></div>
       <div id="publicSocialLinksContainer" class="flex items-center gap-2.5"></div>
     </div>
   </footer>
@@ -607,7 +607,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
   <div id="invoiceModal" class="hidden fixed inset-0 z-[120] bg-black/85 flex items-center justify-center p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-label="الفاتورة">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-8 shadow-2xl relative my-auto">
       <div class="no-print flex items-center justify-between pb-4 mb-4 border-b border-gray-200">
-        <button onclick="exportInvoicePdf()" class="btn-zahya px-5 py-2.5 rounded-xl bg-zahya-charcoal text-white text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-file-pdf text-zahya-rose"></i><span>استخراج الفاتورة PDF / طباعة</span></button>
+        <button onclick="exportInvoicePdf()" class="btn-zahya px-5 py-2.5 rounded-xl bg-zahya-charcoal text-white text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-file-pdf text-zahya-rose"></i><span id="invoiceExportLabel" data-zahya-label="invoice">استخراج الفاتورة PDF / طباعة</span></button>
         <button onclick="closeInvoiceModal()" aria-label="إغلاق" class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="printableInvoiceArea" class="border-2 border-zahya-rose/60 rounded-2xl p-6 bg-zahya-cream/30"></div>
@@ -3210,7 +3210,7 @@ input,select,textarea{accent-color:var(--zh-orange)}
       const value=lang==='en'?'en':'ar';localStorage.setItem(ZAHYA_LANG_KEY,value);
       document.documentElement.lang=value;document.documentElement.dir=value==='ar'?'rtl':'ltr';
       const select=document.getElementById('siteLanguageChoice');if(select)select.value=value;
-      const labels={ar:{track:'تتبع طلبي',contact:'تواصل معنا',invoice:'استخراج الفاتورة PDF / طباعة'},en:{track:'Track my order',contact:'Contact us',invoice:'Export invoice PDF / Print'}};
+      const labels={ar:{track:'تتبع طلبي',contact:'تواصل معنا',invoice:'استخراج الفاتورة PDF / طباعة',returns:'سياسة الاستبدال والاسترجاع',privacy:'سياسة الخصوصية',terms:'الشروط والأحكام'},en:{track:'Track my order',contact:'Contact us',invoice:'Export invoice PDF / Print',returns:'Returns policy',privacy:'Privacy policy',terms:'Terms & conditions'}};
       document.querySelectorAll('[data-zahya-label]').forEach(el=>{const key=el.dataset.zahyaLabel;if(labels[value][key])el.textContent=labels[value][key];});
       document.body.classList.toggle('zahya-en',value==='en');
     }
