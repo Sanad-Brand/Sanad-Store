@@ -285,7 +285,33 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
   @media(max-width:767px){header.sticky>div:first-child>div:last-child>button{display:none!important}}
   </style>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  </head>
+  
+<style id="zahyaFullPageNavigation">
+/* More and My Account open as real full-screen pages, not popup cards */
+#zahyaMoreDock{z-index:130!important}
+#zahyaMorePanel{
+  position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
+  width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;
+  margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:calc(22px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))!important;
+  overflow-y:auto!important;overscroll-behavior:contain;background:#fff!important;color:#241d1b!important;
+}
+html.zahya-dark #zahyaMorePanel{background:#141414!important;color:#f5f5f5!important;border-color:#333!important}
+#customerAccountModal{
+  position:fixed!important;inset:0!important;align-items:stretch!important;justify-content:stretch!important;
+  padding:0!important;background:#faf3ec!important;backdrop-filter:none!important;
+}
+#customerAccountModal>div{
+  width:100%!important;max-width:none!important;min-height:100dvh!important;height:100dvh!important;
+  margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  overflow-y:auto!important;overscroll-behavior:contain;padding-top:calc(24px + env(safe-area-inset-top))!important;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;
+}
+html.zahya-dark #customerAccountModal{background:#101010!important}
+html.zahya-dark #customerAccountModal>div{background:#181818!important;color:#f5f5f5!important;border-color:#333!important}
+</style>
+
+</head>
 <body class="min-h-screen flex flex-col selection:bg-zahya-rose selection:text-zahya-charcoal">
 <style>
 #zahyaWelcomeFlow{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at top,#60413b,#211715 55%,#100c0b);color:#fff}
