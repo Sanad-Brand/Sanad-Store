@@ -1566,7 +1566,6 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         let insertError = null;
         for (let attempt = 0; attempt < 4; attempt++) {
           order.id = generateOrderCode();
-          order.data = undefined;
           const { error } = await supabaseClient.from('orders').insert({ order_code: order.id, data: order, status: order.status });
           if (!error) { insertError = null; break; }
           insertError = error;
