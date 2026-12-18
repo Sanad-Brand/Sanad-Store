@@ -54,6 +54,8 @@ public class MainActivity extends FragmentActivity {
     private LinearLayout appRoot;
     private LinearLayout appToolbar;
     private boolean biometricPromptShownThisLaunch = false;
+    private boolean hasResumedOnce = false;
+    private boolean skipNextResumeRefresh = false;
     private SharedPreferences appPrefs;
     private static final String PREFS = "zahya_app_preferences";
     private static final String BIOMETRIC_MODE = "staff_biometric_mode";
@@ -124,6 +126,9 @@ public class MainActivity extends FragmentActivity {
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        // Always prefer fresh server content while retaining normal WebView caching.
+        // Store UI/content updates therefore arrive without reinstalling the APK.
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -195,6 +200,7 @@ public class MainActivity extends FragmentActivity {
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        skipNextResumeRefresh = true; // OAuth/deep-link callback must not be overwritten by a refresh.
         String target = resolveLaunchUrl(intent);
         if (web != null && !target.equals(BuildConfig.START_URL)) web.loadUrl(target);
     }
@@ -565,7 +571,27 @@ public class MainActivity extends FragmentActivity {
         try { connectivity.registerDefaultNetworkCallback(networkCallback); updateNetworkState(); } catch (Exception ignored) {}
     }
 
-    @Override protected void onResume() { super.onResume(); AppUpdateHelper.resumeImmediateUpdate(this); }
+    @Override protected void onResume() {
+        super.onResume();
+        AppUpdateHelper.resumeImmediateUpdate(this);
+        if (!hasResumedOnce) {
+            hasResumedOnce = true;
+            return;
+        }
+        if (skipNextResumeRefresh) {
+            skipNextResumeRefresh = false;
+            return;
+        }
+        // Refresh remote HTML/CSS/JS when the customer returns to the app.
+        // Native Android changes still arrive through Google Play updates.
+        if (web != null) {
+            String current = web.getUrl();
+            if (current != null && current.startsWith(BuildConfig.START_URL.split("#")[0])
+                    && !current.startsWith("data:")) {
+                web.post(() -> web.reload());
+            }
+        }
+    }
 
     @Override protected void onSaveInstanceState(Bundle out) { if(web != null) web.saveState(out); super.onSaveInstanceState(out); }
     @Override protected void onDestroy() { if(connectivity != null && networkCallback != null) try { connectivity.unregisterNetworkCallback(networkCallback); } catch(Exception ignored) {} if(web != null) web.destroy(); super.onDestroy(); }
