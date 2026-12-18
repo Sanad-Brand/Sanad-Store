@@ -853,8 +853,8 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
               <div id="adminCustomerProfilesCount" class="text-xs text-zahya-beige/70" aria-live="polite">افتح القسم لتحميل بيانات العملاء.</div>
               <div class="overflow-x-auto rounded-2xl border border-zahya-rose/20">
                 <table class="w-full min-w-[650px] text-right text-xs">
-                  <thead class="bg-zahya-charcoal text-zahya-rose"><tr><th class="p-3">الاسم</th><th class="p-3">البريد الإلكتروني</th><th class="p-3">رقم الهاتف</th><th class="p-3">النوع</th><th class="p-3">تاريخ التسجيل</th></tr></thead>
-                  <tbody id="adminCustomerProfilesBody" class="divide-y divide-zahya-rose/10 text-zahya-beige"><tr><td colspan="5" class="p-4 text-center">افتح القسم لعرض الحسابات.</td></tr></tbody>
+                  <thead class="bg-zahya-charcoal text-zahya-rose"><tr><th class="p-3">الاسم</th><th class="p-3">البريد الإلكتروني</th><th class="p-3">رقم الهاتف</th><th class="p-3">تاريخ الميلاد</th><th class="p-3">النوع</th><th class="p-3">تاريخ التسجيل</th></tr></thead>
+                  <tbody id="adminCustomerProfilesBody" class="divide-y divide-zahya-rose/10 text-zahya-beige"><tr><td colspan="6" class="p-4 text-center">افتح القسم لعرض الحسابات.</td></tr></tbody>
                 </table>
               </div>
             </div>
@@ -3119,14 +3119,14 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       if (!state.currentAdmin || !requireAdmin('customers')) return;
       const body = document.getElementById('adminCustomerProfilesBody');
       const count = document.getElementById('adminCustomerProfilesCount');
-      if (body) body.innerHTML = '<tr><td colspan="5" class="p-4 text-center">جاري تحميل بيانات العملاء...</td></tr>';
+      if (body) body.innerHTML = '<tr><td colspan="6" class="p-4 text-center">جاري تحميل بيانات العملاء...</td></tr>';
       const { data, error } = await supabaseClient.from('customer_profiles')
         .select('full_name,email,phone,date_of_birth,gender,created_at')
         .order('created_at', { ascending: false }).limit(500);
       if (error) {
         console.error('Customer profiles admin load failed:', error);
         if (count) count.textContent = 'تعذر تحميل العملاء. تحقق من صلاحيات مالك المتجر وسياسات قاعدة البيانات.';
-        if (body) body.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-red-300">فشل تحميل البيانات.</td></tr>';
+        if (body) body.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-red-300">فشل تحميل البيانات.</td></tr>';
         return;
       }
       const rows = data || [];
@@ -3134,9 +3134,10 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       if (!body) return;
       body.innerHTML = rows.length ? rows.map(c => '<tr><td class="p-3 font-bold">' + esc(c.full_name || '—') +
         '</td><td class="p-3" dir="ltr">' + esc(c.email || '—') + '</td><td class="p-3" dir="ltr">' + esc(c.phone || '—') +
+        '</td><td class="p-3">' + esc(c.date_of_birth ? new Date(c.date_of_birth + 'T00:00:00').toLocaleDateString('ar-EG') : '—') +
         '</td><td class="p-3">' + esc(c.gender || '—') + '</td><td class="p-3">' +
         esc(c.created_at ? new Date(c.created_at).toLocaleDateString('ar-EG') : '—') +
-        '</td></tr>').join('') : '<tr><td colspan="5" class="p-4 text-center text-zahya-beige/60">لسه مفيش عملاء مسجلين.</td></tr>';
+        '</td></tr>').join('') : '<tr><td colspan="6" class="p-4 text-center text-zahya-beige/60">لسه مفيش عملاء مسجلين.</td></tr>';
     }
     async function loadStaffAccounts() {
       if (!state.currentAdmin || state.currentAdmin.role !== 'owner') return;
