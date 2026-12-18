@@ -1165,12 +1165,35 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       };
     }
     async function persistSharedSiteData(force = false) {
-      if (!cloudStateReady || !state.currentAdmin || state.currentAdmin.role !== 'owner' || cloudSaveInFlight) return;
+      if (!cloudStateReady || !state.currentAdmin || cloudSaveInFlight) return;
       const publicData = getPublicSiteData(), adminData = getAdminSiteData();
       const publicJSON = JSON.stringify(publicData), adminJSON = JSON.stringify(adminData);
       if (!force && publicJSON === lastCloudPublicJSON && adminJSON === lastCloudAdminJSON) return;
       cloudSaveInFlight = true;
       try {
+        // Staff writes go through a server-side, section-scoped permission check.
+        if (state.currentAdmin.role === 'staff') {
+          const allowedSections = [
+            ['branding', 'branding'],
+            ['social', 'social'],
+            ['promoCodes', 'promos'],
+            ['luckyConfig', 'promos']
+          ];
+          const previous = lastCloudPublicJSON ? JSON.parse(lastCloudPublicJSON) : {};
+          for (const [section, permission] of allowedSections) {
+            if (!(state.currentAdmin.permissions || []).includes(permission)) continue;
+            const nextValue = publicData[section];
+            if (!force && JSON.stringify(previous[section]) === JSON.stringify(nextValue)) continue;
+            const { data, error } = await supabaseClient.rpc('staff_update_public_section', {
+              p_section: section, p_data: nextValue
+            });
+            if (error || data !== true) throw error || new Error('تعذر حفظ إعدادات القسم المسموح.');
+            previous[section] = nextValue;
+            lastCloudPublicJSON = JSON.stringify(previous);
+          }
+          return;
+        }
+        if (state.currentAdmin.role !== 'owner') return;
         // Never send privileged site_data writes with an anonymous Supabase session.
         const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
         if (sessionError) throw sessionError;
@@ -1196,7 +1219,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       }
     }
     function scheduleSharedSiteDataSave() {
-      if (!cloudStateReady || !state.currentAdmin || state.currentAdmin.role !== 'owner') return;
+      if (!cloudStateReady || !state.currentAdmin) return;
       if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
       cloudSaveTimer = setTimeout(() => persistSharedSiteData(), 500);
     }
