@@ -3413,7 +3413,7 @@ input,select,textarea{accent-color:var(--zh-orange)}
       const root=document.body;if(!root)return;
       const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
       const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-      nodes.forEach(node=>{if(node.parentElement?.closest('script,style,textarea,[contenteditable="true"],#staffPortalOverlay'))return;const next=zahyaTranslateText(node.nodeValue,lang);if(next!==node.nodeValue)node.nodeValue=next;});
+      nodes.forEach(node=>{if(node.parentElement?.closest('script,style,textarea,[contenteditable="true"],[data-zahya-key],#staffPortalOverlay'))return;const next=zahyaTranslateText(node.nodeValue,lang);if(next!==node.nodeValue)node.nodeValue=next;});
       root.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],input[aria-label],select[aria-label]').forEach(el=>{
         ['placeholder','aria-label'].forEach(attr=>{if(el.hasAttribute(attr))el.setAttribute(attr,zahyaTranslateText(el.getAttribute(attr),lang));});
       });
