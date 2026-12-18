@@ -152,9 +152,31 @@ public class MainActivity extends FragmentActivity {
         AppUpdateHelper.checkForImmediateUpdate(this);
         applyNativeTheme("system");
 
-        if (state == null) web.loadUrl(BuildConfig.START_URL);
+        if (state == null) web.loadUrl(resolveLaunchUrl(getIntent()));
         else { web.restoreState(state); if(web.getUrl()==null) web.loadUrl(BuildConfig.START_URL); }
         observeNetwork();
+    }
+
+    private String resolveLaunchUrl(Intent intent) {
+        Uri callback = intent == null ? null : intent.getData();
+        if (callback != null && "zahya".equals(callback.getScheme())
+                && "auth-callback".equals(callback.getHost())) {
+            String code = callback.getQueryParameter("code");
+            if (code != null && !code.isEmpty()) {
+                Uri.Builder target = Uri.parse(BuildConfig.START_URL).buildUpon()
+                        .clearQuery().appendQueryParameter("code", code);
+                if (isControl) target.fragment("staff");
+                return target.build().toString();
+            }
+        }
+        return BuildConfig.START_URL;
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String target = resolveLaunchUrl(intent);
+        if (web != null && !target.equals(BuildConfig.START_URL)) web.loadUrl(target);
     }
 
     private void updateNetworkState() {
@@ -283,6 +305,21 @@ public class MainActivity extends FragmentActivity {
     }
 
     private class ZahyaBridge {
+        @JavascriptInterface public void openExternalUrl(String rawUrl) {
+            if (rawUrl == null) return;
+            try {
+                Uri uri = Uri.parse(rawUrl);
+                if (!"https".equals(uri.getScheme())
+                        || !"zvexcvgfezdvmsovtkoa.supabase.co".equals(uri.getHost())
+                        || !uri.getPath().startsWith("/auth/v1/authorize")) return;
+                runOnUiThread(() -> {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
+                    catch (Exception ignored) {
+                        android.widget.Toast.makeText(MainActivity.this, "تعذر فتح صفحة تسجيل الدخول.", android.widget.Toast.LENGTH_LONG).show();
+                    }
+                });
+            } catch (Exception ignored) {}
+        }
         @JavascriptInterface public void printInvoice() {
             runOnUiThread(() -> {
                 try {
