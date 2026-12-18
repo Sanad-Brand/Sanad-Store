@@ -262,6 +262,16 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       #printableInvoiceArea { position:fixed !important; inset:0 !important; width:100% !important; background:#fff !important; padding:20px !important; z-index:99999 !important; }
       .no-print { display:none !important; }
     }
+    html.zahya-dark body{background:#101010!important;color:#f4f4f4!important}
+    html.zahya-dark header,html.zahya-dark #home,html.zahya-dark .bg-white{background-color:#181818!important;color:#f5f5f5!important}
+    html.zahya-dark footer{background:#080808!important}
+    html.zahya-dark #zahyaPreferences{background:#181818!important;border-color:#444!important}
+    html.zahya-dark #zahyaPreferences select{color:#fff!important}
+    html.zahya-dark input,html.zahya-dark select,html.zahya-dark textarea{background:#222!important;color:#fff!important;border-color:#555!important}
+    html.zahya-dark #catalogGridContainer article{background:#181818!important;color:#fff!important}
+    html.zahya-dark .text-gray-600,html.zahya-dark .text-gray-700{color:#ccc!important}
+    .zahya-en{font-family:Arial,sans-serif!important}
+    #publicContactInfo a{text-decoration:underline;text-underline-offset:3px}
   </style>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   </head>
@@ -410,6 +420,10 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     </section>
   </main>
 
+<div id="zahyaPreferences" class="fixed bottom-5 right-5 z-[90] flex items-center gap-2 rounded-full bg-white/95 border border-gray-200 shadow-xl p-2 text-xs">
+      <select id="siteLanguageChoice" aria-label="لغة الموقع" onchange="setSiteLanguage(this.value)" class="bg-transparent text-gray-900 font-bold outline-none"><option value="ar">العربية</option><option value="en">English</option></select>
+      <select id="siteThemeChoice" aria-label="مظهر الموقع" onchange="setSiteTheme(this.value)" class="bg-transparent text-gray-900 font-bold outline-none"><option value="system">حسب الجهاز</option><option value="light">فاتح</option><option value="dark">داكن</option></select>
+    </div>
   <footer class="bg-zahya-espresso text-zahya-beige border-t border-zahya-rose/25 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -425,6 +439,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         <button onclick="openLegalModal('terms')" class="hover:text-white underline-offset-2 hover:underline">الشروط والأحكام</button>
         <button onclick="openTrackModal()" class="hover:text-white underline-offset-2 hover:underline">تتبع طلبي</button>
       </div>
+      <div id="publicContactInfo" class="text-xs text-zahya-beige/80 flex flex-col gap-1 text-center sm:text-right"></div>
       <div id="publicSocialLinksContainer" class="flex items-center gap-2.5"></div>
     </div>
   </footer>
@@ -592,7 +607,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
   <div id="invoiceModal" class="hidden fixed inset-0 z-[120] bg-black/85 flex items-center justify-center p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-label="الفاتورة">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-8 shadow-2xl relative my-auto">
       <div class="no-print flex items-center justify-between pb-4 mb-4 border-b border-gray-200">
-        <button onclick="window.print()" class="btn-zahya px-5 py-2.5 rounded-xl bg-zahya-charcoal text-white text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-print text-zahya-rose"></i><span>طباعة الفاتورة / حفظ PDF</span></button>
+        <button onclick="exportInvoicePdf()" class="btn-zahya px-5 py-2.5 rounded-xl bg-zahya-charcoal text-white text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-file-pdf text-zahya-rose"></i><span>استخراج الفاتورة PDF / طباعة</span></button>
         <button onclick="closeInvoiceModal()" aria-label="إغلاق" class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="printableInvoiceArea" class="border-2 border-zahya-rose/60 rounded-2xl p-6 bg-zahya-cream/30"></div>
@@ -871,11 +886,29 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
                   <input type="email" id="socGmailUrl" placeholder="البريد الإلكتروني للتواصل" class="inp-d flex-1" />
                   <label class="flex items-center gap-1.5"><input type="checkbox" id="socGmailEnabled" class="accent-zahya-rose" /> إظهار</label></div>
               </div>
+              <div class="mt-5 border-t border-zahya-rose/20 pt-5 space-y-3">
+                <h4 class="font-bold text-white">بيانات «تواصل معنا» الظاهرة للعملاء</h4>
+                <p class="text-xs text-zahya-beige/65">عدّل بيانات التواصل هنا، وستظهر في تذييل الموقع وتتزامن مع إعدادات المتجر المحفوظة.</p>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <label class="text-xs text-zahya-beige">رقم الهاتف<input id="contactPhone" type="tel" class="inp-d mt-1" placeholder="مثال: 2010xxxxxxx"></label>
+                  <label class="text-xs text-zahya-beige">البريد الإلكتروني<input id="contactEmail" type="email" class="inp-d mt-1" placeholder="support@example.com"></label>
+                  <label class="text-xs text-zahya-beige">العنوان<input id="contactAddress" type="text" class="inp-d mt-1" placeholder="عنوان المتجر أو نطاق التوصيل"></label>
+                  <label class="text-xs text-zahya-beige">مواعيد العمل<input id="contactHours" type="text" class="inp-d mt-1" placeholder="يومياً من ... إلى ..."></label>
+                </div>
+                <label class="text-xs text-zahya-beige block">رسالة واتساب الافتراضية<input id="contactWhatsappMessage" type="text" class="inp-d mt-1" placeholder="مرحباً زاهية، أحتاج مساعدة."></label>
+              </div>
               <button onclick="saveSocialSettings()" class="btn-zahya px-6 py-2.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-bold text-xs">حفظ وتحديث</button>
             </div>
           </div>
 
           <div id="tab-staff" class="hidden admin-tab-panel space-y-6 pb-12">
+            <div class="bg-zahya-espresso border border-zahya-rose/25 rounded-3xl p-5 space-y-3">
+              <h3 class="font-bold text-white">قفل تطبيق الاستاف بالبصمة</h3>
+              <p class="text-xs text-zahya-beige/65">يُطلب تحقق Android عند فتح تطبيق CONTROL على هذا الجهاز. كلمة مرور حساب الاستاف تظل مطلوبة أيضاً. نوع البصمة النهائي يحدده نظام الهاتف حسب المستشعرات المسجلة.</p>
+              <div class="flex flex-wrap items-center gap-3"><select id="staffBiometricMode" class="inp-d flex-1 min-w-[180px]"><option value="off">بدون بصمة</option><option value="system">البصمة المتاحة (وجه أو إصبع حسب الهاتف)</option><option value="face">تفضيل بصمة الوجه (إن دعمها النظام)</option><option value="fingerprint">تفضيل بصمة الإصبع (إن دعمها النظام)</option></select>
+              <button type="button" onclick="saveStaffBiometricMode()" class="btn-zahya px-5 py-2.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-bold text-xs">حفظ إعداد البصمة على هذا الجهاز</button></div>
+              <div id="staffBiometricStatus" class="text-xs text-zahya-beige/70" aria-live="polite"></div>
+            </div>
             <div class="bg-zahya-espresso border border-zahya-rose/25 rounded-3xl p-5 sm:p-7 space-y-4">
               <h3 class="font-amiri text-2xl font-bold text-white">إنشاء حساب مشرف وتحديد صلاحياته</h3>
               <form onsubmit="createSubAdmin(event)" class="space-y-4">
@@ -999,6 +1032,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       automation: { adminAlertEnabled:true, adminAlertEmail:'medoatlm83@gmail.com', autoMsgEnabled:false, intervalMins:60, template:'أهلاً بكِ في زَاهِيَة | ZAHYA — تشكيلة جديدة وأكواد خصم حصرية بانتظارك!' },
       emailLogs: [],
       social: { whatsapp:{url:'',enabled:false}, facebook:{url:'',enabled:false}, instagram:{url:'',enabled:false}, tiktok:{url:'',enabled:false}, gmail:{url:'',enabled:false} },
+      contact: { phone:'', email:'', address:'', hours:'', whatsappMessage:'مرحباً زاهية، أحتاج مساعدة بخصوص طلبي.' },
       // كلمة المرور مخزنة كـ Hash (SHA-256 + salt) وليست نصاً صريحاً. غيّريها بعد أول دخول.
       admins: [ { username:'Mohamed Gamal', passHash:'339b62c94815078530db2da620e6a879230082d32af6f01475b9cb192e396e09', role:'owner', permissions:['orders','products','promos','messaging','branding','social','staff','audit'] } ],
       adminAuditLogs: [],
@@ -1946,6 +1980,15 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         </div>`;
       document.getElementById('invoiceModal').classList.remove('hidden');
     }
+    function exportInvoicePdf() {
+      const area=document.getElementById('printableInvoiceArea');
+      if(!area || !area.innerText.trim()){showToast('افتح الفاتورة أولاً قبل استخراج PDF','error');return;}
+      if(window.ZahyaNative && typeof window.ZahyaNative.printInvoice==='function') {
+        window.ZahyaNative.printInvoice();
+      } else {
+        window.print();
+      }
+    }
     function closeInvoiceModal() { document.getElementById('invoiceModal').classList.add('hidden'); }
 
     /* =====================================================================
@@ -2326,8 +2369,19 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       v('luckyMilestoneInput', state.luckyConfig.milestone); v('luckyRewardCodeInput', state.luckyConfig.rewardCode); v('luckyPercentInput', state.luckyConfig.percent || 20);
       document.getElementById('adminEmailAlertToggle').checked = state.automation.adminAlertEnabled; v('adminAlertEmailInput', state.automation.adminAlertEmail);
       document.getElementById('autoMsgEnabled').checked = state.automation.autoMsgEnabled; v('autoMsgInterval', String(state.automation.intervalMins)); v('autoMsgTemplate', state.automation.template);
-      loadSocialInputs(); loadSharedOrders(); renderAdminOrdersList(); renderAdminPromoCodesList(); renderEmailDispatchLog(); renderAdminProductsList(); if (a.role === 'owner') loadStaffAccounts(); renderAdminAuditTable(); updateAnalyticsUI(); attachKineticTyping();
+      loadSocialInputs(); loadContactInputs(); loadSharedOrders(); renderAdminOrdersList(); renderAdminPromoCodesList(); renderEmailDispatchLog(); renderAdminProductsList(); if (a.role === 'owner') loadStaffAccounts(); renderAdminAuditTable(); updateAnalyticsUI(); attachKineticTyping();
       if (a.role === 'staff' && a.mustChangePassword !== false) document.getElementById('staffPasswordChangeModal')?.classList.remove('hidden');
+    }
+    function saveStaffBiometricMode() {
+      if (!requireAdmin('staff')) return;
+      const mode=document.getElementById('staffBiometricMode')?.value||'off';
+      if (!window.ZahyaNative || typeof window.ZahyaNative.setBiometricMode!=='function') {
+        document.getElementById('staffBiometricStatus').textContent='إعداد البصمة متاح من تطبيق ZAHYA CONTROL على أندرويد فقط.';
+        return;
+      }
+      window.ZahyaNative.setBiometricMode(mode);
+      document.getElementById('staffBiometricStatus').textContent='تم حفظ الإعداد على هذا الجهاز. سيتم طلب بصمة Android عند فتح التطبيق مرة أخرى.';
+      showToast('تم حفظ إعداد البصمة على الجهاز','success');
     }
     function switchAdminTab(tab) {
       if (!canAdminAccessTab(state.currentAdmin, tab)) { showToast('ليس لديك صلاحية للوصول إلى هذا القسم', 'error'); return; }
@@ -2646,6 +2700,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         logo.innerHTML = ''; const im = document.createElement('img'); im.src = b.customIcon; im.alt = 'Logo'; im.className = 'w-full h-full object-contain rounded-xl'; logo.appendChild(im);
       } else updateBrowserFavicon(null);
       updateOrderSettingsUI();
+      renderPublicContactInfo();
     }
     function renderGovernorateShippingFeeInputs() {
       const host = document.getElementById('governorateShippingFeesEditor');
@@ -2686,11 +2741,39 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     const SOC_KEYS = ['whatsapp','facebook','instagram','tiktok','gmail'];
     const cap = k => k.charAt(0).toUpperCase() + k.slice(1);
     function loadSocialInputs() { SOC_KEYS.forEach(k => { document.getElementById(`soc${cap(k)}Url`).value = state.social[k].url || ''; document.getElementById(`soc${cap(k)}Enabled`).checked = !!state.social[k].enabled; }); }
+    function loadContactInputs() {
+      const c = state.contact || {};
+      const fields = {contactPhone:'phone',contactEmail:'email',contactAddress:'address',contactHours:'hours',contactWhatsappMessage:'whatsappMessage'};
+      Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=c[key]||'';});
+    }
+    function saveContactSettings() {
+      if (!requireAdmin('social')) return;
+      const val=id=>document.getElementById(id)?.value.trim()||'';
+      state.contact={phone:val('contactPhone'),email:val('contactEmail'),address:val('contactAddress'),hours:val('contactHours'),whatsappMessage:val('contactWhatsappMessage')||'مرحباً زاهية، أحتاج مساعدة.'};
+      saveState(); recordAdminAction('تحديث بيانات تواصل معنا','تم تعديل بيانات التواصل العامة');
+      renderPublicContactInfo(); showToast('تم حفظ بيانات تواصل معنا','success');
+    }
+    function renderPublicContactInfo() {
+      const c=state.contact||{}, host=document.getElementById('publicContactInfo'); if(!host)return;
+      const bits=[];
+      if(c.phone) bits.push('<a href="tel:'+esc(c.phone.replace(/[^+0-9]/g,''))+'">هاتف: '+esc(c.phone)+'</a>');
+      if(c.email) bits.push('<a href="mailto:'+esc(c.email)+'">البريد: '+esc(c.email)+'</a>');
+      if(c.address) bits.push('<span>العنوان: '+esc(c.address)+'</span>');
+      if(c.hours) bits.push('<span>مواعيد العمل: '+esc(c.hours)+'</span>');
+      host.innerHTML=bits.join('');
+      const wa=state.social?.whatsapp;
+      if(wa?.enabled && wa.url && /^\d{10,15}$/.test(wa.url.replace(/\D/g,''))) {
+        const number=wa.url.replace(/\D/g,'');
+        host.insertAdjacentHTML('beforeend','<a target="_blank" rel="noopener noreferrer" href="https://wa.me/'+number+'?text='+encodeURIComponent(c.whatsappMessage||'مرحباً زاهية، أحتاج مساعدة.')+'">تواصل معنا عبر واتساب</a>');
+      }
+    }
     function safeUrl(u) { try { const x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch (_) { return ''; } }
     function saveSocialSettings() {
       if (!requireAdmin('social')) return;
       SOC_KEYS.forEach(k => { state.social[k] = { url: document.getElementById(`soc${cap(k)}Url`).value.trim(), enabled: document.getElementById(`soc${cap(k)}Enabled`).checked }; });
-      saveState(); recordAdminAction('تحديث السوشيال ميديا', 'تعديل روابط وحالة ظهور أيقونات التواصل'); renderPublicSocialLinks(); showToast('تم تحديث روابط التواصل', 'success');
+      const val=id=>document.getElementById(id)?.value.trim()||'';
+      state.contact={phone:val('contactPhone'),email:val('contactEmail'),address:val('contactAddress'),hours:val('contactHours'),whatsappMessage:val('contactWhatsappMessage')||'مرحباً زاهية، أحتاج مساعدة.'};
+      saveState(); recordAdminAction('تحديث السوشيال والتواصل', 'تعديل روابط وبيانات التواصل'); renderPublicSocialLinks(); renderPublicContactInfo(); showToast('تم تحديث روابط وبيانات التواصل', 'success');
     }
     function renderPublicSocialLinks() {
       const s = state.social, items = [];
@@ -3106,6 +3189,31 @@ input,select,textarea{accent-color:var(--zh-orange)}
           .catch(error => console.warn('ZAHYA app offline support unavailable:', error));
       });
     }
-  </script>
+      const ZAHYA_THEME_KEY='zahya_theme_mode', ZAHYA_LANG_KEY='zahya_language';
+    function setSiteTheme(mode) {
+      const valid=['system','light','dark'].includes(mode)?mode:'system';
+      localStorage.setItem(ZAHYA_THEME_KEY,valid); applySiteTheme();
+    }
+    function applySiteTheme() {
+      const mode=localStorage.getItem(ZAHYA_THEME_KEY)||'system';
+      const dark=mode==='dark'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('zahya-dark',dark);
+      const select=document.getElementById('siteThemeChoice');if(select)select.value=mode;
+    }
+    function setSiteLanguage(lang) {
+      const value=lang==='en'?'en':'ar';localStorage.setItem(ZAHYA_LANG_KEY,value);
+      document.documentElement.lang=value;document.documentElement.dir=value==='ar'?'rtl':'ltr';
+      const select=document.getElementById('siteLanguageChoice');if(select)select.value=value;
+      const labels={ar:{track:'تتبع طلبي',contact:'تواصل معنا',invoice:'استخراج الفاتورة PDF / طباعة'},en:{track:'Track my order',contact:'Contact us',invoice:'Export invoice PDF / Print'}};
+      document.querySelectorAll('[data-zahya-label]').forEach(el=>{const key=el.dataset.zahyaLabel;if(labels[value][key])el.textContent=labels[value][key];});
+      document.body.classList.toggle('zahya-en',value==='en');
+    }
+    function initSitePreferences() {
+      applySiteTheme();setSiteLanguage(localStorage.getItem(ZAHYA_LANG_KEY)||'ar');
+      if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if((localStorage.getItem(ZAHYA_THEME_KEY)||'system')==='system')applySiteTheme();});
+    }
+    
+    document.addEventListener('DOMContentLoaded',initSitePreferences);
+</script>
 </body>
 </html>
