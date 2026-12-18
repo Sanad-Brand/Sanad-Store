@@ -148,6 +148,7 @@ public class MainActivity extends FragmentActivity {
         webFrame.addView(splash, new FrameLayout.LayoutParams(-1,-1));
         root.addView(webFrame, new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
+        applyNativeTheme("system");
 
         if (state == null) web.loadUrl(BuildConfig.START_URL);
         else { web.restoreState(state); if(web.getUrl()==null) web.loadUrl(BuildConfig.START_URL); }
@@ -206,6 +207,9 @@ public class MainActivity extends FragmentActivity {
         if(android.os.Build.VERSION.SDK_INT >= 23) {
             int flags = getWindow().getDecorView().getSystemUiVisibility();
             flags = dark ? (flags & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (flags | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+            if(android.os.Build.VERSION.SDK_INT >= 26) {
+                flags = dark ? (flags & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (flags | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            }
             getWindow().getDecorView().setSystemUiVisibility(flags);
         }
     }
