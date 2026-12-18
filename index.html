@@ -311,7 +311,7 @@ html.zahya-dark #customerAccountModal{background:#101010!important}
 html.zahya-dark #customerAccountModal>div{background:#181818!important;color:#f5f5f5!important;border-color:#333!important}
 </style>
 
-</head>
+<style id="zahyaMorePageFix">#zahyaMorePanel.hidden{display:none!important}html.zahya-dark #zahyaMorePanel{background:#171515!important;color:#f5eeee!important}</style></head>
 <body class="min-h-screen flex flex-col selection:bg-zahya-rose selection:text-zahya-charcoal">
 <style>
 #zahyaWelcomeFlow{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at top,#60413b,#211715 55%,#100c0b);color:#fff}
@@ -512,11 +512,11 @@ html.zahya-dark #customerAccountModal>div{background:#181818!important;color:#f5
   <a href="#home" class="zahya-nav-item" aria-label="Home">
     <i class="fa-solid fa-house"></i><span>Home</span>
   </a>
-  <button type="button" class="zahya-nav-item zahya-nav-more" onclick="toggleZahyaMore()" aria-label="المزيد" aria-controls="zahyaMorePanel">
-    <i class="fa-solid fa-ellipsis-vertical"></i><span>المزيد</span>
-  </button>
   <button type="button" class="zahya-nav-item zahya-nav-cart" onclick="toggleCartDrawer(true)" aria-label="سلة المشتريات">
     <span class="zahya-nav-cart-icon"><i class="fa-solid fa-bag-shopping"></i><b id="zahyaBottomCartCount">0</b></span><span>السلة</span>
+  </button>
+  <button type="button" class="zahya-nav-item zahya-nav-more" onclick="toggleZahyaMore()" aria-label="المزيد" aria-controls="zahyaMorePanel">
+    <i class="fa-solid fa-ellipsis-vertical"></i><span>المزيد</span>
   </button>
 </nav>
 
@@ -2354,9 +2354,13 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       }
     }
     function toggleZahyaMore(force) {
-      const panel=document.getElementById('zahyaMorePanel'),button=document.getElementById('zahyaMoreToggle');
-      if(!panel)return;const open=typeof force==='boolean'?force:panel.classList.contains('hidden');
-      panel.classList.toggle('hidden',!open);button?.setAttribute('aria-expanded',String(open));
+      const panel=document.getElementById('zahyaMorePanel'); const button=document.getElementById('zahyaMoreToggle');
+      if(!panel)return;
+      if(panel.parentElement!==document.body) document.body.appendChild(panel);
+      const open=typeof force==='boolean'?force:panel.dataset.pageOpen!=='true';
+      panel.dataset.pageOpen=String(open); panel.classList.toggle('hidden',!open); panel.style.display=open?'block':'none';
+      panel.style.cssText += 'position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;z-index:100100!important;border-radius:0!important;transform:none!important;';
+      document.body.style.overflow=open?'hidden':''; button?.setAttribute('aria-expanded',String(open));
     }
     function openContactModal(){
       const source=document.getElementById('publicContactInfo'),target=document.getElementById('contactModalContent');
