@@ -683,7 +683,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       <div id="customerDashboardSection" class="hidden p-5 sm:p-8">
         <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-zahya-rose/30">
           <div class="flex items-center gap-3.5">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-zahya-rose to-zahya-roseDark text-white font-amiri text-2xl font-bold flex items-center justify-center shadow-md" id="custAvatarInitial">ز</div>
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-zahya-rose to-zahya-roseDark text-white font-amiri text-2xl font-bold flex items-center justify-center shadow-md" id="custAvatarInitial">ز</div><div><button type="button" onclick="document.getElementById('custAvatarUpload').click()" class="text-[10px] border rounded-lg px-2 py-1">📷 تغيير الصورة</button><input id="custAvatarUpload" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="uploadCustomerAvatar(event)"><span id="custAvatarUploadStatus" class="text-[10px]"></span></div>
             <div>
               <div class="flex items-center gap-2">
                 <h2 id="custDashName" class="font-amiri text-2xl font-bold">مرحباً</h2>
