@@ -263,7 +263,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       .no-print { display:none !important; }
     }
   </style>
-</head>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
 <body class="min-h-screen flex flex-col selection:bg-zahya-rose selection:text-zahya-charcoal">
 
   <noscript><div style="padding:20px;text-align:center">زاهية | ZAHYA — دار أزياء: عبايات وفساتين وأطقم فاخرة بتوصيل لجميع محافظات مصر. من فضلك فعّلي JavaScript لتصفح المتجر.</div></noscript>
@@ -2883,7 +2884,48 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     .zahya-notif-item{padding:12px;border-bottom:1px solid #ffffff16}
     .zahya-notif-item:last-child{border:0}
     @media(prefers-reduced-motion:no-preference){#zahyaNotifPanel.open{animation:vaultOpen .2s ease-out}}
-  </style>
+  
+/* ZAHYA UI refresh — presentation only; existing DOM IDs, handlers and data flow are preserved */
+:root{--zh-ink:#1c1b1b;--zh-muted:#656565;--zh-line:#e5e2e1;--zh-soft:#f7f3f2;--zh-orange:#aa3700;--zh-orange-bright:#fa5400;--zh-white:#fff}
+html{scroll-behavior:smooth}
+body{background:var(--zh-white)!important;color:var(--zh-ink)!important;font-family:"IBM Plex Sans Arabic",sans-serif!important}
+header.sticky.top-0.z-40{background:rgba(255,255,255,.96)!important;border-color:var(--zh-line)!important;box-shadow:0 3px 18px rgba(0,0,0,.045)!important}
+header.sticky.top-0.z-40 #headerLogoContainer{background:#1c1b1b!important;color:#fff!important;border-color:#1c1b1b!important;border-radius:12px!important}
+#brandTitleDisplay{font-family:"Cairo",sans-serif!important;color:#1c1b1b!important;font-weight:900!important}
+#publicAnnouncementBar{background:#f7f3f2!important;color:#1c1b1b!important;border-color:#e5e2e1!important}
+#home{background:#fff!important}
+#home h1,#home h2{font-family:"Cairo",sans-serif!important;font-weight:900!important}
+#catalogGridContainer{gap:24px!important}
+#catalogGridContainer article{background:#fff;border:1px solid #eee9e7;border-radius:14px;padding:10px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+#catalogGridContainer article:hover{transform:translateY(-3px);border-color:#d8c8c0;box-shadow:0 12px 30px rgba(28,27,27,.08)}
+#catalogGridContainer article img{border-radius:10px}
+#catalogGridContainer button,#categoryFilterBar button{transition:all .18s ease}
+#categoryFilterBar button{border-radius:999px!important}
+#productDetailModal>div,#customizeModal>div,#customerAccountModal>div,#trackModal>div,#invoiceModal>div{border-radius:18px!important}
+input,select,textarea{accent-color:#aa3700}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #aa3700!important;outline-offset:2px}
+#staffDashboardView{background:#fff!important;color:#1c1b1b!important;font-family:"IBM Plex Sans Arabic",sans-serif!important}
+#staffDashboardView>header{background:#fff!important;color:#1c1b1b!important;border-bottom:1px solid #e5e2e1!important;box-shadow:0 3px 18px rgba(0,0,0,.045)!important}
+#staffDashboardView>header h2{font-family:"Cairo",sans-serif!important;color:#1c1b1b!important;font-weight:900!important}
+#staffDashboardView>header p,#staffDashboardView>header .text-zahya-beige\/65{color:#656565!important}
+#staffDashboardView aside>div{background:#f7f3f2!important;border:1px solid #e5e2e1!important;border-radius:16px!important;box-shadow:none!important}
+#staffDashboardView .admin-tab-btn{border-radius:999px!important;color:#333!important;transition:all .18s ease!important}
+#staffDashboardView .admin-tab-btn:hover{background:#ebe7e6!important}
+#staffDashboardView .admin-tab-btn.bg-zahya-rose{background:#1c1b1b!important;color:#fff!important}
+#staffDashboardView .admin-tab-btn.bg-zahya-rose i{color:#fff!important}
+#staffDashboardView .bg-zahya-espresso,#staffDashboardView .bg-zahya-espresso\/90{background:#f7f3f2!important;color:#1c1b1b!important}
+#staffDashboardView .border-zahya-rose\/20,#staffDashboardView .border-zahya-rose\/25{border-color:#e5e2e1!important}
+#staffDashboardView .text-zahya-cream,#staffDashboardView .text-zahya-beige,#staffDashboardView .text-white{color:#1c1b1b!important}
+#staffDashboardView .text-zahya-rose,#staffDashboardView .text-zahya-gold{color:#aa3700!important}
+#staffDashboardView .bg-zahya-rose\/10,#staffDashboardView .bg-zahya-gold\/10{background:#f7f3f2!important}
+#staffDashboardView .rounded-3xl{border-radius:16px!important}
+#staffDashboardView .shadow-xl,#staffDashboardView .shadow-2xl{box-shadow:0 8px 26px rgba(28,27,27,.06)!important}
+#staffDashboardView input,#staffDashboardView select,#staffDashboardView textarea{background:#fff!important;color:#1c1b1b!important;border-color:#d8d3d1!important}
+#staffDashboardView button{transition:all .18s ease}
+#staffDashboardView .bg-gradient-to-l,#staffDashboardView .bg-gradient-to-r{background-image:none!important}
+@media(max-width:640px){#catalogGridContainer{gap:14px!important}#catalogGridContainer article{padding:8px;border-radius:12px}#staffDashboardView>header{position:relative!important}}
+
+</style>
 
 
   <script id="zahya-notifications-runtime">
