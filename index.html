@@ -455,6 +455,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
 </div>
 <style>
 .more-link{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:11px 12px;border-radius:13px;font-size:13px;font-weight:700;color:#231c1a}
+/* Android WebView: prevent the floating More button label from being clipped */
+#zahyaMoreDock{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100vw - 24px);z-index:95}
+#zahyaMoreToggle{display:inline-flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:9px;min-height:48px;min-width:112px;max-width:calc(100vw - 24px);padding:12px 18px;white-space:nowrap;line-height:1.4;overflow:visible;box-sizing:border-box}
+#zahyaMoreToggle i,#zahyaMoreToggle span{display:block;flex:0 0 auto;white-space:nowrap;line-height:1.4}
+#zahyaMorePanel{max-width:calc(100vw - 24px);max-height:min(78vh,calc(100dvh - 100px));overscroll-behavior:contain}
+@media(max-width:380px){#zahyaMoreToggle{min-width:104px;padding:11px 14px;font-size:13px}}
 .more-link:hover{background:#f6e9e6}.more-link i{width:19px;text-align:center;color:#b57b73}
 .theme-choice{display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid #e5d7d2;border-radius:12px;padding:10px 4px;font-size:11px;font-weight:800}
 .theme-choice.active{border-color:#b57b73;background:#f8e9e6;color:#7e4b45}
