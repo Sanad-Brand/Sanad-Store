@@ -303,6 +303,16 @@ public class MainActivity extends FragmentActivity {
         nextParams.topMargin = dp(20);
         screen.addView(next, nextParams);
 
+        TextView guest = new TextView(this);
+        guest.setText("المتابعة كضيف");
+        guest.setTextColor(CREAM);
+        guest.setTextSize(14);
+        guest.setGravity(Gravity.CENTER);
+        guest.setVisibility(View.GONE);
+        LinearLayout.LayoutParams guestParams = new LinearLayout.LayoutParams(-1, dp(48));
+        guestParams.topMargin = dp(6);
+        screen.addView(guest, guestParams);
+
         TextView foot = new TextView(this);
         foot.setText("أناقة تبدأ من هنا");
         foot.setTextColor(Color.rgb(151,129,112));
@@ -312,12 +322,32 @@ public class MainActivity extends FragmentActivity {
         footParams.topMargin = dp(8);
         screen.addView(foot, footParams);
 
-        Runnable finishIntro = () -> {
+        Runnable finishGate = () -> {
             appPrefs.edit().putBoolean("store_intro_seen", true).apply();
             screen.animate().alpha(0f).translationY(-dp(18)).setDuration(260).withEndAction(() -> {
                 container.removeView(screen);
                 dismissSplash();
             }).start();
+        };
+        Runnable showGate = () -> {
+            page[0] = 3;
+            skip.setVisibility(View.GONE);
+            emblem.setText("♡");
+            title.setText("تجربتك مع زاهية تبدأ هنا");
+            description.setText("سجّل دخولك لمتابعة طلباتك وفواتيرك، أو ادخل كضيف وتصفّح براحتك.");
+            dots.setVisibility(View.GONE);
+            next.setText("تسجيل الدخول أو إنشاء حساب");
+            guest.setVisibility(View.VISIBLE);
+            foot.setText("اختار الطريقة اللي تريحك");
+            next.setOnClickListener(v -> {
+                finishGate.run();
+                web.postDelayed(() -> openCustomerLoginWhenReady(20), 300);
+            });
+            guest.setOnClickListener(v -> finishGate.run());
+            title.setTranslationY(dp(10));
+            title.animate().translationY(0).setDuration(320).start();
+            emblem.setScaleX(.8f); emblem.setScaleY(.8f);
+            emblem.animate().scaleX(1f).scaleY(1f).setDuration(360).start();
         };
         Runnable[] render = new Runnable[1];
         render[0] = () -> {
@@ -340,13 +370,25 @@ public class MainActivity extends FragmentActivity {
         };
         next.setOnClickListener(v -> {
             if(page[0] < 2) { page[0]++; render[0].run(); }
-            else finishIntro.run();
+            else if(page[0] == 2) showGate.run();
+            else finishGate.run();
         });
-        skip.setOnClickListener(v -> finishIntro.run());
+        skip.setOnClickListener(v -> showGate.run());
         render[0].run();
         screen.setAlpha(1f); screen.setTranslationY(dp(10));
         screen.animate().translationY(0).setDuration(450).start();
         return screen;
+    }
+
+    private void openCustomerLoginWhenReady(int attempts) {
+        if (web == null || attempts < 0) return;
+        web.evaluateJavascript("(typeof window.openCustomerAccountModal === 'function')", value -> {
+            if ("true".equals(value)) {
+                web.evaluateJavascript("window.openCustomerAccountModal()", null);
+            } else if (attempts > 0) {
+                web.postDelayed(() -> openCustomerLoginWhenReady(attempts - 1), 300);
+            }
+        });
     }
 
     private View makeSplash() {
