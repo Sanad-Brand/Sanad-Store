@@ -278,6 +278,22 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   </head>
 <body class="min-h-screen flex flex-col selection:bg-zahya-rose selection:text-zahya-charcoal">
+<style>
+#zahyaWelcomeFlow{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at top,#60413b,#211715 55%,#100c0b);color:#fff}
+#zahyaWelcomeFlow.active{display:flex}#zahyaWelcomeFlow .zw-card{width:min(100%,450px);min-height:min(650px,92dvh);border:1px solid #d9a7a055;border-radius:30px;background:linear-gradient(155deg,#30221f,#17100f);box-shadow:0 28px 90px #0009;padding:26px 23px;display:flex;flex-direction:column}
+#zahyaWelcomeFlow .zw-brand{text-align:center;color:#d9a7a0;letter-spacing:5px;font-weight:900;font-size:11px}
+#zahyaWelcomeFlow .zw-icon{width:100px;height:100px;border-radius:32px;margin:30px auto 20px;display:grid;place-items:center;background:linear-gradient(145deg,#f2dfd2,#c78f88);color:#2b1c19;font-size:42px}
+#zahyaWelcomeFlow h1{text-align:center;font-size:26px;font-weight:900;margin:0 0 12px}#zahyaWelcomeFlow p{text-align:center;color:#eadbd5;line-height:2;font-size:14px}
+#zahyaWelcomeFlow .zw-list{display:grid;gap:10px;margin:25px 0}#zahyaWelcomeFlow .zw-item{padding:13px;border:1px solid #ffffff18;background:#ffffff09;border-radius:16px;font-size:13px}
+#zahyaWelcomeFlow .zw-actions{margin-top:auto;display:grid;gap:10px}#zahyaWelcomeFlow button{border-radius:16px;padding:14px;font-weight:800}
+#zahyaWelcomeFlow .zw-primary{background:linear-gradient(110deg,#e5b9ad,#c98d83);color:#241714;border:0}#zahyaWelcomeFlow .zw-secondary{background:transparent;border:1px solid #ffffff35;color:#f4e7e0}
+</style>
+<section id="zahyaWelcomeFlow" role="dialog" aria-modal="true" aria-label="مرحباً بك في زاهية"><div class="zw-card">
+<div class="zw-brand">Z A H Y A</div>
+<div id="zwIntro"><div class="zw-icon"><i class="fa-solid fa-feather-pointed"></i></div><h1 id="zwTitle">أهلاً بيك في زَاهِيَة</h1><p id="zwCopy">تجربة تسوّق أنيقة من أول اختيارك لحد وصول طلبك.</p><div id="zwList" class="zw-list"></div><div class="zw-actions"><button class="zw-primary" id="zwNext" onclick="zahyaWelcomeNext()">التالي</button><button class="zw-secondary" onclick="zahyaWelcomeSkip()">تخطي التعريف</button></div></div>
+<div id="zwGate" style="display:none"><div class="zw-icon"><i class="fa-solid fa-user-shield"></i></div><h1>تجربتك مع زاهية تبدأ هنا</h1><p>سجّل دخولك لمتابعة طلباتك وفواتيرك، أو ادخل كضيف وتصفّح براحتك.</p><div class="zw-actions"><button class="zw-primary" onclick="zahyaWelcomeLogin()">تسجيل الدخول أو إنشاء حساب</button><button class="zw-secondary" onclick="zahyaContinueAsGuest()">المتابعة كضيف</button></div></div>
+</div></section>
+
 
   <noscript><div style="padding:20px;text-align:center">زاهية | ZAHYA — دار أزياء: عبايات وفساتين وأطقم فاخرة بتوصيل لجميع محافظات مصر. من فضلك فعّلي JavaScript لتصفح المتجر.</div></noscript>
 
@@ -559,7 +575,11 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
             <input type="password" id="custLoginPassword" required autocomplete="current-password" class="inp" /></div>
           <button type="submit" class="btn-zahya w-full py-3.5 rounded-2xl bg-zahya-charcoal text-white font-bold text-sm shadow-lg">دخول لحسابي واسترجاع فواتيري</button>
         </form>
-
+        <div id="zahyaSocialLoginButtons" class="grid grid-cols-2 gap-3 mt-4">
+          <button type="button" onclick="signInWithZahyaProvider('google')" class="flex items-center justify-center gap-2 rounded-2xl border bg-white py-3 text-sm font-bold"><i class="fa-brands fa-google text-[#4285F4]"></i> Google</button>
+          <button type="button" onclick="signInWithZahyaProvider('facebook')" class="flex items-center justify-center gap-2 rounded-2xl border bg-white py-3 text-sm font-bold"><i class="fa-brands fa-facebook text-[#1877F2]"></i> Facebook</button>
+        </div>
+        <p class="text-[10px] text-center text-zahya-charcoal/55 mt-2">تسجيل آمن عبر حسابك لدى Google أو Facebook</p>
         <form id="customerRegisterForm" onsubmit="saveCustomerProfile(event)" class="hidden space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div><label class="lbl" for="custProfName">الاسم بالكامل *</label><input type="text" id="custProfName" required placeholder="مثال: مريم محمود" class="inp" /></div>
@@ -2653,7 +2673,41 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       if (!requireAdmin('orders')) return;
       const printWindow = window.open('', '_blank');
       if (!printWindow) { showToast('اسمح بفتح النوافذ المنبثقة للموقع علشان نجهز ملف PDF.', 'error'); return; }
-      printWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير أوردرات زاهية</title></head><body style="font-family:Arial,sans-serif;padding:24px">جاري تجهيز التقرير...</body></html>');
+      printWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير أوردرات زاهية</title></head><body style="font-family:Arial,sans-serif;padding:24px">جاري تجهيز التقرير...<script>
+(()=>{
+ const native=!!(window.ZahyaNative&&typeof ZahyaNative.isStoreApp==='function'&&ZahyaNative.isStoreApp());
+ const pages=[
+  ['أهلاً بيك في زَاهِيَة','تسوّق تشكيلات أنيقة واكتشف القطع الجديدة.',['🛍️ تصفّح التشكيلات والقطع الجديدة','🚚 توصيل لجميع محافظات مصر','✨ اطلب تصميم خاص على ذوقك']],
+  ['كل طلباتك في مكان واحد','حسابك بيسهّل عليك متابعة كل خطوة.',['📦 تابع حالة طلبك أول بأول','🧾 ارجع لفواتيرك وطلباتك','🔐 بيانات حسابك محفوظة بأمان']],
+  ['اختار طريقة الدخول','اعمل حساب أو سجّل دخولك، أو ابدأ كضيف.',['✉️ البريد وكلمة المرور','🌐 Google أو Facebook','👤 تصفّح واطلب كضيف']]
+ ];
+ let step=0;
+ function draw(){const p=pages[step];document.getElementById('zwTitle').textContent=p[0];document.getElementById('zwCopy').textContent=p[1];document.getElementById('zwList').innerHTML=p[2].map(x=>'<div class="zw-item">'+x+'</div>').join('');document.getElementById('zwNext').textContent=step===2?'ابدأ الآن':'التالي'}
+ function gate(){document.getElementById('zwIntro').style.display='none';document.getElementById('zwGate').style.display='block';document.getElementById('zahyaWelcomeFlow').classList.add('active')}
+ function hide(){document.getElementById('zahyaWelcomeFlow').classList.remove('active')}
+ window.zahyaWelcomeNext=()=>{if(step<2){step++;draw()}else{localStorage.setItem('zahya_intro_seen','1');gate()}};
+ window.zahyaWelcomeSkip=()=>{localStorage.setItem('zahya_intro_seen','1');gate()};
+ window.zahyaWelcomeLogin=()=>{hide();if(typeof openCustomerAccountModal==='function')openCustomerAccountModal()};
+ window.zahyaContinueAsGuest=()=>{localStorage.setItem('zahya_guest_mode','1');hide()};
+ window.signInWithZahyaProvider=async provider=>{
+  if(!['google','facebook'].includes(provider))return;
+  try{const redirectTo=native?'zahya://auth-callback':location.origin+location.pathname;
+   const {data,error}=await supabaseClient.auth.signInWithOAuth({provider,options:{redirectTo,skipBrowserRedirect:native}});
+   if(error)throw error;if(native&&data?.url)ZahyaNative.openExternalUrl(data.url);
+  }catch(e){console.error(e);showToast(/provider is not enabled|unsupported provider/i.test(String(e.message))?'مزوّد تسجيل الدخول ده لسه مش متفعّل في إعدادات Supabase.':'تعذر بدء تسجيل الدخول. راجع الاتصال وإعدادات المزوّد.','error')}
+ };
+ window.addEventListener('load',async()=>{
+  if(!native)return;draw();setTimeout(async()=>{
+   const {data}=await supabaseClient.auth.getSession();if(data?.session?.user)return;
+   if(localStorage.getItem('zahya_intro_seen')!=='1')document.getElementById('zahyaWelcomeFlow').classList.add('active');
+   else if(localStorage.getItem('zahya_guest_mode')!=='1')gate();
+  },700)
+ });
+ const original=window.openCustomerAccountModal;
+ if(typeof original==='function')window.openCustomerAccountModal=function(){hide();localStorage.removeItem('zahya_guest_mode');original()};
+})();
+</script>
+</body></html>');
       printWindow.document.close();
       showToast('جاري تحميل الأوردرات وتجهيز ملف PDF...', 'info');
       const { data, error } = await supabaseClient.from('orders').select('order_code, data, status, created_at').order('created_at', { ascending: false });
