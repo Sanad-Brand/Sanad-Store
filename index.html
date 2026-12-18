@@ -282,6 +282,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     html.zahya-dark .text-gray-600,html.zahya-dark .text-gray-700{color:#ccc!important}
     .zahya-en{font-family:Arial,sans-serif!important}
     #publicContactInfo a{text-decoration:underline;text-underline-offset:3px}
+  @media(max-width:767px){header.sticky .flex.items-center.gap-2.sm\\:gap-3{gap:6px!important}header.sticky .flex.items-center.gap-2.sm\\:gap-3>button{display:none!important}}
   </style>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   </head>
@@ -477,6 +478,55 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     </div>
   </section>
 </div>
+
+<nav id="zahyaBottomNav" aria-label="التنقل الرئيسي">
+  <button type="button" class="zahya-nav-item" onclick="openCustomerAccountModal()" aria-label="My account">
+    <i class="fa-regular fa-user"></i><span>My account</span>
+  </button>
+  <a href="#home" class="zahya-nav-item" aria-label="Home">
+    <i class="fa-solid fa-house"></i><span>Home</span>
+  </a>
+  <button type="button" class="zahya-nav-item zahya-nav-more" onclick="toggleZahyaMore()" aria-label="المزيد" aria-controls="zahyaMorePanel">
+    <i class="fa-solid fa-ellipsis-vertical"></i><span>المزيد</span>
+  </button>
+  <button type="button" class="zahya-nav-item zahya-nav-cart" onclick="toggleCartDrawer(true)" aria-label="سلة المشتريات">
+    <span class="zahya-nav-cart-icon"><i class="fa-solid fa-bag-shopping"></i><b id="zahyaBottomCartCount">0</b></span><span>السلة</span>
+  </button>
+</nav>
+
+<style>
+/* ZAHYA mobile app navigation */
+#zahyaBottomNav{display:none}
+@media(max-width:767px){
+  body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+  #zahyaBottomNav{position:fixed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:2px;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));z-index:99980;min-height:66px;padding:7px 8px;border:1px solid #d9b9ae;border-radius:22px;background:rgba(255,250,247,.97);box-shadow:0 10px 34px rgba(42,25,22,.20);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);direction:ltr}
+  .zahya-nav-item{min-width:0;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:#55413e;font:700 10px/1.2 Arial,sans-serif;text-decoration:none;border-radius:15px;cursor:pointer}
+  .zahya-nav-item>i,.zahya-nav-cart-icon>i{font-size:19px;color:#98675f}
+  .zahya-nav-item:active{background:#f2e3df}
+  .zahya-nav-cart-icon{position:relative;display:inline-flex}
+  .zahya-nav-cart-icon b{position:absolute;top:-8px;right:-11px;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#b77d74;color:#fff;font:800 10px/17px Arial;text-align:center}
+  #zahyaMoreDock{position:fixed!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;z-index:99979!important;pointer-events:none}
+  #zahyaMoreToggle{display:none!important}
+  #zahyaMorePanel{pointer-events:auto;position:absolute!important;left:50%!important;right:auto!important;bottom:0!important;transform:translateX(-50%)!important;width:min(92vw,360px)!important;max-height:calc(100dvh - 120px)!important}
+  #zahyaNotifBell{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+  #zahyaNotifPanel{bottom:calc(154px + env(safe-area-inset-bottom))!important}
+}
+html.zahya-dark #zahyaBottomNav{background:rgba(28,25,25,.97);border-color:#594541;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+html.zahya-dark .zahya-nav-item{color:#f3e9e5}
+html.zahya-dark .zahya-nav-item>i,html.zahya-dark .zahya-nav-cart-icon>i{color:#e0aaa0}
+html.zahya-dark .zahya-nav-item:active{background:#39302e}
+/* Dark theme contrast fixes for inherited Tailwind text colors and cards */
+html.zahya-dark body{color:#f4eeee!important}
+html.zahya-dark .text-zahya-charcoal,html.zahya-dark .text-gray-900,html.zahya-dark .text-black{color:#f5eeee!important}
+html.zahya-dark .text-zahya-roseDark{color:#e4aaa1!important}
+html.zahya-dark .text-gray-500,html.zahya-dark .text-gray-400{color:#c7bdb9!important}
+html.zahya-dark .bg-zahya-cream,html.zahya-dark .bg-white,html.zahya-dark .bg-gray-50,html.zahya-dark .bg-gray-100{background-color:#222020!important;color:#f5eeee!important}
+html.zahya-dark .border-gray-200,html.zahya-dark .border-gray-300{border-color:#514846!important}
+html.zahya-dark #customerAccountModal,html.zahya-dark #cartDrawer,html.zahya-dark #cartDrawer>div{color:#f5eeee}
+html.zahya-dark #cartDrawer .bg-white,html.zahya-dark #customerAccountModal .bg-white{background:#242020!important;color:#f5eeee!important}
+html.zahya-dark #cartDrawer label,html.zahya-dark #customerAccountModal label{color:#f0e5e1!important}
+html.zahya-dark .zahya-nav-item span{color:inherit!important}
+</style>
 <style>
 .more-link{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:11px 12px;border-radius:13px;font-size:13px;font-weight:700;color:#231c1a}
 /* Android WebView: prevent the floating More button label from being clipped */
@@ -1682,6 +1732,12 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
     }
 
     function renderCart() {
+      const syncBottomCartBadge = () => {
+        const source=document.getElementById('cartBadgeCount');
+        const target=document.getElementById('zahyaBottomCartCount');
+        if(source&&target) target.textContent=source.textContent||'0';
+      };
+      setTimeout(syncBottomCartBadge,0);
       const list = document.getElementById('cartItemsList'), badge = document.getElementById('cartBadgeCount');
       if (badge) badge.textContent = state.cart.length;
       const t = computeTotals();
