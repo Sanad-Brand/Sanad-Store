@@ -2786,7 +2786,8 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
         '<style>*{box-sizing:border-box}body{font-family:Cairo,Arial,sans-serif;color:#231c1a;margin:0;padding:22px}header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #b57b73;padding-bottom:14px;margin-bottom:18px}h1{font-size:22px;margin:0 0 5px;color:#6f4540}p{margin:0;color:#666;font-size:12px}.count{background:#f3dfdc;border-radius:10px;padding:9px 14px;font-weight:800}table{width:100%;border-collapse:collapse;font-size:9px}th{background:#231c1a;color:#fff;font-weight:700}th,td{border:1px solid #d8c8bf;padding:6px 5px;text-align:right;vertical-align:top;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#faf3ec}footer{margin-top:16px;text-align:center;font-size:10px;color:#777}@page{size:A4 landscape;margin:12mm}@media print{body{padding:0}thead{display:table-header-group}tr{break-inside:avoid}}</style></head><body>' +
         '<header><div><h1>' + safe(title) + ' – زاهية</h1><p>تاريخ التصدير: ' + safe(date) + '</p></div><div class="count">إجمالي الأوردرات: ' + selected.length + '</div></header>' +
         '<table><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table><footer>تقرير داخلي صادر من نظام إدارة زاهية</footer>' +
-        '<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print();},700);});<\/script></body></html>';
+        '<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print();},700);});<\/script><script src="./support-center.js?v=1" defer></script>
+</body></html>';
       printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
       recordAdminAction(kind === 'new' ? 'تصدير الأوردرات الجديدة' : 'تصدير الأوردرات المعدّلة', 'تجهيز تقرير PDF لعدد ' + selected.length + ' أوردر.');
       showToast('تم تجهيز التقرير. اختار Save as PDF من نافذة الطباعة لحفظه.', 'success');
