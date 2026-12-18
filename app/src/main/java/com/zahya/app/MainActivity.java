@@ -117,7 +117,7 @@ public class MainActivity extends FragmentActivity {
         settingsButton.setContentDescription("إعدادات اللغة والمظهر");
         settingsButton.setOnClickListener(v -> showAppPreferencesMenu(v));
         toolbar.addView(settingsButton, new LinearLayout.LayoutParams(dp(42),dp(52)));
-        root.addView(toolbar, new LinearLayout.LayoutParams(-1,dp(56)));
+        if (isControl) root.addView(toolbar, new LinearLayout.LayoutParams(-1,dp(56)));
 
         FrameLayout webFrame = new FrameLayout(this);
         web = new WebView(this);
