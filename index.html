@@ -1879,6 +1879,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       const l = document.getElementById('headerAccountLabel');
       if (l) l.textContent = state.customer ? state.customer.name.split(' ')[0] : 'حسابي / دخول';
     }
+    let googleProfileCompletionActive = false;
     function switchCustomerAuthMode(mode) {
       const isLogin = mode === 'login';
       document.getElementById('customerSignInForm').classList.toggle('hidden', !isLogin);
@@ -1886,6 +1887,11 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       const on = 'py-2.5 rounded-xl text-xs font-bold bg-zahya-charcoal text-white shadow-sm transition-all', off = 'py-2.5 rounded-xl text-xs font-bold text-zahya-charcoal transition-all';
       document.getElementById('authModeBtn-login').className = isLogin ? on : off;
       document.getElementById('authModeBtn-register').className = isLogin ? off : on;
+      const passwordInput = document.getElementById('custProfPassword');
+      if (passwordInput) {
+        passwordInput.required = !googleProfileCompletionActive;
+        passwordInput.closest('div')?.classList.toggle('hidden', googleProfileCompletionActive);
+      }
     }
     async function saveCustomerCloudProfile(profile, userId) {
       const row = {
@@ -2051,9 +2057,25 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
         dob: document.getElementById('custProfDob').value,
         gender: document.getElementById('custProfGender').value
       };
+      const { data: { session: activeSession } } = await supabaseClient.auth.getSession();
+      const completingGoogleProfile = !!(activeSession?.user?.id &&
+        activeSession.user.email?.toLowerCase() === profile.email);
       const duplicate = (state.customersList || []).some(c =>
-        c.email === profile.email || c.phone === profile.phone);
-      if (duplicate) { showToast('يوجد حساب قديم بهذه البيانات. سجلي الدخول لنقله إلى النظام الجديد.', 'error'); switchCustomerAuthMode('login'); return; }
+        (c.email || '').toLowerCase() !== profile.email &&
+        (c.email?.toLowerCase() === profile.email || (profile.phone && c.phone === profile.phone)));
+      if (duplicate) { showToast('رقم الهاتف مستخدم في حساب آخر. راجع بياناتك أو تواصل مع خدمة العملاء.', 'error'); return; }
+      if (completingGoogleProfile) {
+        try {
+          await saveCustomerCloudProfile(profile, activeSession.user.id);
+          googleProfileCompletionActive = false;
+          await activateCustomerSession(activeSession.user, profile);
+          showToast('تم استكمال حساب Google بنجاح.', 'success');
+        } catch (err) {
+          console.error('Google profile completion failed:', err);
+          showToast(err.message || 'تعذر حفظ بيانات الحساب. حاول مرة أخرى.', 'error');
+        }
+        return;
+      }
       const { data, error } = await supabaseClient.auth.signUp({
         email: profile.email, password,
         options: { data: { full_name: profile.name, phone: profile.phone, date_of_birth: profile.dob, gender: profile.gender },
@@ -2540,6 +2562,18 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
                 const saved = await saveCustomerCloudProfile(profileData, session.user.id);
                 applyCustomerProfile(saved, session.user.id);
                 await loadCustomerOrders();
+              } else {
+                // Google authenticated successfully; collect the required customer phone before activating the profile.
+                googleProfileCompletionActive = true;
+                document.getElementById('custProfName').value = profileData.name || '';
+                document.getElementById('custProfEmail').value = email;
+                document.getElementById('custProfPhone').value = profileData.phone || '';
+                document.getElementById('custProfDob').value = profileData.dob || '';
+                const genderSelect = document.getElementById('custProfGender');
+                if (profileData.gender) genderSelect.value = profileData.gender;
+                openCustomerAccountModal();
+                switchCustomerAuthMode('register');
+                showToast('تم تسجيل الدخول بـ Google. كمّل رقم موبايلك لتفعيل حسابك واسترجاع فواتيرك.', 'info');
               }
             }
             sessionStorage.removeItem('zahya_logged_admin');
