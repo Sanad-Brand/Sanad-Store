@@ -39,3 +39,15 @@ dependencies {
     implementation 'androidx.fragment:fragment:1.8.5'
     implementation 'androidx.biometric:biometric:1.1.0'
 }
+
+    
+// Keep Kotlin stdlib artifacts aligned across AndroidX dependencies.
+// Older biometric transitive dependencies otherwise pull jdk7/jdk8 1.6.x
+// alongside the 1.8.x stdlib, causing duplicate-class failures.
+configurations.configureEach {
+    resolutionStrategy.force(
+        'org.jetbrains.kotlin:kotlin-stdlib:1.8.22',
+        'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22',
+        'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+    )
+}
