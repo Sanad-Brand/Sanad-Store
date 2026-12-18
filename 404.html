@@ -1125,6 +1125,15 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
           adminAuditLogs: Array.isArray(saved.adminAuditLogs) ? saved.adminAuditLogs : []
         } : JSON.parse(JSON.stringify(DEFAULT_STATE));
         // لا نعتبر بيانات العميل المحلية جلسة دخول؛ جلسات العملاء تُستعاد من Supabase Auth.
+        // Orders and staff profiles contain personal/operational data; never persist them in browser storage.
+        base.orders = [];
+        base.staffProfiles = [];
+        try {
+          const sanitized = { ...base };
+          delete sanitized.currentAdmin;
+          delete sanitized.customer;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
+        } catch (_) {}
         base.customer = null;
         // لا تستعد صلاحيات الأدمن من localStorage/sessionStorage مطلقاً.
         // الجلسة والصلاحيات تُستعاد لاحقاً حصرياً من Supabase Auth + admin_users/staff_profiles.
@@ -1239,7 +1248,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
 
     function saveState() {
       try {
-        const toSave = { ...state }; delete toSave.currentAdmin; delete toSave.customer;
+        const toSave = { ...state }; delete toSave.currentAdmin; delete toSave.customer; delete toSave.orders; delete toSave.staffProfiles;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
         scheduleSharedSiteDataSave();
         return true;
