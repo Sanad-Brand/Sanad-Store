@@ -3442,9 +3442,11 @@ input,select,textarea{accent-color:var(--zh-orange)}
     }
     function initSitePreferences() {
       applySiteTheme();setSiteLanguage(localStorage.getItem(ZAHYA_LANG_KEY)||'ar');
-      if(zahyaTranslationObserver)zahyaTranslationObserver.disconnect();
-      zahyaTranslationObserver=new MutationObserver(()=>{const lang=localStorage.getItem(ZAHYA_LANG_KEY)||'ar';translateSiteContent(lang);});
-      zahyaTranslationObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+      // Translation is applied on initial load and when the customer changes language.
+      // Avoid a whole-document MutationObserver here: the storefront renders frequently
+      // (catalog, cart, account and admin UI) and observing every text mutation can freeze
+      // low-memory mobile browsers.
+      if(zahyaTranslationObserver){zahyaTranslationObserver.disconnect();zahyaTranslationObserver=null;}
       if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if((localStorage.getItem(ZAHYA_THEME_KEY)||'system')==='system')applySiteTheme();});
     }
     
