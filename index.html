@@ -478,6 +478,8 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
         <button onclick="openLegalModal('privacy')" data-zahya-label="privacy" class="hover:text-white underline-offset-2 hover:underline">سياسة الخصوصية</button>
         <button onclick="openLegalModal('terms')" data-zahya-label="terms" class="hover:text-white underline-offset-2 hover:underline">الشروط والأحكام</button>
         <button onclick="openTrackModal()" data-zahya-label="track" class="hover:text-white underline-offset-2 hover:underline">تتبع طلبي</button>
+        <button onclick="openReturnRequestModal()" class="hover:text-white underline-offset-2 hover:underline" data-zahya-key="requestReturn">تقديم طلب استرجاع</button>
+        <button onclick="openContactModal()" class="hover:text-white underline-offset-2 hover:underline" data-zahya-key="contact">تواصل معنا</button>
       </div>
       <div class="text-center sm:text-right"><h3 id="contactHeading" class="text-sm font-bold text-white mb-1" data-zahya-label="contact">تواصل معنا</h3><div id="publicContactInfo" class="text-xs text-zahya-beige/80 flex flex-col gap-1"></div></div>
       <div id="publicSocialLinksContainer" class="flex items-center gap-2.5"></div>
@@ -3358,7 +3360,47 @@ input,select,textarea{accent-color:var(--zh-orange)}
       'تفصيل خاص يتطلب مراجعة المقاسات والتفاصيل مع فريقنا قبل التنفيذ.':'Custom designs require confirmation of measurements and details with our team before production.',
       'إغلاق':'Close','العودة إلى واجهة المتجر':'Back to store','تأكيد':'Confirm','إلغاء':'Cancel',
       'الوصلة فصلت! ⚡':'Connection lost! ⚡','حاول الاتصال تاني':'Try connecting again','بنستنى رجوع الاتصال...':'Waiting for connection...',
-      'العنوان ده مش موجود 404':'This page could not be found (404)','الرجوع لزاهية':'Back to ZAHYA'
+      'العنوان ده مش موجود 404':'This page could not be found (404)','الرجوع لزاهية':'Back to ZAHYA',
+      'تشكيلة زَاهِيَة الحصرية — اضغطي على أي قطعة لعرضها بكامل التفاصيل':'The exclusive ZAHYA collection — select any item to view full details',
+      'عايزة تصميم بمواصفاتك؟ اطلبي تفصيل خاص':'Want a design made for you? Request a custom piece',
+      'استبدال واسترجاع':'Returns & exchanges','راجعي سياسة الاستبدال بالأسفل':'See the returns policy below',
+      'بالتسجيل أنتِ توافقين على':'By registering, you agree to our','سياسة الخصوصية':'Privacy policy',
+      'حساب نشط':'Active account','مرحباً':'Welcome','أوردراتي الجارية (تعديل 24 ساعة)':'My active orders (24-hour edit window)',
+      'سجل فواتيري':'My invoices','البطاقة المحظوظة':'Lucky card','بيانات التوصيل (جميع محافظات مصر)':'Delivery details (all Egypt governorates)',
+      'المجموع الفرعي:':'Subtotal:','قيمة الخصم:':'Discount:','مصاريف الشحن:':'Shipping fee:','الإجمالي النهائي:':'Grand total:',
+      'تأكيد وإرسال الأوردر الآن':'Confirm and place order','استخراج الفاتورة PDF / طباعة':'Export invoice PDF / Print',
+      'رقم الأوردر *':'Order number *','رقم الهاتف المسجل بالطلب *':'Phone number used for this order *',
+      'رقم الهاتف المسجل بالطلب':'Phone number used for this order','رقم الطلب':'Order number',
+      'رقم الطلب ورقم الموبايل المسجل بالشراء.':'the order number and phone number used at checkout.',
+      'جاري البحث عن الطلب...':'Searching for your order...','الحالة الحالية:':'Current status:',
+      'لو حالة الطلب اتغيرت، حدّث الصفحة وأعد البحث.':'If the order status changes, refresh the page and search again.',
+      'تعذر إرسال الطلب. حاول مرة أخرى أو تواصل معنا مباشرة.':'Unable to send your request. Please try again or contact us directly.',
+      'تم إرسال طلب الاسترجاع بنجاح. فريقنا هيراجعه ويتواصل معاك.':'Your return request was sent. Our team will review it and contact you.',
+      'راجع رقم الطلب ورقم الهاتف وسبب الاسترجاع.':'Check the order number, phone number, and return reason.',
+      'القطع المفصّلة خصيصاً حسب الطلب لا تُستبدل ولا تُسترجع إلا في حال وجود عيب تصنيع واضح.':'Custom-made items are not eligible for return or exchange unless there is a clear manufacturing defect.',
+      'في حال وجود عيب تصنيع أو اختلاف عن المنتج المطلوب، تتحمل زَاهِيَة مصاريف الشحن.':'If an item has a manufacturing defect or differs from the ordered item, ZAHYA covers shipping.',
+      'لطلب الاستبدال تواصلي معنا عبر واتساب أو البريد الإلكتروني مع رقم الأوردر.':'To request an exchange, contact us through WhatsApp or email and include your order number.',
+      'يحق لكِ طلب الاطلاع على بياناتك أو تعديلها أو حذفها في أي وقت عبر التواصل معنا، وفقاً لقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020.':'You may request access to, correction of, or deletion of your data by contacting us, in accordance with Egypt Personal Data Protection Law No. 151 of 2020.',
+      'نستخدم Supabase لحفظ بيانات المتجر والطلبات والإعدادات المشتركة، وقد يحتفظ متصفحك مؤقتاً بالحقيبة وبيانات حساب العميل لتسهيل الاستخدام.':'We use Supabase to store store data, orders, and shared settings. Your browser may temporarily store your cart and customer account details for convenience.',
+      '[أضيفي بيانات المسؤول عن البيانات وبريد التواصل قبل الإطلاق]':'[Add the data controller details and contact email before launch]',
+      '[عدّلي هذه البنود حسب سياسة محلك الفعلية قبل الإطلاق]':'[Adjust these terms to match your actual store policy before launch]',
+      '[راجعي الشروط مع مختص قانوني قبل الإطلاق]':'[Review these terms with a legal professional before launch]',
+      'عرض تفصيلي شامل للقطعة • ZAHYA SHOWCASE':'Complete product view • ZAHYA SHOWCASE',
+      'صممي قطعتك على ذوقك':'Design your own piece','نوع القطعة *':'Item type *','نوع القماش *':'Fabric *',
+      'الطول (سم) *':'Length (cm) *','اللون *':'Color *','وصف الديزاين والتفاصيل المطلوبة *':'Design description and details *',
+      'التكلفة التقديرية للتفصيل الخاص:':'Estimated custom design price:','إضافة التصميم الخاص إلى الحقيبة':'Add custom design to bag',
+      'بوابة حسابات عملاء زَاهِيَة':'ZAHYA customer account portal','دخول لحسابي واسترجاع فواتيري':'Sign in to view my account and invoices',
+      'الاسم بالكامل *':'Full name *','تاريخ الميلاد *':'Date of birth *','الجنس *':'Gender *',
+      'أوردراتي الجارية (تعديل 24 ساعة)':'My active orders (24-hour edit period)','حقيبة التسوق وإتمام الطلب':'Shopping bag and checkout',
+      'لديكِ كود خصم؟':'Have a discount code?','بيانات التوصيل (جميع محافظات مصر)':'Delivery details (all Egypt governorates)',
+      'اسم المستلم *':'Recipient name *','المحافظة *':'Governorate *','المركز / المدينة *':'District / city *',
+      'العنوان التفصيلي (الشارع / رقم العقار / علامة مميزة) *':'Detailed address (street / building number / landmark) *',
+      'طريقة الدفع *':'Payment method *','ملاحظات إضافية على الأوردر':'Additional order notes',
+      'سياسة الاستبدال والاسترجاع':'Returns & exchanges policy','الشروط والأحكام':'Terms & conditions',
+      'إشعارات زاهية':'ZAHYA notifications','جاري تحميل الإشعارات...':'Loading notifications...',
+      'مفيش إشعارات جديدة حاليًا.':'No new notifications right now.','إرسال إشعار من الإدارة':'Send an admin notification',
+      'عنوان الإشعار':'Notification title','اكتب رسالة الإشعار':'Write your notification message',
+      'العملاء':'Customers','الاستاف':'Staff','الكل':'All','إرسال الإشعار':'Send notification'
     };
     const ZAHYA_UI_AR=Object.fromEntries(Object.entries(ZAHYA_UI_EN).map(([ar,en])=>[en,ar]));
     function zahyaTranslateText(value,lang){
