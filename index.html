@@ -3413,12 +3413,12 @@ input,select,textarea{accent-color:var(--zh-orange)}
       const root=document.body;if(!root)return;
       const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
       const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-      nodes.forEach(node=>{if(node.parentElement?.closest('script,style,textarea,[contenteditable="true"],#staffPortalOverlay'))return;node.nodeValue=zahyaTranslateText(node.nodeValue,lang);});
+      nodes.forEach(node=>{if(node.parentElement?.closest('script,style,textarea,[contenteditable="true"],#staffPortalOverlay'))return;const next=zahyaTranslateText(node.nodeValue,lang);if(next!==node.nodeValue)node.nodeValue=next;});
       root.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],input[aria-label],select[aria-label]').forEach(el=>{
         ['placeholder','aria-label'].forEach(attr=>{if(el.hasAttribute(attr))el.setAttribute(attr,zahyaTranslateText(el.getAttribute(attr),lang));});
       });
-      root.querySelectorAll('[data-zahya-key]').forEach(el=>{const ar=el.dataset.zahyaAr||el.textContent.trim();if(!el.dataset.zahyaAr)el.dataset.zahyaAr=ar;el.textContent=lang==='en'?(ZAHYA_UI_EN[ar]||ar):ar;});
-      document.querySelectorAll('.more-link span[data-zahya-key]').forEach(el=>{const key=el.dataset.zahyaKey;const labels={returns:'سياسة الاستبدال والاسترجاع',privacy:'سياسة الخصوصية',terms:'الشروط والأحكام',contact:'تواصل معنا',track:'تتبع الطلب',requestReturn:'تقديم طلب استرجاع'};const ar=labels[key];if(ar)el.textContent=lang==='en'?(ZAHYA_UI_EN[ar]||ar):ar;});
+      root.querySelectorAll('[data-zahya-key]').forEach(el=>{const ar=el.dataset.zahyaAr||el.textContent.trim();if(!el.dataset.zahyaAr)el.dataset.zahyaAr=ar;const next=lang==='en'?(ZAHYA_UI_EN[ar]||ar):ar;if(el.textContent!==next)el.textContent=next;});
+      document.querySelectorAll('.more-link span[data-zahya-key]').forEach(el=>{const key=el.dataset.zahyaKey;const labels={returns:'سياسة الاستبدال والاسترجاع',privacy:'سياسة الخصوصية',terms:'الشروط والأحكام',contact:'تواصل معنا',track:'تتبع الطلب',requestReturn:'تقديم طلب استرجاع'};const ar=labels[key];if(ar){const next=lang==='en'?(ZAHYA_UI_EN[ar]||ar):ar;if(el.textContent!==next)el.textContent=next;}});
       const more=document.getElementById('zahyaMorePanel');if(more)more.querySelectorAll('option').forEach(o=>{if(o.value==='system')o.textContent=lang==='en'?'Automatic':'تلقائي';});
       document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
     }
