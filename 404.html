@@ -1163,6 +1163,15 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       if (!force && publicJSON === lastCloudPublicJSON && adminJSON === lastCloudAdminJSON) return;
       cloudSaveInFlight = true;
       try {
+        // Never send privileged site_data writes with an anonymous Supabase session.
+        const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData?.session?.user?.id) {
+          throw new Error('جلسة الأدمن غير موجودة. سجّل دخولك مرة أخرى قبل حفظ التعديلات.');
+        }
+        const { data: ownerAccess, error: ownerError } = await supabaseClient.rpc('is_admin');
+        if (ownerError) throw ownerError;
+        if (ownerAccess !== true) throw new Error('الحساب الحالي لا يملك صلاحية حفظ إعدادات المالك.');
         const stamp = new Date().toISOString();
         const [pub, priv] = await Promise.all([
           supabaseClient.from('site_data').upsert({ key: 'public', data: publicData, updated_at: stamp }, { onConflict: 'key' }),
