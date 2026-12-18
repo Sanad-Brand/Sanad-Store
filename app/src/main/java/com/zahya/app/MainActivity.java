@@ -323,6 +323,8 @@ public class MainActivity extends FragmentActivity {
         screen.addView(foot, footParams);
 
         Runnable finishGate = () -> {
+            next.setEnabled(false);
+            guest.setEnabled(false);
             appPrefs.edit().putBoolean("store_intro_seen", true).apply();
             screen.animate().alpha(0f).translationY(-dp(18)).setDuration(260).withEndAction(() -> {
                 container.removeView(screen);
