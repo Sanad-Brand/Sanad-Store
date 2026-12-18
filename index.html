@@ -2386,13 +2386,25 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       }
     }
     function toggleZahyaMore(force) {
-      const panel=document.getElementById('zahyaMorePanel'); const button=document.getElementById('zahyaMoreToggle');
+      const panel=document.getElementById('zahyaMorePanel');
+      const button=document.getElementById('zahyaMoreToggle');
       if(!panel)return;
-      if(panel.parentElement!==document.body) document.body.appendChild(panel);
       const open=typeof force==='boolean'?force:panel.dataset.pageOpen!=='true';
-      panel.dataset.pageOpen=String(open); panel.classList.toggle('hidden',!open); panel.style.display=open?'block':'none';
-      panel.style.cssText += 'position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;z-index:100100!important;border-radius:0!important;transform:none!important;';
-      document.body.style.overflow=open?'hidden':''; button?.setAttribute('aria-expanded',String(open));
+      if(open && panel.parentElement!==document.body) document.body.appendChild(panel);
+      panel.dataset.pageOpen=String(open);
+      panel.classList.toggle('hidden',!open);
+      panel.style.setProperty('position','fixed','important');
+      panel.style.setProperty('inset','0','important');
+      panel.style.setProperty('width','100vw','important');
+      panel.style.setProperty('height','100dvh','important');
+      panel.style.setProperty('max-height','100dvh','important');
+      panel.style.setProperty('z-index','100100','important');
+      panel.style.setProperty('border-radius','0','important');
+      panel.style.setProperty('transform','none','important');
+      panel.style.display=open?'block':'none';
+      document.body.style.overflow=open?'hidden':'';
+      button?.setAttribute('aria-expanded',String(open));
+      if(open)panel.scrollTop=0;
     }
     function openContactModal(){
       const source=document.getElementById('publicContactInfo'),target=document.getElementById('contactModalContent');
