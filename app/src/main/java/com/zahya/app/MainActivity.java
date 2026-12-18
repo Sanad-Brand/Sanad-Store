@@ -35,6 +35,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.ProgressBar;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.graphics.Insets;
+import androidx.activity.OnBackPressedCallback;
 import com.zahya.app.AppUpdateHelper;
 
 public class MainActivity extends FragmentActivity {
@@ -58,7 +62,7 @@ public class MainActivity extends FragmentActivity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         isControl = BuildConfig.FLAVOR.equals("control");
         appPrefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         applyNativeTheme("system");
@@ -71,6 +75,11 @@ public class MainActivity extends FragmentActivity {
         appRoot = root;
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(DARK);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return windowInsets;
+        });
 
         LinearLayout toolbar = new LinearLayout(this);
         appToolbar = toolbar;
@@ -153,6 +162,13 @@ public class MainActivity extends FragmentActivity {
         }
         root.addView(webFrame, new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
+        ViewCompat.requestApplyInsets(root);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (web != null && web.canGoBack()) web.goBack();
+                else { setEnabled(false); getOnBackPressedDispatcher().onBackPressed(); }
+            }
+        });
         AppUpdateHelper.checkForImmediateUpdate(this);
         applyNativeTheme("system");
 
@@ -508,6 +524,5 @@ public class MainActivity extends FragmentActivity {
     @Override protected void onResume() { super.onResume(); AppUpdateHelper.resumeImmediateUpdate(this); }
 
     @Override protected void onSaveInstanceState(Bundle out) { if(web != null) web.saveState(out); super.onSaveInstanceState(out); }
-    @Override public void onBackPressed() { if(web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
     @Override protected void onDestroy() { if(connectivity != null && networkCallback != null) try { connectivity.unregisterNetworkCallback(networkCallback); } catch(Exception ignored) {} if(web != null) web.destroy(); super.onDestroy(); }
 }
