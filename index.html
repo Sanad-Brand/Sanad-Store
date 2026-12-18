@@ -2686,7 +2686,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
  const pages=[
   ['أهلاً بيك في زَاهِيَة','تسوّق تشكيلات أنيقة واكتشف القطع الجديدة.',['🛍️ تصفّح التشكيلات والقطع الجديدة','🚚 توصيل لجميع محافظات مصر','✨ اطلب تصميم خاص على ذوقك']],
   ['كل طلباتك في مكان واحد','حسابك بيسهّل عليك متابعة كل خطوة.',['📦 تابع حالة طلبك أول بأول','🧾 ارجع لفواتيرك وطلباتك','🔐 بيانات حسابك محفوظة بأمان']],
-  ['اختار طريقة الدخول','اعمل حساب أو سجّل دخولك، أو ابدأ كضيف.',['✉️ البريد وكلمة المرور','🌐 Google أو Facebook','👤 تصفّح واطلب كضيف']]
+  ['اختار طريقة الدخول','اعمل حساب أو سجّل دخولك، أو ابدأ كضيف.',['✉️ البريد وكلمة المرور','🌐 تسجيل الدخول باستخدام Google','👤 تصفّح واطلب كضيف']]
  ];
  let step=0;
  function draw(){const p=pages[step];document.getElementById('zwTitle').textContent=p[0];document.getElementById('zwCopy').textContent=p[1];document.getElementById('zwList').innerHTML=p[2].map(x=>'<div class="zw-item">'+x+'</div>').join('');document.getElementById('zwNext').textContent=step===2?'ابدأ الآن':'التالي'}
