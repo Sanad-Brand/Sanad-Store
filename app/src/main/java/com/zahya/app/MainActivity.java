@@ -99,12 +99,12 @@ public class MainActivity extends FragmentActivity {
         refresh.setContentDescription("تحديث الصفحة");
         refresh.setOnClickListener(v -> { if(web != null) web.reload(); });
         toolbar.addView(refresh, new LinearLayout.LayoutParams(dp(42),dp(52)));
-        TextView settings = new TextView(this);
-        settings.setText("⚙");
-        settings.setTextColor(GOLD); settings.setTextSize(22); settings.setGravity(Gravity.CENTER);
-        settings.setContentDescription("إعدادات اللغة والمظهر");
-        settings.setOnClickListener(v -> showAppPreferencesMenu(v));
-        toolbar.addView(settings, new LinearLayout.LayoutParams(dp(42),dp(52)));
+        TextView settingsButton = new TextView(this);
+        settingsButton.setText("⚙");
+        settingsButton.setTextColor(GOLD); settingsButton.setTextSize(22); settingsButton.setGravity(Gravity.CENTER);
+        settingsButton.setContentDescription("إعدادات اللغة والمظهر");
+        settingsButton.setOnClickListener(v -> showAppPreferencesMenu(v));
+        toolbar.addView(settingsButton, new LinearLayout.LayoutParams(dp(42),dp(52)));
         root.addView(toolbar, new LinearLayout.LayoutParams(-1,dp(56)));
 
         FrameLayout webFrame = new FrameLayout(this);
