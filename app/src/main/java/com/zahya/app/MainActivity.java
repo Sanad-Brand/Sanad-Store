@@ -129,7 +129,7 @@ public class MainActivity extends FragmentActivity {
                 return true;
             }
             @Override public void onPageFinished(WebView view, String url) {
-                dismissSplash();
+                if(!isControl || "off".equals(appPrefs.getString(BIOMETRIC_MODE, "off"))) dismissSplash();
                 if(isControl) view.evaluateJavascript("if(typeof checkStaffHashRoute==='function'){checkStaffHashRoute();}", null);
                 updateNetworkState();
                 if(isControl && !biometricPromptShownThisLaunch) {
@@ -244,8 +244,9 @@ public class MainActivity extends FragmentActivity {
         if(!isControl || appPrefs == null) return;
         String mode = appPrefs.getString(BIOMETRIC_MODE, "off");
         if("off".equals(mode)) return;
-        int authenticators = BiometricManager.Authenticators.BIOMETRIC_WEAK
-                | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+        // Require a Class 3 biometric only. No PIN/password fallback: the OS
+        // chooses an enrolled strong face or fingerprint sensor when available.
+        int authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG;
         BiometricManager manager = BiometricManager.from(this);
         if(manager.canAuthenticate(authenticators) != BiometricManager.BIOMETRIC_SUCCESS) {
             new android.app.AlertDialog.Builder(this)
@@ -259,10 +260,11 @@ public class MainActivity extends FragmentActivity {
         BiometricPrompt prompt = new BiometricPrompt(this, executor, new BiometricPrompt.AuthenticationCallback() {
             @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
                 super.onAuthenticationSucceeded(result);
+                runOnUiThread(() -> dismissSplash());
             }
             @Override public void onAuthenticationError(int errorCode, CharSequence errString) {
                 super.onAuthenticationError(errorCode, errString);
-                if(errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+                if(true) {
                     new android.app.AlertDialog.Builder(MainActivity.this)
                             .setTitle("تعذر التحقق")
                             .setMessage("لا يمكن فتح تطبيق الإدارة بدون التحقق من هوية المستخدم.")
@@ -273,7 +275,8 @@ public class MainActivity extends FragmentActivity {
         });
         BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
                 .setTitle("تأمين ZAHYA CONTROL")
-                .setSubtitle("تحقق من هويتك لفتح تطبيق الإدارة")
+                .setSubtitle("استخدم بصمة الوجه أو الإصبع المسجلة على هاتفك")
+                .setNegativeButtonText("إغلاق التطبيق")
                 .setAllowedAuthenticators(authenticators)
                 .build();
         prompt.authenticate(info);
