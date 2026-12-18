@@ -265,10 +265,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     html.zahya-dark body{background:#101010!important;color:#f4f4f4!important}
     html.zahya-dark header,html.zahya-dark #home,html.zahya-dark .bg-white{background-color:#181818!important;color:#f5f5f5!important}
     html.zahya-dark footer{background:#080808!important}
-    html.zahya-dark #zahyaPreferences{background:#181818!important;border-color:#444!important}
-    html.zahya-dark #zahyaPreferences select{color:#fff!important}
-    html.zahya-dark input,html.zahya-dark select,html.zahya-dark textarea{background:#222!important;color:#fff!important;border-color:#555!important}
+        html.zahya-dark input,html.zahya-dark select,html.zahya-dark textarea{background:#222!important;color:#fff!important;border-color:#555!important}
     html.zahya-dark #catalogGridContainer article{background:#181818!important;color:#fff!important}
+    html.zahya-dark #zahyaMorePanel{background:#181818!important;color:#f5f5f5!important;border-color:#555!important}
+    html.zahya-dark .more-link{color:#f5f5f5!important}html.zahya-dark .more-link:hover{background:#292929!important}
+    html.zahya-dark .theme-choice{background:#222!important;color:#fff!important;border-color:#555!important}
+    html.zahya-dark #zahyaMorePanel select{background:#222!important;color:#fff!important;border-color:#555!important}
     html.zahya-dark .text-gray-600,html.zahya-dark .text-gray-700{color:#ccc!important}
     .zahya-en{font-family:Arial,sans-serif!important}
     #publicContactInfo a{text-decoration:underline;text-underline-offset:3px}
@@ -420,10 +422,48 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     </section>
   </main>
 
-<div id="zahyaPreferences" class="fixed bottom-5 right-5 z-[90] flex items-center gap-2 rounded-full bg-white/95 border border-gray-200 shadow-xl p-2 text-xs">
-      <select id="siteLanguageChoice" aria-label="لغة الموقع" onchange="setSiteLanguage(this.value)" class="bg-transparent text-gray-900 font-bold outline-none"><option value="ar">العربية</option><option value="en">English</option></select>
-      <select id="siteThemeChoice" aria-label="مظهر الموقع" onchange="setSiteTheme(this.value)" class="bg-transparent text-gray-900 font-bold outline-none"><option value="system">حسب الجهاز</option><option value="light">فاتح</option><option value="dark">داكن</option></select>
+<div id="zahyaMoreDock" class="fixed bottom-5 right-5 z-[95]">
+  <button id="zahyaMoreToggle" type="button" aria-expanded="false" aria-controls="zahyaMorePanel" onclick="toggleZahyaMore()" class="flex items-center gap-2 rounded-full bg-zahya-charcoal text-white px-5 py-3 shadow-2xl border border-zahya-rose/50 font-bold text-sm">
+    <i class="fa-solid fa-bars-staggered text-zahya-rose"></i><span data-zahya-key="more">المزيد</span>
+  </button>
+  <section id="zahyaMorePanel" class="hidden absolute bottom-[calc(100%+12px)] right-0 w-[min(88vw,340px)] max-h-[78vh] overflow-y-auto rounded-3xl border border-zahya-rose/40 bg-white text-zahya-charcoal shadow-2xl p-4">
+    <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-3">
+      <div><div class="font-black text-base" data-zahya-key="more">المزيد</div><p class="text-[11px] text-gray-500 mt-1" data-zahya-key="moreSubtitle">الخدمات والإعدادات</p></div>
+      <button type="button" onclick="toggleZahyaMore(false)" aria-label="إغلاق" class="w-8 h-8 rounded-full bg-gray-100">×</button>
     </div>
+    <div class="space-y-1.5">
+      <button onclick="openLegalModal('returns');toggleZahyaMore(false)" class="more-link"><i class="fa-solid fa-rotate-left"></i><span data-zahya-key="returns">سياسة الاستبدال والاسترجاع</span></button>
+      <button onclick="openLegalModal('privacy');toggleZahyaMore(false)" class="more-link"><i class="fa-solid fa-shield-halved"></i><span data-zahya-key="privacy">سياسة الخصوصية</span></button>
+      <button onclick="openLegalModal('terms');toggleZahyaMore(false)" class="more-link"><i class="fa-solid fa-file-contract"></i><span data-zahya-key="terms">الشروط والأحكام</span></button>
+      <button onclick="openContactModal();toggleZahyaMore(false)" class="more-link"><i class="fa-solid fa-headset"></i><span data-zahya-key="contact">تواصل معنا</span></button>
+      <button onclick="openTrackModal();toggleZahyaMore(false)" class="more-link"><i class="fa-solid fa-truck-fast"></i><span data-zahya-key="track">تتبع الطلب</span></button>
+      <button onclick="openReturnRequestModal();toggleZahyaMore(false)" class="more-link"><i class="fa-solid fa-arrow-rotate-left"></i><span data-zahya-key="requestReturn">تقديم طلب استرجاع</span></button>
+    </div>
+    <div class="border-t border-gray-200 mt-3 pt-3">
+      <h3 class="font-black text-sm mb-2" data-zahya-key="settings">إعدادات الموقع</h3>
+      <label class="block text-xs font-bold mb-1" for="siteLanguageChoice" data-zahya-key="language">اللغة</label>
+      <select id="siteLanguageChoice" aria-label="لغة الموقع" onchange="setSiteLanguage(this.value)" class="w-full rounded-xl border border-gray-300 bg-gray-50 text-gray-900 p-2.5 text-sm mb-3"><option value="ar">العربية</option><option value="en">English</option></select>
+      <label class="block text-xs font-bold mb-1" for="siteThemeChoice" data-zahya-key="theme">المظهر</label>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="setSiteTheme('light')" class="theme-choice" data-theme="light"><i class="fa-regular fa-sun"></i><span data-zahya-key="light">فاتح</span></button>
+        <button type="button" onclick="setSiteTheme('dark')" class="theme-choice" data-theme="dark"><i class="fa-regular fa-moon"></i><span data-zahya-key="dark">داكن</span></button>
+        <button type="button" onclick="setSiteTheme('system')" class="theme-choice" data-theme="system"><i class="fa-solid fa-mobile-screen-button"></i><span data-zahya-key="systemTheme">تلقائي</span></button>
+      </div>
+      <p class="text-[11px] leading-relaxed text-gray-500 mt-2" data-zahya-key="systemThemeHelp">تلقائي: الموقع يختار الفاتح أو الداكن حسب إعداد المظهر في هاتفك أو جهازك.</p>
+    </div>
+  </section>
+</div>
+<style>
+.more-link{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:11px 12px;border-radius:13px;font-size:13px;font-weight:700;color:#231c1a}
+.more-link:hover{background:#f6e9e6}.more-link i{width:19px;text-align:center;color:#b57b73}
+.theme-choice{display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid #e5d7d2;border-radius:12px;padding:10px 4px;font-size:11px;font-weight:800}
+.theme-choice.active{border-color:#b57b73;background:#f8e9e6;color:#7e4b45}
+html.zahya-dark #zahyaMorePanel{background:#181818;color:#f5f5f5;border-color:#555}
+html.zahya-dark .more-link{color:#f5f5f5}html.zahya-dark .more-link:hover{background:#292929}
+html.zahya-dark .theme-choice{background:#222;color:#fff;border-color:#555}
+html.zahya-dark #zahyaMorePanel select{background:#222;color:#fff;border-color:#555}
+html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
+</style>
   <footer class="bg-zahya-espresso text-zahya-beige border-t border-zahya-rose/25 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -637,6 +677,29 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     </div>
   </div>
 
+  <div id="contactModal" class="hidden fixed inset-0 z-[70] bg-zahya-charcoal/75 backdrop-blur-md flex items-center justify-center p-3" role="dialog" aria-modal="true">
+    <div class="bg-zahya-cream rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+      <button onclick="closeContactModal()" aria-label="إغلاق" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white">×</button>
+      <h2 class="font-amiri text-2xl font-bold mb-4" data-zahya-key="contact">تواصل معنا</h2>
+      <div id="contactModalContent" class="text-sm space-y-3"></div>
+    </div>
+  </div>
+  <div id="returnRequestModal" class="hidden fixed inset-0 z-[70] bg-zahya-charcoal/75 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-zahya-cream border border-zahya-rose/50 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative my-auto">
+      <button onclick="closeReturnRequestModal()" aria-label="إغلاق" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white">×</button>
+      <h2 class="font-amiri text-2xl font-bold mb-1" data-zahya-key="requestReturn">تقديم طلب استرجاع</h2>
+      <p class="text-xs text-gray-600 mb-4" data-zahya-key="returnIntro">املأ البيانات التالية وسيصل طلبك إلى خدمة العملاء لمراجعته.</p>
+      <form id="returnRequestForm" onsubmit="submitReturnRequest(event)" class="space-y-3">
+        <div><label class="lbl" for="returnOrderCode" data-zahya-key="orderNumber">رقم الطلب *</label><input id="returnOrderCode" class="inp" required maxlength="40" placeholder="Z-123456"></div>
+        <div><label class="lbl" for="returnPhone" data-zahya-key="phone">رقم الهاتف *</label><input id="returnPhone" class="inp" required type="tel" maxlength="20"></div>
+        <div><label class="lbl" for="returnEmail" data-zahya-key="email">البريد الإلكتروني (اختياري)</label><input id="returnEmail" class="inp" type="email" maxlength="120"></div>
+        <div><label class="lbl" for="returnReason" data-zahya-key="returnReason">سبب الاسترجاع *</label><select id="returnReason" class="inp" required><option value="" data-zahya-key="chooseReason">اختر السبب</option><option value="غيرت رأيي" data-zahya-key="changedMind">غيرت رأيي</option><option value="مقاس غير مناسب" data-zahya-key="wrongSize">المقاس غير مناسب</option><option value="منتج به عيب" data-zahya-key="defective">المنتج به عيب</option><option value="منتج مختلف عن المطلوب" data-zahya-key="differentItem">وصلني منتج مختلف</option><option value="سبب آخر" data-zahya-key="otherReason">سبب آخر</option></select></div>
+        <div><label class="lbl" for="returnDetails" data-zahya-key="details">تفاصيل إضافية</label><textarea id="returnDetails" class="inp" rows="3" maxlength="1000"></textarea></div>
+        <button id="returnRequestSubmit" class="btn-zahya w-full py-3 rounded-2xl bg-zahya-charcoal text-white font-bold" data-zahya-key="sendReturn">إرسال طلب الاسترجاع</button>
+        <p id="returnRequestFeedback" class="text-xs text-center" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
   <!-- بوابة الإدارة السرية #staff -->
   <div id="staffPortalOverlay" class="hidden fixed inset-0 z-[100] bg-[#0E0B0A] overflow-y-auto">
     <div id="staffLoginView" class="min-h-screen flex items-center justify-center p-4">
@@ -1316,7 +1379,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     });
     function closeTopModal() {
       const order = [['invoiceModal', closeInvoiceModal], ['legalModal', closeLegalModal], ['trackModal', closeTrackModal], ['cartDrawer', () => toggleCartDrawer(false)],
-        ['productDetailModal', closeProductDetailModal], ['customizeModal', closeCustomizeModal], ['customerAccountModal', closeCustomerAccountModal]];
+        ['contactModal', closeContactModal], ['returnRequestModal', closeReturnRequestModal], ['productDetailModal', closeProductDetailModal], ['customizeModal', closeCustomizeModal], ['customerAccountModal', closeCustomerAccountModal]];
       for (const [id, fn] of order) { const el = document.getElementById(id); if (el && !el.classList.contains('hidden')) { fn(); return; } }
     }
 
@@ -2044,6 +2107,51 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         box.innerHTML = '<div class="text-red-600 font-bold text-xs">حصلت مشكلة أثناء التتبع. حاول تاني بعد قليل.</div>';
       }
     }
+    function toggleZahyaMore(force) {
+      const panel=document.getElementById('zahyaMorePanel'),button=document.getElementById('zahyaMoreToggle');
+      if(!panel)return;const open=typeof force==='boolean'?force:panel.classList.contains('hidden');
+      panel.classList.toggle('hidden',!open);button?.setAttribute('aria-expanded',String(open));
+    }
+    function openContactModal(){
+      const source=document.getElementById('publicContactInfo'),target=document.getElementById('contactModalContent');
+      if(target)target.innerHTML=source&&source.innerHTML.trim()?source.innerHTML:'<p>بيانات التواصل غير متاحة حالياً.</p>';
+      document.getElementById('contactModal').classList.remove('hidden');
+    }
+    function closeContactModal(){document.getElementById('contactModal')?.classList.add('hidden');}
+    function openReturnRequestModal(){
+      document.getElementById('returnRequestFeedback').textContent='';
+      document.getElementById('returnRequestModal').classList.remove('hidden');
+    }
+    function closeReturnRequestModal(){document.getElementById('returnRequestModal')?.classList.add('hidden');}
+    async function submitReturnRequest(event){
+      event.preventDefault();
+      const button=document.getElementById('returnRequestSubmit'),feedback=document.getElementById('returnRequestFeedback');
+      const orderCode=document.getElementById('returnOrderCode').value.trim().toUpperCase().replace(/^#/,'');
+      const phone=normalizeEgyptPhone(document.getElementById('returnPhone').value);
+      const email=document.getElementById('returnEmail').value.trim();
+      const reason=document.getElementById('returnReason').value;
+      const details=document.getElementById('returnDetails').value.trim();
+      if(!orderCode||phone.length<10||!reason){feedback.textContent='راجع رقم الطلب ورقم الهاتف وسبب الاسترجاع.';feedback.className='text-xs text-center text-red-600';return;}
+      const adminEmail=String(state?.automation?.adminAlertEmail||'medoatlm83@gmail.com').trim();
+      button.disabled=true;button.textContent=(localStorage.getItem(ZAHYA_LANG_KEY)==='en'?'Sending...':'جاري إرسال الطلب...');
+      try{
+        await sendZahyaEmail(EMAILJS_ADMIN_ORDER_TEMPLATE,{
+          to_email:adminEmail,customer_email:adminEmail,admin_email:adminEmail,to_name:'إدارة زاهية',
+          reply_to:email||adminEmail,subject:'طلب استرجاع جديد - '+orderCode,
+          order_id:orderCode,order_code:orderCode,customer_name:'طلب استرجاع من الموقع',
+          customer_phone:phone,phone:phone,email:email||'غير مذكور',
+          message:'طلب استرجاع جديد للطلب '+orderCode+'\nسبب الاسترجاع: '+reason+'\nالتفاصيل: '+(details||'لا توجد')+'\nرقم الهاتف: '+phone+'\nالبريد: '+(email||'غير مذكور'),
+          order_details:'طلب استرجاع: '+reason+' | '+(details||'لا توجد تفاصيل')
+        });
+        feedback.textContent=localStorage.getItem(ZAHYA_LANG_KEY)==='en'?'Your return request was sent successfully. Our team will review it and contact you.':'تم إرسال طلب الاسترجاع بنجاح. فريقنا هيراجعه ويتواصل معاك.';
+        feedback.className='text-xs text-center text-green-700';document.getElementById('returnRequestForm').reset();
+      }catch(error){
+        console.error('Return request email failed:',error);
+        feedback.textContent=localStorage.getItem(ZAHYA_LANG_KEY)==='en'?'Could not send the request. Please try again or contact us directly.':'تعذر إرسال الطلب. حاول مرة أخرى أو تواصل معنا مباشرة.';
+        feedback.className='text-xs text-center text-red-600';
+      }finally{button.disabled=false;button.textContent=localStorage.getItem(ZAHYA_LANG_KEY)==='en'?'Send return request':'إرسال طلب الاسترجاع';}
+    }
+
     const LEGAL = {
       returns: { t: 'سياسة الاستبدال والاسترجاع', b: [
         'يمكنكِ طلب الاستبدال خلال 14 يوماً من تاريخ الاستلام، بشرط أن تكون القطعة بحالتها الأصلية وغير مستخدمة وبكل الملصقات.',
@@ -3196,26 +3304,105 @@ input,select,textarea{accent-color:var(--zh-orange)}
       });
     }
       const ZAHYA_THEME_KEY='zahya_theme_mode', ZAHYA_LANG_KEY='zahya_language';
+    const ZAHYA_UI_EN={
+      'المزيد':'More','الخدمات والإعدادات':'Services & settings','إعدادات الموقع':'Site settings','اللغة':'Language','المظهر':'Appearance',
+      'فاتح':'Light','داكن':'Dark','تلقائي':'Automatic','تلقائي حسب إعدادات الهاتف':'Automatic (device setting)',
+      'حسب الجهاز':'Automatic','تلقائي: الموقع يختار الفاتح أو الداكن حسب إعداد المظهر في هاتفك أو جهازك.':'Automatic: follows your phone or device appearance setting.',
+      'سياسة الاستبدال والاسترجاع':'Returns & exchanges policy','سياسة الخصوصية':'Privacy policy','الشروط والأحكام':'Terms & conditions',
+      'تواصل معنا':'Contact us','تتبع طلبي':'Track my order','تتبع طلبك':'Track your order','تتبع الطلب':'Track order','تقديم طلب استرجاع':'Request a return',
+      'املأ البيانات التالية وسيصل طلبك إلى خدمة العملاء لمراجعته.':'Fill in the details below. Customer service will review your request.',
+      'رقم الطلب *':'Order number *','رقم الهاتف *':'Phone number *','البريد الإلكتروني (اختياري)':'Email (optional)',
+      'سبب الاسترجاع *':'Reason for return *','اختر السبب':'Choose a reason','غيرت رأيي':'Changed my mind','المقاس غير مناسب':'Wrong size',
+      'المنتج به عيب':'Defective item','وصلني منتج مختلف':'Received a different item','سبب آخر':'Other reason','تفاصيل إضافية':'Additional details',
+      'إرسال طلب الاسترجاع':'Submit return request','استخراج الفاتورة PDF / طباعة':'Export invoice PDF / Print',
+      'جميع الحقوق محفوظة لدار أزياء زَاهِيَة':'All rights reserved to ZAHYA Fashion House',
+      'حسابي / دخول':'My account / Sign in','الحقيبة':'Shopping bag','بحث':'Search',
+      'ابحثي بالاسم، كود القطعة (ZH-101)، أو الوصف...':'Search by name, product code (ZH-101), or description...',
+      'ابحثي بالاسم أو كود القطعة...':'Search by name or product code...',
+      'أناقتك في دار أزياء':'Your style, our fashion house','الكل':'All','عبايات':'Abayas','فساتين':'Dresses','أطقم':'Sets',
+      'تشكيلة زَاهِيَة المتاحة':'The ZAHYA collection','عايزة تصميم بمواصفاتك؟ اطلبي تفصيل خاص':'Want a custom design? Request made-to-measure',
+      'توصيل لجميع المحافظات':'Delivery to all governorates','طرق الدفع':'Payment methods','استبدال واسترجاع':'Returns & exchanges',
+      'راجعي سياسة الاستبدال بالأسفل':'See our returns policy below','العربية':'Arabic','English':'English',
+      'زَاهِيَة | ZAHYA':'ZAHYA | Fashion House','عرض تفصيلي شامل للقطعة • ZAHYA SHOWCASE':'Full product details • ZAHYA SHOWCASE',
+      'استوديو التفصيل الخاص':'Custom design studio','صممي قطعتك على ذوقك':'Design your own piece',
+      'نوع القطعة *':'Item type *','عباية استقبال / سهرة':'Reception / evening abaya','فستان سواريه':'Evening dress',
+      'طقم كاجوال / عملي':'Casual / practical set','بليزر / جاكيت مفصل':'Tailored blazer / jacket','نوع القماش *':'Fabric type *',
+      'كريب ملكي فاخر':'Premium royal crepe','حرير طبيعي ناعم':'Soft natural silk','كتان مصري صيفي':'Egyptian summer linen',
+      'شيفون مبطن':'Lined chiffon','قطيفة شتوي':'Winter velvet','المقاس *':'Size *','الطول (سم) *':'Length (cm) *',
+      'اللون *':'Color *','وصف الديزاين والتفاصيل المطلوبة *':'Design description and requested details *',
+      'التكلفة التقديرية للتفصيل الخاص:':'Estimated custom design cost:','شاملة القماش والتنفيذ حسب المقاس':'Includes fabric and tailoring to your measurements',
+      'إضافة التصميم الخاص إلى الحقيبة':'Add custom design to bag','بوابة حسابات عملاء زَاهِيَة':'ZAHYA customer accounts',
+      'تسجيل الدخول':'Sign in','إنشاء حساب جديد':'Create a new account','كلمة المرور *':'Password *',
+      'دخول لحسابي واسترجاع فواتيري':'Sign in to view my account and invoices','الاسم بالكامل *':'Full name *',
+      'البريد الإلكتروني *':'Email address *','رقم الهاتف *':'Phone number *','تاريخ الميلاد *':'Date of birth *',
+      'الجنس *':'Gender *','أنثى':'Female','ذكر':'Male','حفظ وتفعيل الحساب':'Save and activate account',
+      'تسجيل خروج الحساب':'Sign out','حقيبة التسوق وإتمام الطلب':'Shopping bag & checkout','لديكِ كود خصم؟':'Have a discount code?',
+      'تطبيق':'Apply','بيانات التوصيل (جميع محافظات مصر)':'Delivery details (all Egypt governorates)',
+      'اسم المستلم *':'Recipient name *','المحافظة *':'Governorate *','المركز / المدينة *':'District / city *',
+      'العنوان التفصيلي (الشارع / رقم العقار / علامة مميزة) *':'Full address (street / building / landmark) *',
+      'طريقة الدفع *':'Payment method *','ملاحظات إضافية على الأوردر':'Additional order notes','المجموع الفرعي:':'Subtotal:',
+      'قيمة الخصم:':'Discount:','مصاريف الشحن:':'Delivery fee:','الإجمالي النهائي:':'Grand total:',
+      'تأكيد وإرسال الأوردر الآن':'Confirm and place order','رقم الأوردر *':'Order number *',
+      'رقم الهاتف المسجل بالطلب *':'Phone number used for the order *','تتبع':'Track','الحالة الحالية:':'Current status:',
+      'جاري البحث عن الطلب...':'Searching for your order...','لم نجد طلبًا مطابقًا. راجع رقم الطلب ورقم الموبايل المسجل بالشراء.':'No matching order found. Check your order number and phone number.',
+      'حصلت مشكلة أثناء التتبع. حاول تاني بعد قليل.':'Something went wrong while tracking. Please try again shortly.',
+      'يمكنكِ طلب الاستبدال خلال 14 يوماً من تاريخ الاستلام، بشرط أن تكون القطعة بحالتها الأصلية وغير مستخدمة وبكل الملصقات.':'You may request an exchange within 14 days of delivery, provided the item is unused, in its original condition, and has all tags attached.',
+      'القطع المفصّلة خصيصاً حسب الطلب لا تُستبدل ولا تُسترجع إلا في حال وجود عيب تصنيع واضح.':'Custom-made items cannot be exchanged or returned unless they have a clear manufacturing defect.',
+      'في حال وجود عيب تصنيع أو اختلاف عن المنتج المطلوب، تتحمل زَاهِيَة مصاريف الشحن.':'If an item has a manufacturing defect or differs from the order, ZAHYA covers shipping costs.',
+      'لطلب الاستبدال تواصلي معنا عبر واتساب أو البريد الإلكتروني مع رقم الأوردر.':'To request an exchange, contact us via WhatsApp or email and include your order number.',
+      'نجمع بياناتك (الاسم، الهاتف، البريد، تاريخ الميلاد، العنوان) فقط لإتمام الطلبات وتحسين الخدمة.':'We collect your name, phone, email, date of birth, and address only to process orders and improve our service.',
+      'لا نبيع بياناتك لأي طرف ثالث، ونشاركها فقط مع شركات الشحن بالقدر اللازم للتوصيل.':'We do not sell your data. We share only the information required with delivery providers.',
+      'الأسعار بالجنيه المصري، وقد تتغير دون إشعار مسبق، ويُعتمد السعر وقت تأكيد الطلب.':'Prices are in Egyptian pounds and may change without notice. The price at order confirmation applies.',
+      'تأكيد الطلب لا يعني القبول النهائي قبل مراجعته من فريقنا، ونحتفظ بحق إلغاء الطلب عند نفاد القطعة.':'An order is subject to team review. We may cancel it if an item is out of stock.',
+      'مدة التوصيل تقديرية وتختلف حسب المحافظة، وقد تختلف ألوان القطع قليلاً عن الصور بسبب الإضاءة.':'Delivery times are estimates and vary by governorate. Product colors may vary slightly due to lighting.',
+      'تفصيل خاص يتطلب مراجعة المقاسات والتفاصيل مع فريقنا قبل التنفيذ.':'Custom designs require confirmation of measurements and details with our team before production.',
+      'إغلاق':'Close','العودة إلى واجهة المتجر':'Back to store','تأكيد':'Confirm','إلغاء':'Cancel',
+      'الوصلة فصلت! ⚡':'Connection lost! ⚡','حاول الاتصال تاني':'Try connecting again','بنستنى رجوع الاتصال...':'Waiting for connection...',
+      'العنوان ده مش موجود 404':'This page could not be found (404)','الرجوع لزاهية':'Back to ZAHYA'
+    };
+    const ZAHYA_UI_AR=Object.fromEntries(Object.entries(ZAHYA_UI_EN).map(([ar,en])=>[en,ar]));
+    function zahyaTranslateText(value,lang){
+      const trimmed=String(value||'').trim();if(!trimmed)return value;
+      const map=lang==='en'?ZAHYA_UI_EN:ZAHYA_UI_AR;
+      if(map[trimmed])return String(value).replace(trimmed,map[trimmed]);
+      return value;
+    }
+    function translateSiteContent(lang){
+      const root=document.body;if(!root)return;
+      const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+      const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+      nodes.forEach(node=>{if(node.parentElement?.closest('script,style,textarea,[contenteditable="true"],#staffPortalOverlay'))return;node.nodeValue=zahyaTranslateText(node.nodeValue,lang);});
+      root.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],input[aria-label],select[aria-label]').forEach(el=>{
+        ['placeholder','aria-label'].forEach(attr=>{if(el.hasAttribute(attr))el.setAttribute(attr,zahyaTranslateText(el.getAttribute(attr),lang));});
+      });
+      root.querySelectorAll('[data-zahya-key]').forEach(el=>{const ar=el.dataset.zahyaAr||el.textContent.trim();if(!el.dataset.zahyaAr)el.dataset.zahyaAr=ar;el.textContent=lang==='en'?(ZAHYA_UI_EN[ar]||ar):ar;});
+      document.querySelectorAll('.more-link span[data-zahya-key]').forEach(el=>{const key=el.dataset.zahyaKey;const labels={returns:'سياسة الاستبدال والاسترجاع',privacy:'سياسة الخصوصية',terms:'الشروط والأحكام',contact:'تواصل معنا',track:'تتبع الطلب',requestReturn:'تقديم طلب استرجاع'};const ar=labels[key];if(ar)el.textContent=lang==='en'?(ZAHYA_UI_EN[ar]||ar):ar;});
+      const more=document.getElementById('zahyaMorePanel');if(more)more.querySelectorAll('option').forEach(o=>{if(o.value==='system')o.textContent=lang==='en'?'Automatic':'تلقائي';});
+      document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+    }
+    let zahyaTranslationObserver=null;
+
     function setSiteTheme(mode) {
       const valid=['system','light','dark'].includes(mode)?mode:'system';
-      localStorage.setItem(ZAHYA_THEME_KEY,valid); applySiteTheme();
+      localStorage.setItem(ZAHYA_THEME_KEY,valid);applySiteTheme();
     }
     function applySiteTheme() {
       const mode=localStorage.getItem(ZAHYA_THEME_KEY)||'system';
       const dark=mode==='dark'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('zahya-dark',dark);
-      const select=document.getElementById('siteThemeChoice');if(select)select.value=mode;
+      document.querySelectorAll('.theme-choice').forEach(el=>el.classList.toggle('active',el.dataset.theme===mode));
     }
     function setSiteLanguage(lang) {
       const value=lang==='en'?'en':'ar';localStorage.setItem(ZAHYA_LANG_KEY,value);
-      document.documentElement.lang=value;document.documentElement.dir=value==='ar'?'rtl':'ltr';
       const select=document.getElementById('siteLanguageChoice');if(select)select.value=value;
-      const labels={ar:{track:'تتبع طلبي',contact:'تواصل معنا',invoice:'استخراج الفاتورة PDF / طباعة',returns:'سياسة الاستبدال والاسترجاع',privacy:'سياسة الخصوصية',terms:'الشروط والأحكام'},en:{track:'Track my order',contact:'Contact us',invoice:'Export invoice PDF / Print',returns:'Returns policy',privacy:'Privacy policy',terms:'Terms & conditions'}};
-      document.querySelectorAll('[data-zahya-label]').forEach(el=>{const key=el.dataset.zahyaLabel;if(labels[value][key])el.textContent=labels[value][key];});
       document.body.classList.toggle('zahya-en',value==='en');
+      translateSiteContent(value);
     }
     function initSitePreferences() {
       applySiteTheme();setSiteLanguage(localStorage.getItem(ZAHYA_LANG_KEY)||'ar');
+      if(zahyaTranslationObserver)zahyaTranslationObserver.disconnect();
+      zahyaTranslationObserver=new MutationObserver(()=>{const lang=localStorage.getItem(ZAHYA_LANG_KEY)||'ar';translateSiteContent(lang);});
+      zahyaTranslationObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
       if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if((localStorage.getItem(ZAHYA_THEME_KEY)||'system')==='system')applySiteTheme();});
     }
     
