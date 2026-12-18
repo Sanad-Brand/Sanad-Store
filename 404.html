@@ -765,6 +765,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
           <div class="bg-zahya-espresso/90 border border-zahya-rose/20 rounded-3xl p-3.5 space-y-1.5 shadow-xl lg:sticky lg:top-24">
             <span class="block text-[10px] font-black tracking-widest text-zahya-rose/70 uppercase px-3 py-1.5">أقسام الإدارة المتاحة</span>
             <button onclick="switchAdminTab('orders')" data-tab="orders" class="admin-tab-btn w-full text-right px-4 py-3 rounded-2xl text-xs font-bold flex items-center gap-3 transition-all bg-zahya-rose text-zahya-charcoal"><i class="fa-solid fa-file-invoice-dollar w-4 text-center"></i><span>الأوردرات والفواتير</span></button>
+            <button onclick="switchAdminTab('customers')" data-tab="customers" class="admin-tab-btn w-full text-right px-4 py-3 rounded-2xl text-xs font-bold flex items-center gap-3 transition-all text-zahya-beige hover:bg-white/5"><i class="fa-solid fa-users w-4 text-center text-zahya-gold"></i><span>بيانات العملاء</span></button>
             <button onclick="switchAdminTab('products')" data-tab="products" class="admin-tab-btn w-full text-right px-4 py-3 rounded-2xl text-xs font-bold flex items-center gap-3 transition-all text-zahya-beige hover:bg-white/5"><i class="fa-solid fa-shirt w-4 text-center"></i><span>إدارة المنتجات والعرض</span></button>
             <button onclick="switchAdminTab('promos')" data-tab="promos" class="admin-tab-btn w-full text-right px-4 py-3 rounded-2xl text-xs font-bold flex items-center gap-3 transition-all text-zahya-beige hover:bg-white/5"><i class="fa-solid fa-ticket w-4 text-center"></i><span>أكواد الخصم والبطاقة المحظوظة</span></button>
             <button onclick="switchAdminTab('messaging')" data-tab="messaging" class="admin-tab-btn w-full text-right px-4 py-3 rounded-2xl text-xs font-bold flex items-center gap-3 transition-all text-zahya-beige hover:bg-white/5"><i class="fa-solid fa-envelope-open-text w-4 text-center"></i><span>الإيميلات والرسائل</span></button>
@@ -812,6 +813,22 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
               </div>
               <p class="text-[10px] text-zahya-beige/55 mb-4">التصدير يشمل بيانات الأوردرات من Supabase، وسجل تغييرات الحالة المسجل من الآن فصاعداً.</p>
               <div id="adminOrdersList" class="space-y-4"></div>
+            </div>
+          </div>
+
+          <div id="tab-customers" class="hidden admin-tab-panel space-y-6 pb-12">
+            <div class="bg-zahya-espresso border border-zahya-gold/25 rounded-3xl p-5 sm:p-7 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div><h3 class="font-amiri text-2xl font-bold text-white">بيانات العملاء المسجلين</h3><p class="text-xs text-zahya-beige/65">بيانات الحسابات المحفوظة مباشرة في Supabase، بما فيها الحسابات المنشأة باستخدام Google.</p></div>
+                <button type="button" onclick="loadCustomerProfilesForAdmin()" class="btn-zahya rounded-xl bg-zahya-gold px-4 py-2.5 text-xs font-bold text-zahya-charcoal">تحديث القائمة</button>
+              </div>
+              <div id="adminCustomerProfilesCount" class="text-xs text-zahya-beige/70" aria-live="polite">افتح القسم لتحميل بيانات العملاء.</div>
+              <div class="overflow-x-auto rounded-2xl border border-zahya-rose/20">
+                <table class="w-full min-w-[650px] text-right text-xs">
+                  <thead class="bg-zahya-charcoal text-zahya-rose"><tr><th class="p-3">الاسم</th><th class="p-3">البريد الإلكتروني</th><th class="p-3">رقم الهاتف</th><th class="p-3">النوع</th><th class="p-3">تاريخ التسجيل</th></tr></thead>
+                  <tbody id="adminCustomerProfilesBody" class="divide-y divide-zahya-rose/10 text-zahya-beige"><tr><td colspan="5" class="p-4 text-center">افتح القسم لعرض الحسابات.</td></tr></tbody>
+                </table>
+              </div>
             </div>
           </div>
 
@@ -988,6 +1005,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
                   <label class="flex items-center gap-2"><input type="checkbox" class="perm-cb accent-zahya-rose" value="messaging" /> الإيميلات</label>
                   <label class="flex items-center gap-2"><input type="checkbox" class="perm-cb accent-zahya-rose" value="branding" /> الواجهة والشحن</label>
                   <label class="flex items-center gap-2"><input type="checkbox" class="perm-cb accent-zahya-rose" value="social" /> السوشيال</label>
+                  <label class="flex items-center gap-2"><input type="checkbox" class="perm-cb accent-zahya-rose" value="customers" /> بيانات العملاء</label>
                 </div>
                 <button type="submit" class="btn-zahya px-6 py-2.5 rounded-xl bg-zahya-gold text-zahya-charcoal font-bold text-xs">+ إنشاء حساب المشرف</button>
               </form>
@@ -996,19 +1014,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
                 <button type="button" onclick="exportAllUsersPDF()" class="btn-zahya px-4 py-2.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-bold text-xs"><i class="fa-solid fa-file-pdf ml-1"></i> تصدير كل المستخدمين PDF</button>
               </div>
               <div id="staffAccountsList" class="space-y-2.5 pt-3"></div>
-              <section class="mt-6 rounded-2xl border border-zahya-gold/30 bg-zahya-charcoal/70 p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div><h4 class="font-bold text-white">قاعدة بيانات العملاء</h4><p class="text-[11px] text-zahya-beige/60">حسابات Google والعملاء المسجلين المحفوظة على Supabase.</p></div>
-                  <button type="button" onclick="loadCustomerProfilesForAdmin()" class="btn-zahya rounded-xl bg-zahya-gold px-3 py-2 text-xs font-bold text-zahya-charcoal">تحديث القائمة</button>
-                </div>
-                <div id="adminCustomerProfilesCount" class="text-xs text-zahya-beige/70" aria-live="polite">جاري تحميل العملاء...</div>
-                <div class="overflow-x-auto rounded-xl border border-zahya-rose/20">
-                  <table class="w-full min-w-[620px] text-right text-xs">
-                    <thead class="bg-zahya-espresso text-zahya-rose"><tr><th class="p-3">الاسم</th><th class="p-3">البريد الإلكتروني</th><th class="p-3">رقم الهاتف</th><th class="p-3">النوع</th><th class="p-3">تاريخ التسجيل</th></tr></thead>
-                    <tbody id="adminCustomerProfilesBody" class="divide-y divide-zahya-rose/10 text-zahya-beige"><tr><td colspan="5" class="p-4 text-center">جاري التحميل...</td></tr></tbody>
-                  </table>
-                </div>
-              </section>
+
             </div>
           </div>
 
@@ -3000,7 +3006,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       recordAdminAction('تصدير تقرير المستخدمين','تصدير '+rows.length+' حساباً بدون كلمات مرور.');
     }
     async function loadCustomerProfilesForAdmin() {
-      if (!state.currentAdmin || state.currentAdmin.role !== 'owner' || !requireAdmin('staff')) return;
+      if (!state.currentAdmin || !requireAdmin('customers')) return;
       const body = document.getElementById('adminCustomerProfilesBody');
       const count = document.getElementById('adminCustomerProfilesCount');
       if (body) body.innerHTML = '<tr><td colspan="5" class="p-4 text-center">جاري تحميل بيانات العملاء...</td></tr>';
@@ -3030,7 +3036,6 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       if (error) { console.error('Staff profiles load failed:', error); showToast('تعذر تحميل حسابات الستاف من Supabase.', 'error'); return; }
       state.staffProfiles = data || [];
       renderStaffAccountsList();
-      await loadCustomerProfilesForAdmin();
     }
     async function getEdgeFunctionErrorMessage(error,data){
       if(data?.error)return data.error;
