@@ -2987,18 +2987,18 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       showToast('جاري تجهيز تقرير المستخدمين...', 'info');
       const [staffResult, customerResult] = await Promise.all([
         supabaseClient.from('staff_profiles').select('username,email,active,must_change_password,created_at').order('created_at',{ascending:true}),
-        supabaseClient.from('customer_profiles').select('full_name,email,phone,created_at').order('created_at',{ascending:true})
+        supabaseClient.from('customer_profiles').select('full_name,email,phone,date_of_birth,gender,created_at').order('created_at',{ascending:true})
       ]);
       if (staffResult.error || customerResult.error) {
         console.error('User export failed:', staffResult.error || customerResult.error);
         showToast('تعذر تحميل كل المستخدمين. راجعي صلاحيات قراءة بيانات العملاء.', 'error'); return;
       }
       const rows = [
-        ...(staffResult.data || []).map(u => ({name:u.username,email:u.email,phone:'—',role:'موظف',status:u.active?'نشط':'موقوف',created:u.created_at,extra:u.must_change_password?'يحتاج إعادة تعيين PIN':'PIN الشخصي مفعل'})),
-        ...(customerResult.data || []).map(u => ({name:u.full_name,email:u.email,phone:u.phone,role:'عميل',status:'مسجل',created:u.created_at,extra:'—'}))
+        ...(staffResult.data || []).map(u => ({name:u.username,email:u.email,phone:'—',dob:'—',gender:'—',role:'موظف',status:u.active?'نشط':'موقوف',created:u.created_at,extra:u.must_change_password?'يحتاج إعادة تعيين PIN':'PIN الشخصي مفعل'})),
+        ...(customerResult.data || []).map(u => ({name:u.full_name,email:u.email,phone:u.phone,dob:u.date_of_birth,gender:u.gender,role:'عميل',status:'مسجل',created:u.created_at,extra:'—'}))
       ];
       const safe = v => String(v ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      const body = rows.map((u,i)=>'<tr><td>'+(i+1)+'</td><td>'+safe(u.name)+'</td><td>'+safe(u.email)+'</td><td>'+safe(u.phone)+'</td><td>'+safe(u.role)+'</td><td>'+safe(u.status)+'</td><td>'+safe(u.created ? new Date(u.created).toLocaleDateString('ar-EG') : '—')+'</td><td>'+safe(u.extra)+'</td></tr>').join('');
+      const body = rows.map((u,i)=>'<tr><td>'+(i+1)+'</td><td>'+safe(u.name)+'</td><td>'+safe(u.email)+'</td><td>'+safe(u.phone)+'</td><td>'+safe(u.dob)+'</td><td>'+safe(u.gender)+'</td><td>'+safe(u.role)+'</td><td>'+safe(u.status)+'</td><td>'+safe(u.created ? new Date(u.created).toLocaleDateString('ar-EG') : '—')+'</td><td>'+safe(u.extra)+'</td></tr>').join('');
       const w = window.open('', '_blank');
       if (!w) { showToast('اسمحي بالنوافذ المنبثقة للمتجر ثم حاولي مرة أخرى.', 'error'); return; }
       w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مستخدمي زاهية</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#222}h1{font-size:22px}p{color:#555}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #bbb;padding:7px;text-align:right}th{background:#eee}@media print{button{display:none}body{padding:0}}</style></head><body><h1>تقرير مستخدمي زاهية</h1><p>تاريخ التقرير: '+safe(new Date().toLocaleString('ar-EG'))+' — إجمالي الحسابات: '+rows.length+'</p><button onclick="window.print()">طباعة / حفظ PDF</button><table><thead><tr><th>#</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الهاتف</th><th>النوع</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>حالة كلمة المرور</th></tr></thead><tbody>'+body+'</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');
