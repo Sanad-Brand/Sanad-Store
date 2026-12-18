@@ -262,8 +262,19 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       #printableInvoiceArea { position:fixed !important; inset:0 !important; width:100% !important; background:#fff !important; padding:20px !important; z-index:99999 !important; }
       .no-print { display:none !important; }
     }
+    html.zahya-dark body{background:#101010!important;color:#f4f4f4!important}
+    html.zahya-dark header,html.zahya-dark #home,html.zahya-dark .bg-white{background-color:#181818!important;color:#f5f5f5!important}
+    html.zahya-dark footer{background:#080808!important}
+    html.zahya-dark #zahyaPreferences{background:#181818!important;border-color:#444!important}
+    html.zahya-dark #zahyaPreferences select{color:#fff!important}
+    html.zahya-dark input,html.zahya-dark select,html.zahya-dark textarea{background:#222!important;color:#fff!important;border-color:#555!important}
+    html.zahya-dark #catalogGridContainer article{background:#181818!important;color:#fff!important}
+    html.zahya-dark .text-gray-600,html.zahya-dark .text-gray-700{color:#ccc!important}
+    .zahya-en{font-family:Arial,sans-serif!important}
+    #publicContactInfo a{text-decoration:underline;text-underline-offset:3px}
   </style>
-</head>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
 <body class="min-h-screen flex flex-col selection:bg-zahya-rose selection:text-zahya-charcoal">
 
   <noscript><div style="padding:20px;text-align:center">زاهية | ZAHYA — دار أزياء: عبايات وفساتين وأطقم فاخرة بتوصيل لجميع محافظات مصر. من فضلك فعّلي JavaScript لتصفح المتجر.</div></noscript>
@@ -409,6 +420,10 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     </section>
   </main>
 
+<div id="zahyaPreferences" class="fixed bottom-5 right-5 z-[90] flex items-center gap-2 rounded-full bg-white/95 border border-gray-200 shadow-xl p-2 text-xs">
+      <select id="siteLanguageChoice" aria-label="لغة الموقع" onchange="setSiteLanguage(this.value)" class="bg-transparent text-gray-900 font-bold outline-none"><option value="ar">العربية</option><option value="en">English</option></select>
+      <select id="siteThemeChoice" aria-label="مظهر الموقع" onchange="setSiteTheme(this.value)" class="bg-transparent text-gray-900 font-bold outline-none"><option value="system">حسب الجهاز</option><option value="light">فاتح</option><option value="dark">داكن</option></select>
+    </div>
   <footer class="bg-zahya-espresso text-zahya-beige border-t border-zahya-rose/25 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -424,6 +439,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         <button onclick="openLegalModal('terms')" class="hover:text-white underline-offset-2 hover:underline">الشروط والأحكام</button>
         <button onclick="openTrackModal()" class="hover:text-white underline-offset-2 hover:underline">تتبع طلبي</button>
       </div>
+      <div id="publicContactInfo" class="text-xs text-zahya-beige/80 flex flex-col gap-1 text-center sm:text-right"></div>
       <div id="publicSocialLinksContainer" class="flex items-center gap-2.5"></div>
     </div>
   </footer>
@@ -591,7 +607,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
   <div id="invoiceModal" class="hidden fixed inset-0 z-[120] bg-black/85 flex items-center justify-center p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-label="الفاتورة">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-8 shadow-2xl relative my-auto">
       <div class="no-print flex items-center justify-between pb-4 mb-4 border-b border-gray-200">
-        <button onclick="window.print()" class="btn-zahya px-5 py-2.5 rounded-xl bg-zahya-charcoal text-white text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-print text-zahya-rose"></i><span>طباعة الفاتورة / حفظ PDF</span></button>
+        <button onclick="exportInvoicePdf()" class="btn-zahya px-5 py-2.5 rounded-xl bg-zahya-charcoal text-white text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-file-pdf text-zahya-rose"></i><span>استخراج الفاتورة PDF / طباعة</span></button>
         <button onclick="closeInvoiceModal()" aria-label="إغلاق" class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="printableInvoiceArea" class="border-2 border-zahya-rose/60 rounded-2xl p-6 bg-zahya-cream/30"></div>
@@ -604,7 +620,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       <button onclick="closeTrackModal()" aria-label="إغلاق" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white border border-zahya-rose/40 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       <h2 class="font-amiri text-2xl font-bold mb-3">تتبع طلبك</h2>
       <form onsubmit="trackOrder(event)" class="space-y-3">
-        <div><label class="lbl" for="trackOrderId">رقم الأوردر *</label><input id="trackOrderId" required placeholder="ORD-123456" class="inp" /></div>
+        <div><label class="lbl" for="trackOrderId">رقم الأوردر *</label><input id="trackOrderId" required placeholder="Z-123456" class="inp" /></div>
         <div><label class="lbl" for="trackPhone">رقم الهاتف المسجل بالطلب *</label><input id="trackPhone" type="tel" required class="inp" /></div>
         <button class="btn-zahya w-full py-3 rounded-2xl bg-zahya-charcoal text-white font-bold text-sm">تتبع</button>
       </form>
@@ -870,11 +886,29 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
                   <input type="email" id="socGmailUrl" placeholder="البريد الإلكتروني للتواصل" class="inp-d flex-1" />
                   <label class="flex items-center gap-1.5"><input type="checkbox" id="socGmailEnabled" class="accent-zahya-rose" /> إظهار</label></div>
               </div>
+              <div class="mt-5 border-t border-zahya-rose/20 pt-5 space-y-3">
+                <h4 class="font-bold text-white">بيانات «تواصل معنا» الظاهرة للعملاء</h4>
+                <p class="text-xs text-zahya-beige/65">عدّل بيانات التواصل هنا، وستظهر في تذييل الموقع وتتزامن مع إعدادات المتجر المحفوظة.</p>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <label class="text-xs text-zahya-beige">رقم الهاتف<input id="contactPhone" type="tel" class="inp-d mt-1" placeholder="مثال: 2010xxxxxxx"></label>
+                  <label class="text-xs text-zahya-beige">البريد الإلكتروني<input id="contactEmail" type="email" class="inp-d mt-1" placeholder="support@example.com"></label>
+                  <label class="text-xs text-zahya-beige">العنوان<input id="contactAddress" type="text" class="inp-d mt-1" placeholder="عنوان المتجر أو نطاق التوصيل"></label>
+                  <label class="text-xs text-zahya-beige">مواعيد العمل<input id="contactHours" type="text" class="inp-d mt-1" placeholder="يومياً من ... إلى ..."></label>
+                </div>
+                <label class="text-xs text-zahya-beige block">رسالة واتساب الافتراضية<input id="contactWhatsappMessage" type="text" class="inp-d mt-1" placeholder="مرحباً زاهية، أحتاج مساعدة."></label>
+              </div>
               <button onclick="saveSocialSettings()" class="btn-zahya px-6 py-2.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-bold text-xs">حفظ وتحديث</button>
             </div>
           </div>
 
           <div id="tab-staff" class="hidden admin-tab-panel space-y-6 pb-12">
+            <div class="bg-zahya-espresso border border-zahya-rose/25 rounded-3xl p-5 space-y-3">
+              <h3 class="font-bold text-white">قفل تطبيق الاستاف بالبصمة</h3>
+              <p class="text-xs text-zahya-beige/65">يُطلب تحقق Android عند فتح تطبيق CONTROL على هذا الجهاز. كلمة مرور حساب الاستاف تظل مطلوبة أيضاً. نوع البصمة النهائي يحدده نظام الهاتف حسب المستشعرات المسجلة.</p>
+              <div class="flex flex-wrap items-center gap-3"><select id="staffBiometricMode" class="inp-d flex-1 min-w-[180px]"><option value="off">بدون بصمة</option><option value="system">البصمة المتاحة (وجه أو إصبع حسب الهاتف)</option><option value="face">تفضيل بصمة الوجه (إن دعمها النظام)</option><option value="fingerprint">تفضيل بصمة الإصبع (إن دعمها النظام)</option></select>
+              <button type="button" onclick="saveStaffBiometricMode()" class="btn-zahya px-5 py-2.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-bold text-xs">حفظ إعداد البصمة على هذا الجهاز</button></div>
+              <div id="staffBiometricStatus" class="text-xs text-zahya-beige/70" aria-live="polite"></div>
+            </div>
             <div class="bg-zahya-espresso border border-zahya-rose/25 rounded-3xl p-5 sm:p-7 space-y-4">
               <h3 class="font-amiri text-2xl font-bold text-white">إنشاء حساب مشرف وتحديد صلاحياته</h3>
               <form onsubmit="createSubAdmin(event)" class="space-y-4">
@@ -998,6 +1032,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       automation: { adminAlertEnabled:true, adminAlertEmail:'medoatlm83@gmail.com', autoMsgEnabled:false, intervalMins:60, template:'أهلاً بكِ في زَاهِيَة | ZAHYA — تشكيلة جديدة وأكواد خصم حصرية بانتظارك!' },
       emailLogs: [],
       social: { whatsapp:{url:'',enabled:false}, facebook:{url:'',enabled:false}, instagram:{url:'',enabled:false}, tiktok:{url:'',enabled:false}, gmail:{url:'',enabled:false} },
+      contact: { phone:'', email:'', address:'', hours:'', whatsappMessage:'مرحباً زاهية، أحتاج مساعدة بخصوص طلبي.' },
       // كلمة المرور مخزنة كـ Hash (SHA-256 + salt) وليست نصاً صريحاً. غيّريها بعد أول دخول.
       admins: [ { username:'Mohamed Gamal', passHash:'339b62c94815078530db2da620e6a879230082d32af6f01475b9cb192e396e09', role:'owner', permissions:['orders','products','promos','messaging','branding','social','staff','audit'] } ],
       adminAuditLogs: [],
@@ -1523,9 +1558,8 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     }
 
     function generateOrderCode() {
-      const stamp = Date.now().toString(36).toUpperCase();
-      const random = Math.random().toString(36).slice(2, 6).toUpperCase();
-      return 'ORD-' + stamp + random;
+      // رقم مختصر وسهل الإملاء: Z-123456
+      return 'Z-' + String(Math.floor(100000 + Math.random() * 900000));
     }
 
     async function submitCustomerOrder(e) {
@@ -1563,9 +1597,15 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         state.orders[state.orders.findIndex(o => o.id === old.id)] = order;
         showToast(`تم حفظ تعديلات الأوردر ${order.id}`, 'success');
       } else {
-        order.id = generateOrderCode();
-        const { error } = await supabaseClient.from('orders').insert({ order_code: order.id, data: order, status: order.status });
-        if (error) { console.error('Order insert failed:', error); showToast('فشل حفظ الطلب: ' + (error.message || error.code || 'خطأ غير معروف'), 'error'); return; }
+        let insertError = null;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          order.id = generateOrderCode();
+          const { error } = await supabaseClient.from('orders').insert({ order_code: order.id, data: order, status: order.status });
+          if (!error) { insertError = null; break; }
+          insertError = error;
+          if (error.code !== '23505') break;
+        }
+        if (insertError) { console.error('Order insert failed:', insertError); showToast('فشل حفظ الطلب: ' + (insertError.message || insertError.code || 'خطأ غير معروف'), 'error'); return; }
         state.orders.unshift(order); state.analytics.orders += 1;
         const emailVars = {
           order_id: order.id,
@@ -1907,6 +1947,16 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     function openInvoiceModal(orderId) {
       const o = state.orders.find(x => x.id === orderId); if (!o) return;
       document.getElementById('printableInvoiceArea').innerHTML = `
+        <div class="no-print mb-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 p-4 text-center" dir="rtl">
+          <div class="font-black text-emerald-800 text-base mb-1">احتفظ برقم الطلب لتقدر تتابعه بسهولة</div>
+          <p class="text-xs text-emerald-900 mb-3">اكتب أو انسخ الرقم ده. هتحتاجه مع رقم الموبايل المسجل في الطلب عند اختيار «تتبع طلبي».</p>
+          <div class="flex items-center justify-center gap-3 flex-wrap">
+            <strong id="confirmedOrderCode" class="font-mono text-2xl tracking-wider text-emerald-900">#${esc(o.id)}</strong>
+            <button type="button" onclick="copyConfirmedOrderCode()" class="rounded-lg bg-emerald-700 text-white px-4 py-2 text-xs font-bold">نسخ رقم الطلب</button>
+            <button type="button" onclick="openTrackModalWithCode()" class="rounded-lg border border-emerald-700 text-emerald-800 px-4 py-2 text-xs font-bold">تتبع الطلب</button>
+          </div>
+          <span id="copyOrderCodeFeedback" class="block text-[11px] text-emerald-800 mt-2" aria-live="polite"></span>
+        </div>
         <div class="flex items-center justify-between border-b-2 border-zahya-rose/40 pb-4 mb-4">
           <div><h2 class="font-amiri text-3xl font-bold">${esc(state.branding.title)}</h2><span class="text-[11px] tracking-widest text-zahya-roseDark font-bold">OFFICIAL FASHION INVOICE</span></div>
           <div class="w-16 h-16 rounded-full border-2 border-zahya-rose flex flex-col items-center justify-center bg-white text-center shadow"><span class="font-amiri font-bold text-lg leading-none">زَاهِيَة</span><span class="text-[8px] tracking-widest text-zahya-roseDark">ZAHYA</span></div>
@@ -1930,6 +1980,15 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         </div>`;
       document.getElementById('invoiceModal').classList.remove('hidden');
     }
+    function exportInvoicePdf() {
+      const area=document.getElementById('printableInvoiceArea');
+      if(!area || !area.innerText.trim()){showToast('افتح الفاتورة أولاً قبل استخراج PDF','error');return;}
+      if(window.ZahyaNative && typeof window.ZahyaNative.printInvoice==='function') {
+        window.ZahyaNative.printInvoice();
+      } else {
+        window.print();
+      }
+    }
     function closeInvoiceModal() { document.getElementById('invoiceModal').classList.add('hidden'); }
 
     /* =====================================================================
@@ -1937,17 +1996,53 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     ===================================================================== */
     function openTrackModal() { document.getElementById('trackResult').innerHTML = ''; document.getElementById('trackModal').classList.remove('hidden'); }
     function closeTrackModal() { document.getElementById('trackModal').classList.add('hidden'); }
+    function normalizeEgyptPhone(value) {
+      let digits = String(value || '').replace(/[^0-9]/g, '');
+      if (digits.startsWith('0020')) digits = '0' + digits.slice(4);
+      else if (digits.startsWith('20') && digits.length >= 12) digits = '0' + digits.slice(2);
+      return digits;
+    }
+    async function copyConfirmedOrderCode() {
+      const code = document.getElementById('confirmedOrderCode')?.textContent?.replace(/^#/, '').trim();
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch (_) {
+        const input = document.createElement('textarea'); input.value = code;
+        input.style.position = 'fixed'; input.style.opacity = '0'; document.body.appendChild(input);
+        input.select(); document.execCommand('copy'); input.remove();
+      }
+      const feedback = document.getElementById('copyOrderCodeFeedback');
+      if (feedback) feedback.textContent = 'تم نسخ رقم الطلب — احتفظ به لمتابعة الشحنة.';
+    }
+    function openTrackModalWithCode() {
+      const code = document.getElementById('confirmedOrderCode')?.textContent?.replace(/^#/, '').trim();
+      closeInvoiceModal(); openTrackModal();
+      const input = document.getElementById('trackOrderId');
+      if (input && code) input.value = code;
+      document.getElementById('trackPhone')?.focus();
+    }
     async function trackOrder(e) {
       e.preventDefault();
       const id = document.getElementById('trackOrderId').value.trim().toUpperCase().replace(/^#/, '');
-      const ph = document.getElementById('trackPhone').value.trim();
+      const ph = normalizeEgyptPhone(document.getElementById('trackPhone').value);
       const box = document.getElementById('trackResult');
+      if (!id || ph.length < 10) {
+        box.innerHTML = '<div class="text-red-600 font-bold text-xs">اكتب رقم الطلب ورقم موبايل صحيح.</div>';
+        return;
+      }
       box.innerHTML = '<p class="text-xs text-zahya-charcoal/60">جاري البحث عن الطلب...</p>';
-      const { data, error } = await supabaseClient.rpc('track_zahya_order', { p_order_id: id, p_phone: ph });
-      const o = Array.isArray(data) ? data[0] : data;
-      box.innerHTML = !error && o
-        ? `<div class="bg-white rounded-2xl p-4 border border-zahya-rose/40"><div class="font-mono font-bold text-zahya-roseDark">#${esc(o.id)}</div><div class="mt-1">الحالة الحالية: <strong>${esc(o.status)}</strong></div><div class="text-xs text-zahya-charcoal/70 mt-1">${esc(o.exactTimestamp)} • الإجمالي ${Number(o.total).toLocaleString()} ج.م</div></div>`
-        : '<div class="text-red-600 font-bold text-xs">لم نجد أوردر بهذه البيانات، أو خدمة التتبع لم تُفعّل بعد.</div>';
+      try {
+        const { data, error } = await supabaseClient.rpc('track_zahya_order', { p_order_id: id, p_phone: ph });
+        if (error) throw error;
+        const o = Array.isArray(data) ? data[0] : data;
+        box.innerHTML = o
+          ? `<div class="bg-white rounded-2xl p-4 border border-zahya-rose/40"><div class="font-mono font-bold text-zahya-roseDark">#${esc(o.id)}</div><div class="mt-2">الحالة الحالية: <strong>${esc(o.status)}</strong></div><div class="text-xs text-zahya-charcoal/70 mt-1">${esc(o.exactTimestamp || '—')} • الإجمالي ${Number(o.total || 0).toLocaleString()} ج.م</div><p class="text-[11px] text-gray-500 mt-3">لو حالة الطلب اتغيرت، حدّث الصفحة وأعد البحث.</p></div>`
+          : '<div class="text-red-600 font-bold text-xs">لم نجد طلبًا مطابقًا. راجع رقم الطلب ورقم الموبايل المسجل عند الشراء.</div>';
+      } catch (error) {
+        console.error('Order tracking failed:', error);
+        box.innerHTML = '<div class="text-red-600 font-bold text-xs">حصلت مشكلة أثناء التتبع. حاول تاني بعد قليل.</div>';
+      }
     }
     const LEGAL = {
       returns: { t: 'سياسة الاستبدال والاسترجاع', b: [
@@ -2274,8 +2369,19 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       v('luckyMilestoneInput', state.luckyConfig.milestone); v('luckyRewardCodeInput', state.luckyConfig.rewardCode); v('luckyPercentInput', state.luckyConfig.percent || 20);
       document.getElementById('adminEmailAlertToggle').checked = state.automation.adminAlertEnabled; v('adminAlertEmailInput', state.automation.adminAlertEmail);
       document.getElementById('autoMsgEnabled').checked = state.automation.autoMsgEnabled; v('autoMsgInterval', String(state.automation.intervalMins)); v('autoMsgTemplate', state.automation.template);
-      loadSocialInputs(); loadSharedOrders(); renderAdminOrdersList(); renderAdminPromoCodesList(); renderEmailDispatchLog(); renderAdminProductsList(); if (a.role === 'owner') loadStaffAccounts(); renderAdminAuditTable(); updateAnalyticsUI(); attachKineticTyping();
+      loadSocialInputs(); loadContactInputs(); loadSharedOrders(); renderAdminOrdersList(); renderAdminPromoCodesList(); renderEmailDispatchLog(); renderAdminProductsList(); if (a.role === 'owner') loadStaffAccounts(); renderAdminAuditTable(); updateAnalyticsUI(); attachKineticTyping();
       if (a.role === 'staff' && a.mustChangePassword !== false) document.getElementById('staffPasswordChangeModal')?.classList.remove('hidden');
+    }
+    function saveStaffBiometricMode() {
+      if (!requireAdmin('staff')) return;
+      const mode=document.getElementById('staffBiometricMode')?.value||'off';
+      if (!window.ZahyaNative || typeof window.ZahyaNative.setBiometricMode!=='function') {
+        document.getElementById('staffBiometricStatus').textContent='إعداد البصمة متاح من تطبيق ZAHYA CONTROL على أندرويد فقط.';
+        return;
+      }
+      window.ZahyaNative.setBiometricMode(mode);
+      document.getElementById('staffBiometricStatus').textContent='تم حفظ الإعداد على هذا الجهاز. سيتم طلب بصمة Android عند فتح التطبيق مرة أخرى.';
+      showToast('تم حفظ إعداد البصمة على الجهاز','success');
     }
     function switchAdminTab(tab) {
       if (!canAdminAccessTab(state.currentAdmin, tab)) { showToast('ليس لديك صلاحية للوصول إلى هذا القسم', 'error'); return; }
@@ -2594,6 +2700,7 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
         logo.innerHTML = ''; const im = document.createElement('img'); im.src = b.customIcon; im.alt = 'Logo'; im.className = 'w-full h-full object-contain rounded-xl'; logo.appendChild(im);
       } else updateBrowserFavicon(null);
       updateOrderSettingsUI();
+      renderPublicContactInfo();
     }
     function renderGovernorateShippingFeeInputs() {
       const host = document.getElementById('governorateShippingFeesEditor');
@@ -2634,11 +2741,39 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     const SOC_KEYS = ['whatsapp','facebook','instagram','tiktok','gmail'];
     const cap = k => k.charAt(0).toUpperCase() + k.slice(1);
     function loadSocialInputs() { SOC_KEYS.forEach(k => { document.getElementById(`soc${cap(k)}Url`).value = state.social[k].url || ''; document.getElementById(`soc${cap(k)}Enabled`).checked = !!state.social[k].enabled; }); }
+    function loadContactInputs() {
+      const c = state.contact || {};
+      const fields = {contactPhone:'phone',contactEmail:'email',contactAddress:'address',contactHours:'hours',contactWhatsappMessage:'whatsappMessage'};
+      Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=c[key]||'';});
+    }
+    function saveContactSettings() {
+      if (!requireAdmin('social')) return;
+      const val=id=>document.getElementById(id)?.value.trim()||'';
+      state.contact={phone:val('contactPhone'),email:val('contactEmail'),address:val('contactAddress'),hours:val('contactHours'),whatsappMessage:val('contactWhatsappMessage')||'مرحباً زاهية، أحتاج مساعدة.'};
+      saveState(); recordAdminAction('تحديث بيانات تواصل معنا','تم تعديل بيانات التواصل العامة');
+      renderPublicContactInfo(); showToast('تم حفظ بيانات تواصل معنا','success');
+    }
+    function renderPublicContactInfo() {
+      const c=state.contact||{}, host=document.getElementById('publicContactInfo'); if(!host)return;
+      const bits=[];
+      if(c.phone) bits.push('<a href="tel:'+esc(c.phone.replace(/[^+0-9]/g,''))+'">هاتف: '+esc(c.phone)+'</a>');
+      if(c.email) bits.push('<a href="mailto:'+esc(c.email)+'">البريد: '+esc(c.email)+'</a>');
+      if(c.address) bits.push('<span>العنوان: '+esc(c.address)+'</span>');
+      if(c.hours) bits.push('<span>مواعيد العمل: '+esc(c.hours)+'</span>');
+      host.innerHTML=bits.join('');
+      const wa=state.social?.whatsapp;
+      if(wa?.enabled && wa.url && /^\d{10,15}$/.test(wa.url.replace(/\D/g,''))) {
+        const number=wa.url.replace(/\D/g,'');
+        host.insertAdjacentHTML('beforeend','<a target="_blank" rel="noopener noreferrer" href="https://wa.me/'+number+'?text='+encodeURIComponent(c.whatsappMessage||'مرحباً زاهية، أحتاج مساعدة.')+'">تواصل معنا عبر واتساب</a>');
+      }
+    }
     function safeUrl(u) { try { const x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch (_) { return ''; } }
     function saveSocialSettings() {
       if (!requireAdmin('social')) return;
       SOC_KEYS.forEach(k => { state.social[k] = { url: document.getElementById(`soc${cap(k)}Url`).value.trim(), enabled: document.getElementById(`soc${cap(k)}Enabled`).checked }; });
-      saveState(); recordAdminAction('تحديث السوشيال ميديا', 'تعديل روابط وحالة ظهور أيقونات التواصل'); renderPublicSocialLinks(); showToast('تم تحديث روابط التواصل', 'success');
+      const val=id=>document.getElementById(id)?.value.trim()||'';
+      state.contact={phone:val('contactPhone'),email:val('contactEmail'),address:val('contactAddress'),hours:val('contactHours'),whatsappMessage:val('contactWhatsappMessage')||'مرحباً زاهية، أحتاج مساعدة.'};
+      saveState(); recordAdminAction('تحديث السوشيال والتواصل', 'تعديل روابط وبيانات التواصل'); renderPublicSocialLinks(); renderPublicContactInfo(); showToast('تم تحديث روابط وبيانات التواصل', 'success');
     }
     function renderPublicSocialLinks() {
       const s = state.social, items = [];
@@ -2872,6 +3007,181 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       } catch (err) { console.error('Initialization error:', err); }
     });
   </script>
+
+  <style id="zahya-notifications-style">
+    #zahyaNotifBell{position:fixed;left:18px;bottom:20px;z-index:99990;width:54px;height:54px;border-radius:50%;border:1px solid #c6a15b;background:#231c1a;color:#f5dfb0;box-shadow:0 8px 28px #0005;font-size:20px}
+    #zahyaNotifBadge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#b95750;color:#fff;font:700 11px Cairo;display:none;align-items:center;justify-content:center}
+    #zahyaNotifPanel{position:fixed;left:16px;bottom:84px;z-index:99991;width:min(390px,calc(100vw - 32px));max-height:min(75vh,650px);overflow:auto;border:1px solid #c6a15b88;border-radius:20px;background:#231c1a;color:#f7eee1;box-shadow:0 20px 70px #0009;display:none}
+    #zahyaNotifPanel.open{display:block}
+    #zahyaNotifPanel input,#zahyaNotifPanel textarea,#zahyaNotifPanel select{width:100%;background:#171211;color:#fff;border:1px solid #806748;border-radius:10px;padding:9px;font:13px Cairo}
+    #zahyaNotifPanel button{cursor:pointer}
+    .zahya-notif-item{padding:12px;border-bottom:1px solid #ffffff16}
+    .zahya-notif-item:last-child{border:0}
+    @media(prefers-reduced-motion:no-preference){#zahyaNotifPanel.open{animation:vaultOpen .2s ease-out}}
+  
+/* ZAHYA — Nike-inspired minimal storefront theme. Legacy DOM IDs, handlers and integrations intentionally preserved. */
+:root{--zh-black:#111;--zh-white:#fff;--zh-orange:#fa5400;--zh-muted:#707070;--zh-line:#e7e7e7;--zh-soft:#f5f5f5}
+html{scroll-behavior:smooth}
+body{background:#fff!important;color:#111!important;font-family:"IBM Plex Sans Arabic","Cairo",sans-serif!important}
+header.sticky.top-0.z-40{background:rgba(255,255,255,.97)!important;border:0!important;border-bottom:1px solid #e7e7e7!important;box-shadow:none!important;backdrop-filter:blur(14px)}
+header.sticky.top-0.z-40>div{max-width:1440px!important;padding-top:14px!important;padding-bottom:14px!important}
+#headerLogoContainer{background:#111!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#brandTitleDisplay{font-family:"Cairo",sans-serif!important;color:#111!important;font-weight:900!important;letter-spacing:-.04em}
+header input[type=search]{background:#f5f5f5!important;border:1px solid transparent!important;border-radius:999px!important;box-shadow:none!important}
+header input[type=search]:focus{background:#fff!important;border-color:#111!important}
+#home{background:#fff!important}
+#publicAnnouncementBar{background:#111!important;color:#fff!important;border:0!important}
+#home>section:first-of-type{max-width:none!important;padding:72px 24px 52px!important;background:#f5f5f5!important;text-align:center!important}
+#home>section:first-of-type>div:first-child{background:#fff!important;border:0!important;border-radius:0!important;color:#111!important;box-shadow:none!important}
+#heroBadgeText{color:#111!important}
+#heroHeadlineText{font-family:"Cairo",sans-serif!important;color:#111!important;font-size:clamp(2.4rem,6vw,5.5rem)!important;line-height:1.08!important;font-weight:900!important;letter-spacing:-.055em!important;max-width:1000px!important;margin:14px auto!important}
+#heroHeadlineText span{color:var(--zh-orange)!important}
+#heroSubtitleText{color:#555!important;font-size:clamp(.95rem,1.4vw,1.15rem)!important;line-height:1.9!important;max-width:680px!important}
+#categoryFilterBar{gap:8px!important}
+#categoryFilterBar button{border:1px solid #ddd!important;border-radius:999px!important;background:#fff!important;color:#111!important;padding:9px 18px!important;font-weight:700!important;box-shadow:none!important}
+#categoryFilterBar button:hover,#categoryFilterBar button:focus{background:#111!important;color:#fff!important;border-color:#111!important}
+#home>section:nth-of-type(2){max-width:1440px!important;padding-top:48px!important}
+#home>section:nth-of-type(2) h2{font-family:"Cairo",sans-serif!important;font-weight:900!important;color:#111!important;letter-spacing:-.03em}
+#home>section:nth-of-type(2) button{border:1px solid #111!important;border-radius:0!important;background:#111!important;color:#fff!important;box-shadow:none!important;padding:12px 18px!important}
+#catalogGridContainer{gap:22px!important}
+#catalogGridContainer article{background:#fff!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;overflow:hidden!important;transition:transform .22s ease!important}
+#catalogGridContainer article:hover{transform:translateY(-4px)!important;box-shadow:none!important}
+#catalogGridContainer article img{border-radius:0!important;transition:transform .45s ease!important}
+#catalogGridContainer article:hover img{transform:scale(1.025)!important}
+#catalogGridContainer button{border-radius:0!important}
+#home>section:nth-of-type(3){max-width:1440px!important;padding-top:34px!important;padding-bottom:34px!important}
+#home>section:nth-of-type(3)>div{background:#f5f5f5!important;border:0!important;border-radius:0!important;padding:24px!important}
+#home>section:nth-of-type(3) i{color:var(--zh-orange)!important}
+footer{background:#111!important;color:#fff!important;border:0!important}
+footer a,footer button{color:#fff!important}
+button{transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--zh-orange)!important;outline-offset:3px}
+input,select,textarea{accent-color:var(--zh-orange)}
+#productDetailModal>div,#customizeModal>div,#customerAccountModal>div,#trackModal>div,#invoiceModal>div{border-radius:0!important}
+#staffDashboardView{background:#f5f5f5!important;color:#111!important;font-family:"IBM Plex Sans Arabic","Cairo",sans-serif!important}
+#staffDashboardView>header{background:#fff!important;color:#111!important;border:0!important;border-bottom:1px solid #e7e7e7!important;box-shadow:none!important}
+#staffDashboardView>header h2{font-family:"Cairo",sans-serif!important;color:#111!important;font-weight:900!important}
+#staffDashboardView aside>div{background:#fff!important;border:1px solid #e7e7e7!important;border-radius:0!important;box-shadow:none!important}
+#staffDashboardView .admin-tab-btn{border-radius:0!important;color:#333!important}
+#staffDashboardView .admin-tab-btn:hover{background:#f5f5f5!important}
+#staffDashboardView .admin-tab-btn.bg-zahya-rose{background:#111!important;color:#fff!important}
+#staffDashboardView .admin-tab-btn.bg-zahya-rose i{color:#fff!important}
+#staffDashboardView .bg-zahya-espresso,#staffDashboardView .bg-zahya-espresso\/90{background:#fff!important;color:#111!important}
+#staffDashboardView .border-zahya-rose\/20,#staffDashboardView .border-zahya-rose\/25{border-color:#e7e7e7!important}
+#staffDashboardView .text-zahya-cream,#staffDashboardView .text-zahya-beige,#staffDashboardView .text-white{color:#111!important}
+#staffDashboardView .text-zahya-rose,#staffDashboardView .text-zahya-gold{color:var(--zh-orange)!important}
+#staffDashboardView .bg-zahya-rose\/10,#staffDashboardView .bg-zahya-gold\/10{background:#fff1eb!important}
+#staffDashboardView .rounded-3xl{border-radius:0!important}
+#staffDashboardView .shadow-xl,#staffDashboardView .shadow-2xl{box-shadow:0 4px 18px rgba(0,0,0,.045)!important}
+#staffDashboardView input,#staffDashboardView select,#staffDashboardView textarea{background:#fff!important;color:#111!important;border-color:#ddd!important}
+#staffDashboardView button{transition:all .18s ease}
+#staffDashboardView .bg-gradient-to-l,#staffDashboardView .bg-gradient-to-r{background-image:none!important}
+@media(max-width:640px){
+ #home>section:first-of-type{padding:46px 16px 34px!important}
+ #catalogGridContainer{gap:12px!important}
+ #home>section:nth-of-type(2){padding-top:28px!important}
+ #staffDashboardView>header{position:relative!important}
+}
+
+</style>
+
+
+  <script id="zahya-notifications-runtime">
+  (() => {
+    const escN = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let notifChannel = null;
+    let notifRows = [];
+    let notifReady = false;
+    function notifToast(msg, type='success') {
+      if (typeof window.showToast === 'function') window.showToast(msg, type);
+      else console.log('[ZAHYA notification]', msg);
+    }
+    function buildNotifUI() {
+      if (document.getElementById('zahyaNotifBell')) return;
+      const bell = document.createElement('button');
+      bell.id='zahyaNotifBell'; bell.type='button'; bell.setAttribute('aria-label','مركز الإشعارات');
+      bell.innerHTML='<i class="fa-regular fa-bell"></i><span id="zahyaNotifBadge"></span>';
+      const panel=document.createElement('section'); panel.id='zahyaNotifPanel'; panel.dir='rtl';
+      panel.innerHTML=`
+        <div style="position:sticky;top:0;background:#231c1a;padding:14px 16px;border-bottom:1px solid #c6a15b55;display:flex;align-items:center;justify-content:space-between">
+          <strong style="color:#e5c98d">إشعارات زاهية</strong>
+          <button id="zahyaNotifClose" style="color:#e5c98d;font-size:22px" aria-label="إغلاق">×</button>
+        </div>
+        <div id="zahyaNotifList"><p style="padding:18px;text-align:center;color:#c9b8ad">جاري تحميل الإشعارات...</p></div>
+        <div id="zahyaNotifAdmin" style="display:none;padding:14px;border-top:1px solid #c6a15b55">
+          <strong style="display:block;margin-bottom:10px;color:#e5c98d">إرسال إشعار من الإدارة</strong>
+          <form id="zahyaNotifForm" style="display:grid;gap:9px">
+            <input id="zahyaNotifTitle" maxlength="90" required placeholder="عنوان الإشعار">
+            <textarea id="zahyaNotifMessage" maxlength="500" required rows="3" placeholder="اكتب رسالة الإشعار"></textarea>
+            <select id="zahyaNotifAudience"><option value="customers">العملاء</option><option value="staff">الاستاف</option><option value="all">الكل</option></select>
+            <button type="submit" style="border-radius:10px;background:#c6a15b;color:#231c1a;padding:10px;font-weight:800">إرسال الإشعار</button>
+          </form>
+        </div>`;
+      document.body.append(bell,panel);
+      bell.addEventListener('click',()=>{panel.classList.toggle('open');const ab=document.getElementById('zahyaNotifAdmin');if(ab && typeof state!=='undefined' && state.currentAdmin)ab.style.display='block';if(panel.classList.contains('open')) loadNotifRows();});
+      panel.querySelector('#zahyaNotifClose').addEventListener('click',()=>panel.classList.remove('open'));
+      panel.querySelector('#zahyaNotifForm').addEventListener('submit',sendAdminNotif);
+    }
+    function renderNotifRows() {
+      const list=document.getElementById('zahyaNotifList'); if(!list)return;
+      if(!notifRows.length){list.innerHTML='<p style="padding:20px;text-align:center;color:#c9b8ad">مفيش إشعارات جديدة حاليًا.</p>';return;}
+      list.innerHTML=notifRows.map(n=>`<article class="zahya-notif-item"><div style="font-weight:800;color:#f0d9a7">${escN(n.title)}</div><p style="margin:4px 0;color:#eee2d5;font-size:13px;line-height:1.7">${escN(n.message)}</p><small style="color:#aa9b8c">${new Date(n.created_at).toLocaleString('ar-EG')}</small></article>`).join('');
+    }
+    function updateNotifBadge() {
+      const badge=document.getElementById('zahyaNotifBadge'); if(!badge)return;
+      const count=notifRows.length;
+      badge.textContent=count>99?'99+':String(count);badge.style.display=count?'flex':'none';
+    }
+    async function loadNotifRows() {
+      if(typeof supabaseClient==='undefined')return;
+      const {data,error}=await supabaseClient.from('notifications').select('id,title,message,audience,source,created_at').order('created_at',{ascending:false}).limit(30);
+      if(error){console.warn('Notifications load:',error.message);const l=document.getElementById('zahyaNotifList');if(l)l.innerHTML='<p style="padding:18px;color:#e7aaa0">تعذر تحميل الإشعارات حاليًا.</p>';return;}
+      notifRows=data||[];renderNotifRows();updateNotifBadge();
+    }
+    async function sendAdminNotif(e) {
+      e.preventDefault();
+      if(!(typeof state !== 'undefined' && state.currentAdmin)){notifToast('الإرسال متاح للإدارة فقط.','error');return;}
+      const {data:{session}}=await supabaseClient.auth.getSession();
+      if(!session?.user){notifToast('جلسة الإدارة انتهت. سجّل الدخول من جديد.','error');return;}
+      const title=document.getElementById('zahyaNotifTitle').value.trim();
+      const message=document.getElementById('zahyaNotifMessage').value.trim();
+      const audience=document.getElementById('zahyaNotifAudience').value;
+      if(!title||!message)return;
+      const {error:dbError}=await supabaseClient.from('notifications').insert({title,message,audience,source:'admin',created_by:session.user.id});
+      if(dbError){console.error(dbError);notifToast('فشل حفظ الإشعار: '+dbError.message,'error');return;}
+      const {data:pushData,error:pushError}=await supabaseClient.functions.invoke('send-push-notification',{body:{title,message,audience}});
+      document.getElementById('zahyaNotifForm').reset();
+      await loadNotifRows();
+      if(pushError || !pushData?.ok) {
+        console.error('Push notification delivery:',pushError||pushData);
+        const detail=pushData?.error || pushError?.message || 'خدمة الإشعارات تحتاج إعداد Firebase وربط أجهزة التطبيق';
+        notifToast('تم حفظ الإشعار داخل الموقع، لكن لم يصل Push للتطبيق: '+detail,'error');
+      } else if(!pushData.sent) {
+        notifToast('الإشعار محفوظ، لكن مفيش أجهزة تطبيق مسجلة لاستقباله حتى الآن.','error');
+      } else {
+        notifToast(`تم إرسال إشعار التطبيق إلى ${pushData.sent} جهاز.`,'success');
+      }
+    }
+    async function initZahyaNotifications() {
+      if(notifReady||typeof supabaseClient==='undefined')return;notifReady=true;buildNotifUI();
+      const adminBox=document.getElementById('zahyaNotifAdmin');
+      if(adminBox && (typeof state !== 'undefined' && state.currentAdmin))adminBox.style.display='block';
+      await loadNotifRows();
+      notifChannel=supabaseClient.channel('zahya-notifications-live')
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications'},payload=>{
+          const n=payload.new;
+          if(n.audience==='staff'&&!(typeof state !== 'undefined' && state.currentAdmin))return;
+          if(!notifRows.some(x=>x.id===n.id)){notifRows.unshift(n);notifRows=notifRows.slice(0,30);}
+          renderNotifRows();updateNotifBadge();
+          notifToast(n.title||'إشعار جديد','success');
+        }).subscribe();
+    }
+    window.initZahyaNotifications=initZahyaNotifications;
+    document.addEventListener('DOMContentLoaded',()=>setTimeout(initZahyaNotifications,1200));
+    window.addEventListener('zahya:admin-ready',()=>{const a=document.getElementById('zahyaNotifAdmin');if(a && (typeof state !== 'undefined' && state.currentAdmin))a.style.display='block';});
+  })();
+  </script>
+
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
@@ -2879,6 +3189,31 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
           .catch(error => console.warn('ZAHYA app offline support unavailable:', error));
       });
     }
-  </script>
+      const ZAHYA_THEME_KEY='zahya_theme_mode', ZAHYA_LANG_KEY='zahya_language';
+    function setSiteTheme(mode) {
+      const valid=['system','light','dark'].includes(mode)?mode:'system';
+      localStorage.setItem(ZAHYA_THEME_KEY,valid); applySiteTheme();
+    }
+    function applySiteTheme() {
+      const mode=localStorage.getItem(ZAHYA_THEME_KEY)||'system';
+      const dark=mode==='dark'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('zahya-dark',dark);
+      const select=document.getElementById('siteThemeChoice');if(select)select.value=mode;
+    }
+    function setSiteLanguage(lang) {
+      const value=lang==='en'?'en':'ar';localStorage.setItem(ZAHYA_LANG_KEY,value);
+      document.documentElement.lang=value;document.documentElement.dir=value==='ar'?'rtl':'ltr';
+      const select=document.getElementById('siteLanguageChoice');if(select)select.value=value;
+      const labels={ar:{track:'تتبع طلبي',contact:'تواصل معنا',invoice:'استخراج الفاتورة PDF / طباعة'},en:{track:'Track my order',contact:'Contact us',invoice:'Export invoice PDF / Print'}};
+      document.querySelectorAll('[data-zahya-label]').forEach(el=>{const key=el.dataset.zahyaLabel;if(labels[value][key])el.textContent=labels[value][key];});
+      document.body.classList.toggle('zahya-en',value==='en');
+    }
+    function initSitePreferences() {
+      applySiteTheme();setSiteLanguage(localStorage.getItem(ZAHYA_LANG_KEY)||'ar');
+      if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if((localStorage.getItem(ZAHYA_THEME_KEY)||'system')==='system')applySiteTheme();});
+    }
+    
+    document.addEventListener('DOMContentLoaded',initSitePreferences);
+</script>
 </body>
 </html>
