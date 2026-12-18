@@ -333,10 +333,10 @@ public class MainActivity extends FragmentActivity {
                         android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
                         new int[]{page[0]==i ? GOLD : Color.rgb(105,83,66), page[0]==i ? Color.rgb(244,218,166) : Color.rgb(105,83,66)}));
             }
-            emblem.setScaleX(.82f); emblem.setScaleY(.82f); emblem.setAlpha(.35f);
+            emblem.setScaleX(.82f); emblem.setScaleY(.82f); emblem.setAlpha(1f);
             emblem.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(360).start();
-            title.setAlpha(0f); title.setTranslationY(dp(10));
-            title.animate().alpha(1f).translationY(0).setDuration(320).start();
+            title.setAlpha(1f); title.setTranslationY(dp(10));
+            title.animate().translationY(0).setDuration(320).start();
         };
         next.setOnClickListener(v -> {
             if(page[0] < 2) { page[0]++; render[0].run(); }
@@ -344,8 +344,8 @@ public class MainActivity extends FragmentActivity {
         });
         skip.setOnClickListener(v -> finishIntro.run());
         render[0].run();
-        screen.setAlpha(0f);
-        screen.animate().alpha(1f).setDuration(450).start();
+        screen.setAlpha(1f); screen.setTranslationY(dp(10));
+        screen.animate().translationY(0).setDuration(450).start();
         return screen;
     }
 
