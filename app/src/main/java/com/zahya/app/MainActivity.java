@@ -147,6 +147,10 @@ public class MainActivity extends FragmentActivity {
         webFrame.addView(web, new FrameLayout.LayoutParams(-1,-1));
         splash = makeSplash();
         webFrame.addView(splash, new FrameLayout.LayoutParams(-1,-1));
+        if (!isControl && !appPrefs.getBoolean("store_intro_seen", false)) {
+            View intro = makeStoreIntro(webFrame);
+            webFrame.addView(intro, new FrameLayout.LayoutParams(-1,-1));
+        }
         root.addView(webFrame, new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
         AppUpdateHelper.checkForImmediateUpdate(this);
@@ -182,6 +186,151 @@ public class MainActivity extends FragmentActivity {
     private void updateNetworkState() {
         boolean online = connectivity == null || connectivity.getActiveNetwork() != null;
         if(networkLabel != null) { networkLabel.setText(online ? "● متصل" : "● غير متصل"); networkLabel.setTextColor(online ? GOLD : Color.rgb(232,110,95)); }
+    }
+
+    private View makeStoreIntro(FrameLayout container) {
+        final String[] titles = {
+                "أهلاً بيك في زَاهِيَة",
+                "اكتشف اختياراتك",
+                "تجربة أسهل وأأمن"
+        };
+        final String[] descriptions = {
+                "عالم من الأناقة والتفاصيل الراقية. تصفّح تشكيلتنا من العبايات والفساتين والأطقم في مكان واحد.",
+                "شوف الصور والتفاصيل والمقاسات والأسعار، واختار القطع اللي تعجبك وضيفها لعربتك بسهولة.",
+                "أنشئ حسابك أو كمل كضيف، واحفظ بياناتك وتابع طلباتك وفواتيرك من حسابك في أي وقت."
+        };
+        final String[] symbols = {"✦", "◇", "♡"};
+        final int[] page = {0};
+
+        LinearLayout screen = new LinearLayout(this);
+        screen.setOrientation(LinearLayout.VERTICAL);
+        screen.setGravity(Gravity.CENTER);
+        screen.setPadding(dp(26), dp(30), dp(26), dp(26));
+        screen.setBackground(new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(42,29,26), Color.rgb(18,14,13), Color.rgb(8,7,7)}));
+
+        TextView skip = new TextView(this);
+        skip.setText("تخطي");
+        skip.setTextColor(Color.rgb(222,190,145));
+        skip.setTextSize(14);
+        skip.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams skipParams = new LinearLayout.LayoutParams(-2, dp(42));
+        skipParams.gravity = Gravity.RIGHT;
+        screen.addView(skip, skipParams);
+
+        TextView emblem = new TextView(this);
+        emblem.setText(symbols[0]);
+        emblem.setTextColor(GOLD);
+        emblem.setTextSize(66);
+        emblem.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams emblemParams = new LinearLayout.LayoutParams(-1, dp(150));
+        emblemParams.topMargin = dp(12);
+        screen.addView(emblem, emblemParams);
+
+        TextView brand = new TextView(this);
+        brand.setText("Z A H Y A");
+        brand.setTextColor(CREAM);
+        brand.setTextSize(24);
+        brand.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        brand.setLetterSpacing(.22f);
+        brand.setGravity(Gravity.CENTER);
+        screen.addView(brand, new LinearLayout.LayoutParams(-1, dp(48)));
+
+        TextView title = new TextView(this);
+        title.setText(titles[0]);
+        title.setTextColor(CREAM);
+        title.setTextSize(25);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, -2);
+        titleParams.topMargin = dp(24);
+        screen.addView(title, titleParams);
+
+        TextView description = new TextView(this);
+        description.setText(descriptions[0]);
+        description.setTextColor(Color.rgb(220,207,194));
+        description.setTextSize(15);
+        description.setGravity(Gravity.CENTER);
+        description.setLineSpacing(dp(5), 1.0f);
+        LinearLayout.LayoutParams descParams = new LinearLayout.LayoutParams(-1, dp(100));
+        descParams.topMargin = dp(12);
+        screen.addView(description, descParams);
+
+        LinearLayout dots = new LinearLayout(this);
+        dots.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams dotsParams = new LinearLayout.LayoutParams(-1, dp(38));
+        dotsParams.topMargin = dp(12);
+        screen.addView(dots, dotsParams);
+        final View[] dotViews = new View[3];
+        for (int i=0;i<3;i++) {
+            View dot = new View(this);
+            dot.setBackground(new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{i==0 ? GOLD : Color.rgb(105,83,66), i==0 ? Color.rgb(244,218,166) : Color.rgb(105,83,66)}));
+            LinearLayout.LayoutParams dpParams = new LinearLayout.LayoutParams(i==0 ? dp(28) : dp(8), dp(8));
+            dpParams.setMargins(dp(5),0,dp(5),0);
+            dots.addView(dot, dpParams);
+            dotViews[i]=dot;
+        }
+
+        TextView next = new TextView(this);
+        next.setText("التالي");
+        next.setTextColor(DARK);
+        next.setTextSize(15);
+        next.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        next.setGravity(Gravity.CENTER);
+        next.setBackground(new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.rgb(217,167,160), Color.rgb(224,194,143)}));
+        LinearLayout.LayoutParams nextParams = new LinearLayout.LayoutParams(-1, dp(54));
+        nextParams.topMargin = dp(20);
+        screen.addView(next, nextParams);
+
+        TextView foot = new TextView(this);
+        foot.setText("أناقة تبدأ من هنا");
+        foot.setTextColor(Color.rgb(151,129,112));
+        foot.setTextSize(11);
+        foot.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams footParams = new LinearLayout.LayoutParams(-1, dp(34));
+        footParams.topMargin = dp(8);
+        screen.addView(foot, footParams);
+
+        Runnable finishIntro = () -> {
+            appPrefs.edit().putBoolean("store_intro_seen", true).apply();
+            screen.animate().alpha(0f).translationY(-dp(18)).setDuration(260).withEndAction(() -> {
+                container.removeView(screen);
+                dismissSplash();
+            }).start();
+        };
+        Runnable[] render = new Runnable[1];
+        render[0] = () -> {
+            title.setText(titles[page[0]]);
+            description.setText(descriptions[page[0]]);
+            emblem.setText(symbols[page[0]]);
+            next.setText(page[0] == 2 ? "ابدأ التسوق" : "التالي");
+            for(int i=0;i<3;i++) {
+                LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)dotViews[i].getLayoutParams();
+                lp.width=page[0]==i ? dp(28) : dp(8);
+                dotViews[i].setLayoutParams(lp);
+                dotViews[i].setBackground(new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[]{page[0]==i ? GOLD : Color.rgb(105,83,66), page[0]==i ? Color.rgb(244,218,166) : Color.rgb(105,83,66)}));
+            }
+            emblem.setScaleX(.82f); emblem.setScaleY(.82f); emblem.setAlpha(.35f);
+            emblem.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(360).start();
+            title.setAlpha(0f); title.setTranslationY(dp(10));
+            title.animate().alpha(1f).translationY(0).setDuration(320).start();
+        };
+        next.setOnClickListener(v -> {
+            if(page[0] < 2) { page[0]++; render[0].run(); }
+            else finishIntro.run();
+        });
+        skip.setOnClickListener(v -> finishIntro.run());
+        render[0].run();
+        screen.setAlpha(0f);
+        screen.animate().alpha(1f).setDuration(450).start();
+        return screen;
     }
 
     private View makeSplash() {
