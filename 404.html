@@ -1674,6 +1674,22 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
         status: old ? old.status : 'قيد المراجعة'
       };
       if (old) {
+        // Customer self-service edits are limited to contact/address notes.
+        // Financial fields, ownership, status and line items are protected by the database trigger.
+        if (JSON.stringify(state.cart) !== JSON.stringify(old.items || [])) {
+          showToast('تعديل الطلب خلال 24 ساعة متاح لبيانات التوصيل والملاحظات فقط. لتغيير القطع أو الكميات تواصل مع خدمة العملاء.', 'error');
+          return;
+        }
+        order.id = old.id;
+        order.customerEmail = old.customerEmail;
+        order.customerPhone = old.customerPhone;
+        order.items = old.items || [];
+        order.subtotal = old.subtotal;
+        order.discount = old.discount;
+        order.shipping = old.shipping;
+        order.promoCode = old.promoCode;
+        order.total = old.total;
+        order.status = old.status;
         const { error } = await supabaseClient.from('orders').update({ data: order, status: order.status }).eq('order_code', old.id);
         if (error) { console.error('Order update failed:', error); showToast('تعذر حفظ تعديل الطلب على السيرفر. لم يتم مسح الحقيبة.', 'error'); return; }
         state.orders[state.orders.findIndex(o => o.id === old.id)] = order;
