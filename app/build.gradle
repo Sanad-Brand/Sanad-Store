@@ -2,14 +2,14 @@ plugins { id 'com.android.application' }
 
 android {
     namespace 'com.zahya.app'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.zahya.app'
         minSdk 23
-        targetSdk 34
-        versionCode 5
-        versionName '2.3.0'
+        targetSdk 36
+        versionCode 6
+        versionName '2.4.0'
     }
 
     buildFeatures { buildConfig true }
