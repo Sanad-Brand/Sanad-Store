@@ -10,6 +10,8 @@ import com.google.android.play.core.appupdate.AppUpdateManager;
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
 import com.google.android.play.core.install.model.AppUpdateType;
 import com.google.android.play.core.install.model.UpdateAvailability;
+import com.google.android.play.core.install.model.InstallStatus;
+import com.google.android.play.core.install.InstallStateUpdatedListener;
 import com.google.android.gms.tasks.Task;
 
 /**
@@ -19,6 +21,7 @@ import com.google.android.gms.tasks.Task;
 public final class AppUpdateHelper {
     private static final int UPDATE_REQUEST_CODE = 7401;
     private static AppUpdateManager manager;
+    private static InstallStateUpdatedListener installListener;
 
     private AppUpdateHelper() {}
 
@@ -62,6 +65,14 @@ public final class AppUpdateHelper {
 
     private static void startFlexible(Activity activity, AppUpdateInfo info) {
         try {
+            if (installListener == null) {
+                installListener = state -> {
+                    if (state.installStatus() == InstallStatus.DOWNLOADED && manager != null) {
+                        manager.completeUpdate();
+                    }
+                };
+                manager.registerListener(installListener);
+            }
             manager.startUpdateFlowForResult(info, AppUpdateType.FLEXIBLE, activity, UPDATE_REQUEST_CODE);
         } catch (IntentSender.SendIntentException | RuntimeException error) {
             Toast.makeText(activity, "تعذر بدء التحديث الآن. حاول مرة أخرى لاحقاً.", Toast.LENGTH_LONG).show();
