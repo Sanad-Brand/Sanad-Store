@@ -35,6 +35,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.ProgressBar;
 import androidx.core.view.WindowCompat;
+import com.zahya.app.AppUpdateHelper;
 
 public class MainActivity extends FragmentActivity {
     private static final int DARK = Color.rgb(23,18,17);
@@ -148,6 +149,7 @@ public class MainActivity extends FragmentActivity {
         webFrame.addView(splash, new FrameLayout.LayoutParams(-1,-1));
         root.addView(webFrame, new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
+        AppUpdateHelper.checkForImmediateUpdate(this);
         applyNativeTheme("system");
 
         if (state == null) web.loadUrl(BuildConfig.START_URL);
@@ -312,6 +314,8 @@ public class MainActivity extends FragmentActivity {
         };
         try { connectivity.registerDefaultNetworkCallback(networkCallback); updateNetworkState(); } catch (Exception ignored) {}
     }
+
+    @Override protected void onResume() { super.onResume(); AppUpdateHelper.resumeImmediateUpdate(this); }
 
     @Override protected void onSaveInstanceState(Bundle out) { if(web != null) web.saveState(out); super.onSaveInstanceState(out); }
     @Override public void onBackPressed() { if(web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
