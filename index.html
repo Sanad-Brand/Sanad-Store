@@ -76,7 +76,15 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
 
   const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
-    SUPABASE_ANON_KEY
+    SUPABASE_ANON_KEY,
+    {
+      auth: {
+        flowType: 'pkce',
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true
+      }
+    }
   );
 
   console.log('ZAHYA Supabase Connected');
@@ -575,11 +583,10 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
             <input type="password" id="custLoginPassword" required autocomplete="current-password" class="inp" /></div>
           <button type="submit" class="btn-zahya w-full py-3.5 rounded-2xl bg-zahya-charcoal text-white font-bold text-sm shadow-lg">دخول لحسابي واسترجاع فواتيري</button>
         </form>
-        <div id="zahyaSocialLoginButtons" class="grid grid-cols-2 gap-3 mt-4">
-          <button type="button" onclick="signInWithZahyaProvider('google')" class="flex items-center justify-center gap-2 rounded-2xl border bg-white py-3 text-sm font-bold"><i class="fa-brands fa-google text-[#4285F4]"></i> Google</button>
-          <button type="button" onclick="signInWithZahyaProvider('facebook')" class="flex items-center justify-center gap-2 rounded-2xl border bg-white py-3 text-sm font-bold"><i class="fa-brands fa-facebook text-[#1877F2]"></i> Facebook</button>
+        <div id="zahyaSocialLoginButtons" class="grid grid-cols-1 gap-3 mt-4">
+          <button type="button" onclick="signInWithZahyaProvider('google')" class="flex items-center justify-center gap-2 rounded-2xl border bg-white py-3 text-sm font-bold"><i class="fa-brands fa-google text-[#4285F4]"></i> المتابعة باستخدام Google</button>
         </div>
-        <p class="text-[10px] text-center text-zahya-charcoal/55 mt-2">تسجيل آمن عبر حسابك لدى Google أو Facebook</p>
+        <p class="text-[10px] text-center text-zahya-charcoal/55 mt-2">تسجيل آمن باستخدام حساب Google</p>
         <form id="customerRegisterForm" onsubmit="saveCustomerProfile(event)" class="hidden space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div><label class="lbl" for="custProfName">الاسم بالكامل *</label><input type="text" id="custProfName" required placeholder="مثال: مريم محمود" class="inp" /></div>
@@ -2690,11 +2697,22 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
  window.zahyaWelcomeLogin=()=>{hide();if(typeof openCustomerAccountModal==='function')openCustomerAccountModal()};
  window.zahyaContinueAsGuest=()=>{localStorage.setItem('zahya_guest_mode','1');hide()};
  window.signInWithZahyaProvider=async provider=>{
-  if(!['google','facebook'].includes(provider))return;
-  try{const redirectTo=native?'zahya://auth-callback':location.origin+location.pathname;
-   const {data,error}=await supabaseClient.auth.signInWithOAuth({provider,options:{redirectTo,skipBrowserRedirect:native}});
-   if(error)throw error;if(native&&data?.url)ZahyaNative.openExternalUrl(data.url);
-  }catch(e){console.error(e);showToast(/provider is not enabled|unsupported provider/i.test(String(e.message))?'مزوّد تسجيل الدخول ده لسه مش متفعّل في إعدادات Supabase.':'تعذر بدء تسجيل الدخول. راجع الاتصال وإعدادات المزوّد.','error')}
+  if(provider!=='google')return;
+  try{
+   const redirectTo=native?'zahya://auth-callback':location.origin+location.pathname;
+   const {data,error}=await supabaseClient.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo,skipBrowserRedirect:native,queryParams:{prompt:'select_account'}}
+   });
+   if(error)throw error;
+   if(native){
+    if(!data?.url)throw new Error('لم يتم إنشاء رابط تسجيل الدخول من Google.');
+    ZahyaNative.openExternalUrl(data.url);
+   }
+  }catch(e){
+   console.error('ZAHYA Google OAuth start failed:',e);
+   showToast(/provider is not enabled|unsupported provider/i.test(String(e.message))?'تسجيل Google غير مفعّل في إعدادات Supabase.':'تعذر بدء تسجيل الدخول بجوجل. راجع إعدادات OAuth والاتصال بالإنترنت.','error');
+  }
  };
  window.addEventListener('load',async()=>{
   if(!native)return;draw();setTimeout(async()=>{
