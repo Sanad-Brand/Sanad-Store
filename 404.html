@@ -996,6 +996,19 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
                 <button type="button" onclick="exportAllUsersPDF()" class="btn-zahya px-4 py-2.5 rounded-xl bg-zahya-rose text-zahya-charcoal font-bold text-xs"><i class="fa-solid fa-file-pdf ml-1"></i> تصدير كل المستخدمين PDF</button>
               </div>
               <div id="staffAccountsList" class="space-y-2.5 pt-3"></div>
+              <section class="mt-6 rounded-2xl border border-zahya-gold/30 bg-zahya-charcoal/70 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div><h4 class="font-bold text-white">قاعدة بيانات العملاء</h4><p class="text-[11px] text-zahya-beige/60">حسابات Google والعملاء المسجلين المحفوظة على Supabase.</p></div>
+                  <button type="button" onclick="loadCustomerProfilesForAdmin()" class="btn-zahya rounded-xl bg-zahya-gold px-3 py-2 text-xs font-bold text-zahya-charcoal">تحديث القائمة</button>
+                </div>
+                <div id="adminCustomerProfilesCount" class="text-xs text-zahya-beige/70" aria-live="polite">جاري تحميل العملاء...</div>
+                <div class="overflow-x-auto rounded-xl border border-zahya-rose/20">
+                  <table class="w-full min-w-[620px] text-right text-xs">
+                    <thead class="bg-zahya-espresso text-zahya-rose"><tr><th class="p-3">الاسم</th><th class="p-3">البريد الإلكتروني</th><th class="p-3">رقم الهاتف</th><th class="p-3">النوع</th><th class="p-3">تاريخ التسجيل</th></tr></thead>
+                    <tbody id="adminCustomerProfilesBody" class="divide-y divide-zahya-rose/10 text-zahya-beige"><tr><td colspan="5" class="p-4 text-center">جاري التحميل...</td></tr></tbody>
+                  </table>
+                </div>
+              </section>
             </div>
           </div>
 
@@ -2986,6 +2999,29 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       w.document.close();
       recordAdminAction('تصدير تقرير المستخدمين','تصدير '+rows.length+' حساباً بدون كلمات مرور.');
     }
+    async function loadCustomerProfilesForAdmin() {
+      if (!state.currentAdmin || state.currentAdmin.role !== 'owner' || !requireAdmin('staff')) return;
+      const body = document.getElementById('adminCustomerProfilesBody');
+      const count = document.getElementById('adminCustomerProfilesCount');
+      if (body) body.innerHTML = '<tr><td colspan="5" class="p-4 text-center">جاري تحميل بيانات العملاء...</td></tr>';
+      const { data, error } = await supabaseClient.from('customer_profiles')
+        .select('full_name,email,phone,date_of_birth,gender,created_at')
+        .order('created_at', { ascending: false }).limit(500);
+      if (error) {
+        console.error('Customer profiles admin load failed:', error);
+        if (count) count.textContent = 'تعذر تحميل العملاء. تحقق من صلاحيات مالك المتجر وسياسات قاعدة البيانات.';
+        if (body) body.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-red-300">فشل تحميل البيانات.</td></tr>';
+        return;
+      }
+      const rows = data || [];
+      if (count) count.textContent = 'إجمالي الحسابات المسجلة: ' + rows.length + (rows.length === 500 ? ' (أول 500 حساب)' : '');
+      if (!body) return;
+      body.innerHTML = rows.length ? rows.map(c => '<tr><td class="p-3 font-bold">' + esc(c.full_name || '—') +
+        '</td><td class="p-3" dir="ltr">' + esc(c.email || '—') + '</td><td class="p-3" dir="ltr">' + esc(c.phone || '—') +
+        '</td><td class="p-3">' + esc(c.gender || '—') + '</td><td class="p-3">' +
+        esc(c.created_at ? new Date(c.created_at).toLocaleDateString('ar-EG') : '—') +
+        '</td></tr>').join('') : '<tr><td colspan="5" class="p-4 text-center text-zahya-beige/60">لسه مفيش عملاء مسجلين.</td></tr>';
+    }
     async function loadStaffAccounts() {
       if (!state.currentAdmin || state.currentAdmin.role !== 'owner') return;
       const { data, error } = await supabaseClient.from('staff_profiles')
@@ -2994,6 +3030,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       if (error) { console.error('Staff profiles load failed:', error); showToast('تعذر تحميل حسابات الستاف من Supabase.', 'error'); return; }
       state.staffProfiles = data || [];
       renderStaffAccountsList();
+      await loadCustomerProfilesForAdmin();
     }
     async function getEdgeFunctionErrorMessage(error,data){
       if(data?.error)return data.error;
