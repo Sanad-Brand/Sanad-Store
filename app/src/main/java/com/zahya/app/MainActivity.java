@@ -109,7 +109,7 @@ public class MainActivity extends FragmentActivity {
         refresh.setTextSize(27);
         refresh.setGravity(Gravity.CENTER);
         refresh.setContentDescription("تحديث الصفحة");
-        refresh.setOnClickListener(v -> { if(web != null) web.reload(); });
+        refresh.setOnClickListener(v -> refreshRemoteContent());
         toolbar.addView(refresh, new LinearLayout.LayoutParams(dp(42),dp(52)));
         TextView settingsButton = new TextView(this);
         settingsButton.setText("⚙");
@@ -143,6 +143,7 @@ public class MainActivity extends FragmentActivity {
                 return true;
             }
             @Override public void onPageFinished(WebView view, String url) {
+                view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
                 if(!isControl || "off".equals(appPrefs.getString(BIOMETRIC_MODE, "off"))) dismissSplash();
                 if(isControl) view.evaluateJavascript("if(typeof checkStaffHashRoute==='function'){checkStaffHashRoute();}", null);
                 updateNetworkState();
@@ -203,6 +204,13 @@ public class MainActivity extends FragmentActivity {
         skipNextResumeRefresh = true; // OAuth/deep-link callback must not be overwritten by a refresh.
         String target = resolveLaunchUrl(intent);
         if (web != null && !target.equals(BuildConfig.START_URL)) web.loadUrl(target);
+    }
+
+    private void refreshRemoteContent() {
+        if (web == null) return;
+        // Bypass stale cached HTML once, then return to normal HTTP caching.
+        web.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+        web.reload();
     }
 
     private void updateNetworkState() {
@@ -588,7 +596,7 @@ public class MainActivity extends FragmentActivity {
             String current = web.getUrl();
             if (current != null && current.startsWith(BuildConfig.START_URL.split("#")[0])
                     && !current.startsWith("data:")) {
-                web.post(() -> web.reload());
+                web.post(() -> refreshRemoteContent());
             }
         }
     }
