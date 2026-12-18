@@ -2369,7 +2369,12 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
       v('luckyMilestoneInput', state.luckyConfig.milestone); v('luckyRewardCodeInput', state.luckyConfig.rewardCode); v('luckyPercentInput', state.luckyConfig.percent || 20);
       document.getElementById('adminEmailAlertToggle').checked = state.automation.adminAlertEnabled; v('adminAlertEmailInput', state.automation.adminAlertEmail);
       document.getElementById('autoMsgEnabled').checked = state.automation.autoMsgEnabled; v('autoMsgInterval', String(state.automation.intervalMins)); v('autoMsgTemplate', state.automation.template);
-      loadSocialInputs(); loadContactInputs(); loadSharedOrders(); renderAdminOrdersList(); renderAdminPromoCodesList(); renderEmailDispatchLog(); renderAdminProductsList(); if (a.role === 'owner') loadStaffAccounts(); renderAdminAuditTable(); updateAnalyticsUI(); attachKineticTyping();
+      loadSocialInputs(); loadContactInputs();
+      if(window.ZahyaNative && typeof window.ZahyaNative.getBiometricMode==='function') {
+        const biometricSelect=document.getElementById('staffBiometricMode');
+        if(biometricSelect) biometricSelect.value=window.ZahyaNative.getBiometricMode();
+      }
+      loadSharedOrders(); renderAdminOrdersList(); renderAdminPromoCodesList(); renderEmailDispatchLog(); renderAdminProductsList(); if (a.role === 'owner') loadStaffAccounts(); renderAdminAuditTable(); updateAnalyticsUI(); attachKineticTyping();
       if (a.role === 'staff' && a.mustChangePassword !== false) document.getElementById('staffPasswordChangeModal')?.classList.remove('hidden');
     }
     function saveStaffBiometricMode() {
@@ -2755,16 +2760,17 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
     }
     function renderPublicContactInfo() {
       const c=state.contact||{}, host=document.getElementById('publicContactInfo'); if(!host)return;
+      const en=(localStorage.getItem('zahya_language')||'ar')==='en';
       const bits=[];
-      if(c.phone) bits.push('<a href="tel:'+esc(c.phone.replace(/[^+0-9]/g,''))+'">هاتف: '+esc(c.phone)+'</a>');
-      if(c.email) bits.push('<a href="mailto:'+esc(c.email)+'">البريد: '+esc(c.email)+'</a>');
-      if(c.address) bits.push('<span>العنوان: '+esc(c.address)+'</span>');
-      if(c.hours) bits.push('<span>مواعيد العمل: '+esc(c.hours)+'</span>');
+      if(c.phone) bits.push('<a href="tel:'+esc(c.phone.replace(/[^+0-9]/g,''))+'">'+(en?'Phone: ':'هاتف: ')+esc(c.phone)+'</a>');
+      if(c.email) bits.push('<a href="mailto:'+esc(c.email)+'">'+(en?'Email: ':'البريد: ')+esc(c.email)+'</a>');
+      if(c.address) bits.push('<span>'+(en?'Address: ':'العنوان: ')+esc(c.address)+'</span>');
+      if(c.hours) bits.push('<span>'+(en?'Hours: ':'مواعيد العمل: ')+esc(c.hours)+'</span>');
       host.innerHTML=bits.join('');
       const wa=state.social?.whatsapp;
       if(wa?.enabled && wa.url && /^\d{10,15}$/.test(wa.url.replace(/\D/g,''))) {
         const number=wa.url.replace(/\D/g,'');
-        host.insertAdjacentHTML('beforeend','<a target="_blank" rel="noopener noreferrer" href="https://wa.me/'+number+'?text='+encodeURIComponent(c.whatsappMessage||'مرحباً زاهية، أحتاج مساعدة.')+'">تواصل معنا عبر واتساب</a>');
+        host.insertAdjacentHTML('beforeend','<a target="_blank" rel="noopener noreferrer" href="https://wa.me/'+number+'?text='+encodeURIComponent(c.whatsappMessage||'مرحباً زاهية، أحتاج مساعدة.')+'">'+(en?'Contact us on WhatsApp':'تواصل معنا عبر واتساب')+'</a>');
       }
     }
     function safeUrl(u) { try { const x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch (_) { return ''; } }
