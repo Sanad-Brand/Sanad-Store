@@ -231,6 +231,17 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
 
     .sold-stamp { transform:rotate(-16deg); border:3px solid #B91C1C; color:#B91C1C; background:rgba(255,255,255,.9); letter-spacing:.22em; box-shadow:0 6px 18px rgba(185,28,28,.25); }
 
+    .product-card img { object-fit:contain !important; }
+    #productDetailContent .group\/detail-image > img { object-fit:contain !important; }
+    #productImageViewer:not(.hidden) { display:flex; }
+    @keyframes imageViewerBackdropIn { from{opacity:0} to{opacity:1} }
+    @keyframes imageViewerPanelIn { 0%{opacity:0;transform:scale(.82) translateY(18px);filter:blur(8px)} 70%{opacity:1;transform:scale(1.015) translateY(0);filter:blur(0)} 100%{opacity:1;transform:scale(1);filter:blur(0)} }
+    @keyframes imageViewerOut { from{opacity:1;transform:scale(1)} to{opacity:0;transform:scale(.94)} }
+    .image-viewer-enter { animation:imageViewerBackdropIn .24s ease-out both; }
+    .image-viewer-enter .image-viewer-panel { animation:imageViewerPanelIn .48s cubic-bezier(.16,1,.3,1) both; }
+    .image-viewer-closing { animation:imageViewerBackdropIn .24s ease-in reverse both; pointer-events:none; }
+    .image-viewer-closing .image-viewer-panel { animation:imageViewerOut .22s ease-in both; }
+    @media(prefers-reduced-motion:reduce) { .image-viewer-enter,.image-viewer-enter .image-viewer-panel,.image-viewer-closing,.image-viewer-closing .image-viewer-panel { animation:none!important; } }
     @keyframes pptStageZoom { 0%{opacity:0;transform:scale(.92) translateY(24px)} 100%{opacity:1;transform:scale(1) translateY(0)} }
     .ppt-stage-enter { animation: pptStageZoom .45s cubic-bezier(.16,1,.3,1) forwards; }
     @keyframes pptSlideUp { 0%{opacity:0;transform:translateY(18px)} 100%{opacity:1;transform:translateY(0)} }
@@ -638,6 +649,18 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
         <button onclick="closeProductDetailModal()" aria-label="إغلاق" class="btn-zahya w-10 h-10 rounded-full bg-zahya-charcoal text-white flex items-center justify-center shadow-md"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="productDetailContent" class="flex-1 p-5 sm:p-10 flex flex-col justify-center"></div>
+    </div>
+  </div>
+
+  <!-- عارض الصورة الكاملة للمنتج -->
+  <div id="productImageViewer" class="hidden fixed inset-0 z-[80] bg-[#090706]/95 backdrop-blur-xl items-center justify-center p-3 sm:p-8" role="dialog" aria-modal="true" aria-label="عرض صورة المنتج" onclick="if(event.target===this) closeFullImageViewer()">
+    <div class="image-viewer-panel relative w-full h-full max-w-6xl flex flex-col items-center justify-center gap-3">
+      <div class="absolute top-0 inset-x-0 z-10 flex items-center justify-between gap-3">
+        <span id="productImageViewerTitle" class="px-4 py-2 rounded-full bg-white/10 text-white text-xs sm:text-sm font-bold backdrop-blur-md"></span>
+        <button type="button" onclick="closeFullImageViewer()" aria-label="إغلاق الصورة" class="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl flex items-center justify-center backdrop-blur-md transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <img id="productImageViewerImg" src="" alt="" class="max-w-full max-h-[88vh] w-auto h-auto object-contain rounded-xl shadow-2xl" />
+      <p class="absolute bottom-1 text-white/60 text-[11px]">اضغط خارج الصورة أو على × للعودة للتفاصيل</p>
     </div>
   </div>
 
@@ -1528,7 +1551,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
     const DRESS_SVG = `<path d="M60 12 C60 6, 68 6, 68 12 C68 16, 60 18, 60 23" fill="none" stroke="#231C1A" stroke-width="3" stroke-linecap="round"/><path d="M32 34 L60 23 L88 34 L102 58 L86 66 L80 50 L80 115 L40 115 L40 50 L34 66 L18 58 Z" fill="#D9A7A0" stroke="#231C1A" stroke-width="2.5" stroke-linejoin="round"/><path d="M52 27 L60 40 L68 27" fill="none" stroke="#FAF3EC" stroke-width="2.5"/>`;
     function productVisual(p, svgClass) {
       return p.image
-        ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" class="w-full h-full object-cover absolute inset-0" />`
+        ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" class="w-full h-full object-contain absolute inset-0 p-2 sm:p-3" />`
         : `<svg viewBox="0 0 120 130" class="${svgClass}" aria-hidden="true">${DRESS_SVG}</svg>`;
     }
     function getFilteredProducts() { return activeAtelierCategory === 'الكل' ? state.products : state.products.filter(p => p.category === activeAtelierCategory); }
@@ -1556,7 +1579,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
               <span class="font-mono font-bold text-zahya-roseDark">${esc(p.id)}</span>
               <span class="px-2 py-0.5 rounded-full bg-zahya-beige font-bold">${esc(p.category)}</span>
             </div>
-            <div class="relative h-36 sm:h-44 rounded-xl bg-gradient-to-br from-zahya-cream via-zahya-beige to-zahya-roseLight/70 flex flex-col items-center justify-center p-3 mb-3 border border-zahya-rose/20 overflow-hidden">
+            <div class="relative h-48 sm:h-56 rounded-xl bg-gradient-to-br from-zahya-cream via-white to-zahya-beige flex flex-col items-center justify-center p-2 mb-3 border border-zahya-rose/20 overflow-hidden">
               ${productVisual(p, 'w-20 h-20 sm:w-24 sm:h-24 transition-transform duration-300 group-hover:scale-110')}
               ${p.discount > 0 && !p.sold ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black shadow">خصم ${esc(p.discount)}%</span>` : ''}
               ${p.sold ? `<div class="sold-stamp absolute inset-x-3 top-1/2 -translate-y-1/2 py-1 text-center font-black text-base sm:text-lg rounded-lg pointer-events-none">SOLD</div>` : ''}
@@ -1582,7 +1605,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       if (e.key === 'Escape') closeTopModal();
     });
     function closeTopModal() {
-      const order = [['invoiceModal', closeInvoiceModal], ['legalModal', closeLegalModal], ['trackModal', closeTrackModal], ['cartDrawer', () => toggleCartDrawer(false)],
+      const order = [['productImageViewer', closeFullImageViewer], ['invoiceModal', closeInvoiceModal], ['legalModal', closeLegalModal], ['trackModal', closeTrackModal], ['cartDrawer', () => toggleCartDrawer(false)],
         ['contactModal', closeContactModal], ['returnRequestModal', closeReturnRequestModal], ['productDetailModal', closeProductDetailModal], ['customizeModal', closeCustomizeModal], ['customerAccountModal', closeCustomerAccountModal]];
       for (const [id, fn] of order) { const el = document.getElementById(id); if (el && !el.classList.contains('hidden')) { fn(); return; } }
     }
@@ -1625,9 +1648,10 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       document.getElementById('productDetailContent').innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
           <div class="lg:col-span-5 ppt-item-1">
-            <div class="relative h-64 sm:h-80 rounded-[1.75rem] bg-gradient-to-br from-zahya-beige via-white to-zahya-roseLight border-2 border-zahya-rose/40 flex flex-col items-center justify-center p-6 shadow-xl overflow-hidden">
+            <div class="relative h-[min(72vh,620px)] min-h-[340px] rounded-[1.75rem] bg-gradient-to-br from-zahya-beige via-white to-zahya-roseLight border-2 border-zahya-rose/40 flex flex-col items-center justify-center p-4 shadow-xl overflow-hidden group/detail-image">
               ${productVisual(p, 'w-40 h-40 sm:w-48 sm:h-48 drop-shadow-lg animate-float')}
-              <span class="relative mt-3 px-3 py-1 rounded-full bg-white/90 font-mono text-xs font-bold shadow-sm ${p.image ? 'absolute bottom-3' : ''}">${esc(p.id)} • ${esc(p.category)}</span>
+              ${p.image ? `<button type="button" data-full-image="${esc(p.image)}" data-image-name="${esc(p.name)}" class="absolute bottom-4 left-4 z-10 px-4 py-2.5 rounded-full bg-zahya-charcoal/90 text-white text-xs font-bold shadow-lg hover:bg-zahya-roseDark transition-all"><i class="fa-solid fa-expand ml-1"></i> عرض الصورة كاملة</button>` : ''}
+              <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-white/90 font-mono text-xs font-bold shadow-sm">${esc(p.id)} • ${esc(p.category)}</span>
               ${p.discount > 0 && !p.sold ? `<span class="absolute top-4 right-4 px-3.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-black shadow-md">خصم خاص ${esc(p.discount)}%</span>` : ''}
               ${p.sold ? `<div class="sold-stamp absolute inset-x-6 top-1/2 -translate-y-1/2 py-2 text-center font-black text-2xl sm:text-3xl rounded-xl pointer-events-none">SOLD</div>` : ''}
             </div>
@@ -1664,13 +1688,45 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
           </div>
         </div>`;
       document.getElementById('productDetailModal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
       playChimeTone(640, 0.08);
       setTimeout(() => startLiveTypewriter('pptTypewriterDesc', p.description, 20), 220);
     }
-    document.addEventListener('click', e => { const b = e.target.closest('.add-to-cart-btn'); if (b) addProductToCart(b.dataset.add); });
+    document.addEventListener('click', e => {
+      const fullImageButton = e.target.closest('[data-full-image]');
+      if (fullImageButton) openFullImageViewer(fullImageButton.dataset.fullImage, fullImageButton.dataset.imageName || 'صورة المنتج');
+      const b = e.target.closest('.add-to-cart-btn'); if (b) addProductToCart(b.dataset.add);
+    });
+    function openFullImageViewer(src, name) {
+      if (!src) return;
+      const viewer = document.getElementById('productImageViewer');
+      const image = document.getElementById('productImageViewerImg');
+      const title = document.getElementById('productImageViewerTitle');
+      if (!viewer || !image) return;
+      image.src = src; image.alt = name || 'صورة المنتج';
+      if (title) title.textContent = name || 'صورة المنتج';
+      viewer.classList.remove('hidden', 'image-viewer-closing');
+      viewer.classList.add('image-viewer-enter');
+      document.body.classList.add('overflow-hidden');
+    }
+    function closeFullImageViewer() {
+      const viewer = document.getElementById('productImageViewer');
+      if (!viewer || viewer.classList.contains('hidden')) return;
+      viewer.classList.remove('image-viewer-enter');
+      viewer.classList.add('image-viewer-closing');
+      setTimeout(() => {
+        viewer.classList.add('hidden');
+        viewer.classList.remove('image-viewer-closing');
+        const image = document.getElementById('productImageViewerImg');
+        if (image) image.removeAttribute('src');
+        if (document.getElementById('productDetailModal')?.classList.contains('hidden') &&
+            document.getElementById('productImageViewer')?.classList.contains('hidden')) document.body.classList.remove('overflow-hidden');
+      }, 240);
+    }
     function closeProductDetailModal() {
       if (typewriterTimerId) { clearInterval(typewriterTimerId); typewriterTimerId = null; }
       document.getElementById('productDetailModal').classList.add('hidden');
+      if (document.getElementById('productImageViewer')?.classList.contains('hidden')) document.body.classList.remove('overflow-hidden');
     }
 
     function handleSmartSearch(query, isMobile = false) {
