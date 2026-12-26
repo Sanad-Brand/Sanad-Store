@@ -1125,9 +1125,12 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
                   <div class="flex flex-wrap gap-2"><button type="button" onclick="clearHeroBannerImage()" class="px-4 py-2 rounded-xl bg-white/10 text-white text-xs font-bold hover:bg-white/15">إزالة صورة البانر</button><span class="text-[10px] text-zahya-beige/55 self-center">التغيير يتطبق بعد الضغط على حفظ وتطبيق التعديلات.</span></div>
                 </div>
                 <div class="md:col-span-2 bg-zahya-charcoal/80 border border-zahya-rose/25 rounded-2xl p-4 space-y-3">
-                  <div class="flex items-center justify-between gap-3"><div><h4 class="font-bold text-white text-sm">الفيديو الترويجي في الصفحة الرئيسية</h4><p class="text-[11px] text-zahya-beige/70 mt-1">فعّلي القسم وضعي رابط فيديو MP4 مباشر (ارفعي الفيديو على استضافة أو مساحة تخزين ثم انسخي الرابط).</p></div><label class="flex items-center gap-2 text-xs text-white font-bold"><input id="settingPromoVideoEnabled" type="checkbox" class="accent-zahya-rose w-4 h-4" /> إظهار الفيديو</label></div>
+                  <div class="flex items-center justify-between gap-3"><div><h4 class="font-bold text-white text-sm">الفيديو الترويجي في الصفحة الرئيسية</h4><p class="text-[11px] text-zahya-beige/70 mt-1">فعّلي القسم واختاري فيديو من جهازك؛ سيتم رفعه تلقائياً إلى مساحة زَاهِيَة في Supabase.</p></div><label class="flex items-center gap-2 text-xs text-white font-bold"><input id="settingPromoVideoEnabled" type="checkbox" class="accent-zahya-rose w-4 h-4" /> إظهار الفيديو</label></div>
                   <label class="lbl-d" for="settingPromoVideoTitle">عنوان قسم الفيديو</label><input type="text" id="settingPromoVideoTitle" class="inp-d" placeholder="حكاية زَاهِيَة في كل تفصيلة" />
-                  <label class="lbl-d" for="settingPromoVideoUrl">رابط الفيديو (MP4)</label><input type="url" id="settingPromoVideoUrl" dir="ltr" class="inp-d text-left" placeholder="https://example.com/zahya-promo.mp4" />
+                  <label class="lbl-d" for="settingPromoVideoFile">اختيار فيديو من الجهاز</label>
+                  <input type="file" id="settingPromoVideoFile" accept="video/mp4,video/webm,video/quicktime" class="inp-d file:ml-3 file:rounded-full file:border-0 file:bg-zahya-roseDark file:px-4 file:py-2 file:text-white" />
+                  <div id="promoVideoUploadStatus" class="text-xs text-zahya-beige/80">اختار فيديو MP4 أو WebM أو MOV (بحد أقصى 150 ميجابايت).</div>
+                  <label class="lbl-d" for="settingPromoVideoUrl">رابط الفيديو (اختياري لو الفيديو مرفوع بالفعل)</label><input type="url" id="settingPromoVideoUrl" dir="ltr" class="inp-d text-left" placeholder="سيُملأ تلقائياً بعد الرفع من الجهاز" />
                   <label class="lbl-d" for="settingPromoVideoPoster">رابط صورة الغلاف (اختياري)</label><input type="url" id="settingPromoVideoPoster" dir="ltr" class="inp-d text-left" placeholder="https://example.com/zahya-poster.jpg" />
                 </div>
                 <div><label class="lbl-d">سعر التفصيل الخاص الأساسي (ج.م)</label><input type="number" id="settingCustomPrice" min="100" class="inp-d" /></div>
@@ -3304,6 +3307,35 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       updateOrderSettingsUI();
       renderPublicContactInfo();
     }
+    async function uploadPromoVideoFromDevice(input) {
+      const file = input?.files?.[0]; if (!file) return;
+      const status = document.getElementById('promoVideoUploadStatus');
+      const urlInput = document.getElementById('settingPromoVideoUrl');
+      const allowed = ['video/mp4','video/webm','video/quicktime'];
+      if (!allowed.includes(file.type)) { showToast('اختار ملف MP4 أو WebM أو MOV فقط', 'error'); input.value=''; return; }
+      if (file.size > 157286400) { showToast('حجم الفيديو أكبر من 150 ميجابايت', 'error'); input.value=''; return; }
+      if (status) status.textContent = 'جاري رفع الفيديو إلى مساحة زَاهِيَة...';
+      input.disabled = true;
+      try {
+        const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError || !sessionData?.session) throw new Error('سجّل دخول الإدارة أولاً ثم حاول رفع الفيديو.');
+        const safeName = file.name.replace(/[^\w.\-]+/g, '-').slice(-90);
+        const path = `promo/${Date.now()}-${safeName}`;
+        const { data, error } = await supabaseClient.storage.from('zahya-promo').upload(path, file, { cacheControl: '3600', upsert: false, contentType: file.type });
+        if (error) throw error;
+        const { data: publicData } = supabaseClient.storage.from('zahya-promo').getPublicUrl(data.path);
+        urlInput.value = publicData.publicUrl;
+        if (status) status.textContent = 'تم رفع الفيديو بنجاح. اضغط «حفظ التعديلات» لتفعيله في المتجر.';
+        showToast('تم رفع الفيديو بنجاح', 'success');
+      } catch (err) {
+        console.error('Promo video upload failed:', err);
+        if (status) status.textContent = err?.message || 'فشل رفع الفيديو. راجع صلاحيات الإدارة والاتصال.';
+        showToast(err?.message || 'تعذر رفع الفيديو', 'error');
+      } finally { input.disabled = false; }
+    }
+    document.addEventListener('change', e => {
+      if (e.target?.id === 'settingPromoVideoFile') uploadPromoVideoFromDevice(e.target);
+    });
     function renderZahyaPromoVideo() {
       const b = state.branding || {}, section = document.getElementById('zahyaPromoVideoSection');
       const video = document.getElementById('zahyaPromoVideo'), title = document.getElementById('zahyaPromoVideoTitle');
