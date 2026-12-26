@@ -515,6 +515,14 @@ html.zahya-dark #customerAccountModal>div{background:#181818!important;color:#f5
       </div>
       <div class="zahya-hero-bottom absolute bottom-0 inset-x-0 h-20 pointer-events-none"></div>
     </section>
+
+    <section id="zahyaPromoVideoSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+      <div class="text-center mb-6"><p class="text-[10px] tracking-[.3em] text-zahya-roseDark font-bold mb-2">ZAHYA FILM</p><h2 id="zahyaPromoVideoTitle" class="font-amiri text-3xl sm:text-4xl font-bold text-zahya-charcoal">حكاية زَاهِيَة في كل تفصيلة</h2></div>
+      <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-zahya-charcoal shadow-xl aspect-video">
+        <video id="zahyaPromoVideo" class="absolute inset-0 w-full h-full object-cover" controls playsinline preload="metadata" poster=""></video>
+        <div id="zahyaPromoVideoEmpty" class="absolute inset-0 flex items-center justify-center text-white/70 text-sm pointer-events-none">الفيديو الترويجي غير متاح حالياً</div>
+      </div>
+    </section>
     <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-7 sm:pt-10 pb-4 text-center">
       <div id="categoryFilterBar" class="flex flex-wrap items-center justify-center gap-2 mt-1">
         <button onclick="filterAtelierCategory('الكل')" data-cat="الكل" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-zahya-charcoal text-white shadow-sm">الكل</button>
@@ -1116,6 +1124,12 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
                   <div id="heroBannerPreviewWrap" class="relative hidden overflow-hidden rounded-xl border border-white/15 bg-black/20"><img id="heroBannerPreview" alt="معاينة صورة البانر" class="w-full max-h-56 object-cover" /><span class="absolute top-3 right-3 rounded-full bg-black/65 text-white text-[10px] px-3 py-1">معاينة البانر</span></div>
                   <div class="flex flex-wrap gap-2"><button type="button" onclick="clearHeroBannerImage()" class="px-4 py-2 rounded-xl bg-white/10 text-white text-xs font-bold hover:bg-white/15">إزالة صورة البانر</button><span class="text-[10px] text-zahya-beige/55 self-center">التغيير يتطبق بعد الضغط على حفظ وتطبيق التعديلات.</span></div>
                 </div>
+                <div class="md:col-span-2 bg-zahya-charcoal/80 border border-zahya-rose/25 rounded-2xl p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-3"><div><h4 class="font-bold text-white text-sm">الفيديو الترويجي في الصفحة الرئيسية</h4><p class="text-[11px] text-zahya-beige/70 mt-1">فعّلي القسم وضعي رابط فيديو MP4 مباشر (ارفعي الفيديو على استضافة أو مساحة تخزين ثم انسخي الرابط).</p></div><label class="flex items-center gap-2 text-xs text-white font-bold"><input id="settingPromoVideoEnabled" type="checkbox" class="accent-zahya-rose w-4 h-4" /> إظهار الفيديو</label></div>
+                  <label class="lbl-d" for="settingPromoVideoTitle">عنوان قسم الفيديو</label><input type="text" id="settingPromoVideoTitle" class="inp-d" placeholder="حكاية زَاهِيَة في كل تفصيلة" />
+                  <label class="lbl-d" for="settingPromoVideoUrl">رابط الفيديو (MP4)</label><input type="url" id="settingPromoVideoUrl" dir="ltr" class="inp-d text-left" placeholder="https://example.com/zahya-promo.mp4" />
+                  <label class="lbl-d" for="settingPromoVideoPoster">رابط صورة الغلاف (اختياري)</label><input type="url" id="settingPromoVideoPoster" dir="ltr" class="inp-d text-left" placeholder="https://example.com/zahya-poster.jpg" />
+                </div>
                 <div><label class="lbl-d">سعر التفصيل الخاص الأساسي (ج.م)</label><input type="number" id="settingCustomPrice" min="100" class="inp-d" /></div>
                 <div><label class="lbl-d">لون خلفية المتجر</label><input type="color" id="settingBgColor" value="#FAF3EC" class="w-11 h-10 rounded-lg bg-transparent border border-zahya-rose/30 cursor-pointer" /></div>
                 <div><label class="lbl-d">حجم الخط</label><select id="settingFontScale" class="inp-d"><option value="100%">قياسي (100%)</option><option value="105%">متوسط (105%)</option><option value="110%">كبير (110%)</option></select></div>
@@ -1292,6 +1306,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
         heroHeadline: 'أناقتك في دار أزياء زَاهِيَة',
         heroSubtitle: 'تصفحي أحدث تصميماتنا الراقية، أو اطلبي تفصيل قطعتك الخاصة بالمقاس والقماش اللي تختاريه.',
         heroImage: null,
+        promoVideoEnabled: false, promoVideoUrl: '', promoVideoTitle: 'حكاية زَاهِيَة في كل تفصيلة', promoVideoPoster: '',
         customDesignPrice: 1450, bgColor: '#FAF3EC', fontScale: '100%',
         footerNote: 'جميع الحقوق محفوظة لدار أزياء زَاهِيَة',
         announceEnabled: false, announceText: '',
@@ -2907,6 +2922,9 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       if (first) switchAdminTab(first); else document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
       const v = (id, val) => { document.getElementById(id).value = val; };
       v('settingSiteTitle', b.title); v('settingHeroBadge', b.heroBadge); v('settingHeroHeadline', b.heroHeadline); v('settingHeroSubtitle', b.heroSubtitle);
+      document.getElementById('settingPromoVideoEnabled').checked = !!b.promoVideoEnabled;
+      v('settingPromoVideoTitle', b.promoVideoTitle || 'حكاية زَاهِيَة في كل تفصيلة');
+      v('settingPromoVideoUrl', b.promoVideoUrl || ''); v('settingPromoVideoPoster', b.promoVideoPoster || '');
       const heroPreview = document.getElementById('heroBannerPreview'), heroPreviewWrap = document.getElementById('heroBannerPreviewWrap');
       if (heroPreview && b.heroImage) { heroPreview.src = b.heroImage; heroPreviewWrap?.classList.remove('hidden'); }
       else { heroPreview?.removeAttribute('src'); heroPreviewWrap?.classList.add('hidden'); }
@@ -3272,6 +3290,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
           if (heroImage.complete && heroImage.naturalWidth) heroImage.classList.remove('opacity-0');
         } else { heroImage.removeAttribute('src'); heroImage.classList.add('opacity-0'); }
       }
+      renderZahyaPromoVideo();
       const h = document.getElementById('heroHeadlineText');
       if (h && b.heroHeadline) h.innerHTML = esc(b.heroHeadline).replace('زَاهِيَة', '<span class="text-zahya-roseDark">زَاهِيَة</span>');
       const cp = document.getElementById('customDesignPriceDisplay'); if (cp) cp.textContent = `${(Number(b.customDesignPrice) || 1450).toLocaleString()} ج.م`;
@@ -3284,6 +3303,20 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       } else updateBrowserFavicon(null);
       updateOrderSettingsUI();
       renderPublicContactInfo();
+    }
+    function renderZahyaPromoVideo() {
+      const b = state.branding || {}, section = document.getElementById('zahyaPromoVideoSection');
+      const video = document.getElementById('zahyaPromoVideo'), title = document.getElementById('zahyaPromoVideoTitle');
+      const empty = document.getElementById('zahyaPromoVideoEmpty');
+      if (!section || !video) return;
+      const url = String(b.promoVideoUrl || '').trim();
+      const enabled = !!b.promoVideoEnabled && /^https:\/\//i.test(url);
+      section.classList.toggle('hidden', !enabled);
+      if (title) title.textContent = b.promoVideoTitle || 'حكاية زَاهِيَة في كل تفصيلة';
+      if (!enabled) { video.pause(); video.removeAttribute('src'); video.load(); if (empty) empty.classList.remove('hidden'); return; }
+      if (video.getAttribute('src') !== url) { video.src = url; video.load(); }
+      if (b.promoVideoPoster) video.poster = b.promoVideoPoster; else video.removeAttribute('poster');
+      if (empty) { empty.classList.add('hidden'); video.addEventListener('error', () => empty.classList.remove('hidden'), { once: true }); }
     }
     function renderGovernorateShippingFeeInputs() {
       const host = document.getElementById('governorateShippingFeesEditor');
@@ -3300,6 +3333,11 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       if (g('settingSiteTitle')) b.title = g('settingSiteTitle');
       b.heroBadge = g('settingHeroBadge') || DEFAULT_STATE.branding.heroBadge; b.heroHeadline = g('settingHeroHeadline') || DEFAULT_STATE.branding.heroHeadline;
       b.heroSubtitle = g('settingHeroSubtitle') || DEFAULT_STATE.branding.heroSubtitle;
+      b.promoVideoEnabled = document.getElementById('settingPromoVideoEnabled').checked;
+      b.promoVideoTitle = g('settingPromoVideoTitle') || 'حكاية زَاهِيَة في كل تفصيلة';
+      b.promoVideoUrl = g('settingPromoVideoUrl'); b.promoVideoPoster = g('settingPromoVideoPoster');
+      if (b.promoVideoUrl && !/^https:\/\//i.test(b.promoVideoUrl)) { showToast('رابط الفيديو لازم يبدأ بـ https://', 'error'); return; }
+      if (b.promoVideoPoster && !/^https:\/\//i.test(b.promoVideoPoster)) { showToast('رابط صورة الغلاف لازم يبدأ بـ https://', 'error'); return; }
       if (pendingHeroImageDataUrl !== null) { b.heroImage = pendingHeroImageDataUrl || null; pendingHeroImageDataUrl = null; }
       b.customDesignPrice = Math.max(100, Number(g('settingCustomPrice')) || 1450); b.bgColor = document.getElementById('settingBgColor').value || '#FAF3EC';
       b.fontScale = document.getElementById('settingFontScale').value || '100%'; b.footerNote = g('settingFooterNote') || DEFAULT_STATE.branding.footerNote;
