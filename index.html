@@ -231,7 +231,19 @@ const SUPABASE_URL = 'https://zvexcvgfezdvmsovtkoa.supabase.co';
 
     .sold-stamp { transform:rotate(-16deg); border:3px solid #B91C1C; color:#B91C1C; background:rgba(255,255,255,.9); letter-spacing:.22em; box-shadow:0 6px 18px rgba(185,28,28,.25); }
 
-    .product-card img { object-fit:contain !important; }
+    .product-card { padding:0 !important; overflow:visible !important; background:transparent !important; border:0 !important; box-shadow:none !important; }
+    .product-card > div:first-child { display:flex; flex-direction:column; }
+    .product-card .relative.h-48, .product-card .relative.sm\\:h-56 { height:auto !important; aspect-ratio:.79 / 1; border:0 !important; border-radius:1.35rem !important; margin:0 0 .8rem !important; padding:0 !important; background:linear-gradient(145deg,#f3e9df,#fffaf5 55%,#e7d6ca) !important; box-shadow:0 12px 28px rgba(54,30,24,.09); }
+    .product-card img { object-fit:contain !important; padding:0 !important; transition:transform .65s cubic-bezier(.2,.7,.2,1); }
+    .product-card:hover img { transform:scale(1.045); }
+    .product-card h3,.product-card p { padding-inline:.35rem; }
+    .product-card > div:last-child { margin:0 .25rem; }
+    .zahya-hero { background:#260f10; }
+    .zahya-hero-fallback { background:radial-gradient(ellipse at 22% 48%,rgba(153,65,62,.72),transparent 42%),linear-gradient(115deg,#1b0c0d 0%,#5a2023 48%,#210e10 100%); }
+    .zahya-hero-shade { background:linear-gradient(90deg,rgba(17,7,8,.16) 0%,rgba(20,7,9,.28) 42%,rgba(16,6,8,.83) 100%),linear-gradient(0deg,rgba(20,7,9,.38),transparent 38%); }
+    .zahya-hero-bottom { background:linear-gradient(0deg,#FAF3EC,transparent); }
+    .hero-copy-enter { animation:heroCopyEnter .9s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes heroCopyEnter { from{opacity:0;transform:translateY(24px);filter:blur(5px)} to{opacity:1;transform:translateY(0);filter:blur(0)} }
     #productDetailContent .group\/detail-image > img { object-fit:contain !important; }
     #productImageViewer:not(.hidden) { display:flex; }
     @keyframes imageViewerBackdropIn { from{opacity:0} to{opacity:1} }
@@ -485,18 +497,26 @@ html.zahya-dark #customerAccountModal>div{background:#181818!important;color:#f5
       <span id="publicAnnouncementText"></span>
     </div>
 
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-4 text-center">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-zahya-rose/40 text-[11px] sm:text-xs font-bold text-zahya-roseDark mb-2.5 shadow-sm animate-float">
-        <i class="fa-solid fa-crown text-zahya-gold"></i>
-        <span id="heroBadgeText">تشكيلة زَاهِيَة الحصرية — اضغطي على أي قطعة لعرضها بكامل التفاصيل</span>
+    <section id="zahyaHero" class="zahya-hero relative isolate overflow-hidden text-white">
+      <div class="absolute inset-0" aria-hidden="true">
+        <div class="zahya-hero-fallback absolute inset-0"></div>
+        <img id="heroBannerImage" alt="" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700" />
       </div>
-      <h1 id="heroHeadlineText" class="font-amiri text-3xl sm:text-5xl font-bold text-zahya-charcoal leading-tight">
-        أناقتك في دار أزياء <span class="text-zahya-roseDark">زَاهِيَة</span>
-      </h1>
-      <p id="heroSubtitleText" class="text-xs sm:text-sm text-zahya-charcoal/70 max-w-xl mx-auto mt-1.5 px-2">
-        تصفحي أحدث تصميماتنا الراقية، أو اطلبي تفصيل قطعتك الخاصة بالمقاس والقماش اللي تختاريه.
-      </p>
-      <div id="categoryFilterBar" class="flex flex-wrap items-center justify-center gap-2 mt-5">
+      <div class="zahya-hero-shade absolute inset-0"></div>
+      <div class="relative z-10 max-w-7xl mx-auto min-h-[390px] sm:min-h-[500px] lg:min-h-[570px] px-6 sm:px-12 py-14 sm:py-20 flex items-center">
+        <div class="max-w-2xl text-right sm:mr-auto hero-copy-enter">
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/25 bg-black/20 backdrop-blur-md text-[11px] sm:text-xs font-bold text-white mb-5 shadow-lg"><i class="fa-solid fa-crown text-[#E7C99B]"></i><span id="heroBadgeText">تشكيلة زَاهِيَة الحصرية — اضغطي على أي قطعة لعرضها بكامل التفاصيل</span></div>
+          <p class="text-[10px] sm:text-xs tracking-[.32em] text-[#E7C99B] font-semibold mb-3">ZAHYA FASHION HOUSE</p>
+          <h1 id="heroHeadlineText" class="font-amiri text-4xl sm:text-6xl lg:text-7xl font-bold text-white leading-[1.2] drop-shadow-xl">أناقتك في دار أزياء <span class="text-[#E7C99B]">زَاهِيَة</span></h1>
+          <p id="heroSubtitleText" class="text-sm sm:text-base text-white/85 max-w-xl mt-4 leading-8 drop-shadow-md">تصفحي أحدث تصميماتنا الراقية، أو اطلبي تفصيل قطعتك الخاصة بالمقاس والقماش اللي تختاريه.</p>
+          <a href="#catalogSection" class="inline-flex items-center gap-3 mt-7 px-7 py-3.5 rounded-full bg-[#E7C99B] text-[#24110F] text-xs sm:text-sm font-black shadow-xl hover:-translate-y-1 hover:shadow-2xl transition-all">اكتشفي التشكيلة <i class="fa-solid fa-arrow-left"></i></a>
+        </div>
+        <div class="absolute bottom-6 left-6 sm:left-12 text-[9px] tracking-[.3em] text-white/55 hidden sm:block">MODEST • TIMELESS • ELEGANT</div>
+      </div>
+      <div class="zahya-hero-bottom absolute bottom-0 inset-x-0 h-20 pointer-events-none"></div>
+    </section>
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-7 sm:pt-10 pb-4 text-center">
+      <div id="categoryFilterBar" class="flex flex-wrap items-center justify-center gap-2 mt-1">
         <button onclick="filterAtelierCategory('الكل')" data-cat="الكل" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-zahya-charcoal text-white shadow-sm">الكل</button>
         <button onclick="filterAtelierCategory('عبايات')" data-cat="عبايات" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-white text-zahya-charcoal border border-zahya-rose/40">عبايات</button>
         <button onclick="filterAtelierCategory('فساتين')" data-cat="فساتين" class="cat-pill px-4 py-1.5 rounded-full text-xs font-bold bg-white text-zahya-charcoal border border-zahya-rose/40">فساتين</button>
@@ -1090,6 +1110,12 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
                 <div><label class="lbl-d">شارة الترحيب (Hero Badge)</label><input type="text" id="settingHeroBadge" class="inp-d" /></div>
                 <div><label class="lbl-d">العنوان الرئيسي (Hero Headline)</label><input type="text" id="settingHeroHeadline" class="inp-d" /></div>
                 <div class="md:col-span-2"><label class="lbl-d">الوصف أسفل العنوان (Hero Subtitle)</label><input type="text" id="settingHeroSubtitle" class="inp-d" /></div>
+                <div class="md:col-span-2 bg-zahya-charcoal/80 border border-zahya-rose/25 rounded-2xl p-4 space-y-3">
+                  <div><h4 class="font-bold text-white text-sm">صورة البانر الرئيسي</h4><p class="text-[11px] text-zahya-beige/70 mt-1">اختاري صورة أفقية عالية الجودة (يفضل 1920×900). يتم ضغطها تلقائياً وحفظها مع إعدادات المتجر لتظهر لكل الزوار.</p></div>
+                  <input type="file" id="settingHeroImage" accept="image/jpeg,image/png,image/webp" onchange="handleHeroBannerUpload(event)" class="w-full text-xs text-zahya-beige file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-zahya-rose file:text-zahya-charcoal file:font-bold cursor-pointer" />
+                  <div id="heroBannerPreviewWrap" class="relative hidden overflow-hidden rounded-xl border border-white/15 bg-black/20"><img id="heroBannerPreview" alt="معاينة صورة البانر" class="w-full max-h-56 object-cover" /><span class="absolute top-3 right-3 rounded-full bg-black/65 text-white text-[10px] px-3 py-1">معاينة البانر</span></div>
+                  <div class="flex flex-wrap gap-2"><button type="button" onclick="clearHeroBannerImage()" class="px-4 py-2 rounded-xl bg-white/10 text-white text-xs font-bold hover:bg-white/15">إزالة صورة البانر</button><span class="text-[10px] text-zahya-beige/55 self-center">التغيير يتطبق بعد الضغط على حفظ وتطبيق التعديلات.</span></div>
+                </div>
                 <div><label class="lbl-d">سعر التفصيل الخاص الأساسي (ج.م)</label><input type="number" id="settingCustomPrice" min="100" class="inp-d" /></div>
                 <div><label class="lbl-d">لون خلفية المتجر</label><input type="color" id="settingBgColor" value="#FAF3EC" class="w-11 h-10 rounded-lg bg-transparent border border-zahya-rose/30 cursor-pointer" /></div>
                 <div><label class="lbl-d">حجم الخط</label><select id="settingFontScale" class="inp-d"><option value="100%">قياسي (100%)</option><option value="105%">متوسط (105%)</option><option value="110%">كبير (110%)</option></select></div>
@@ -1265,6 +1291,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
         heroBadge: 'تشكيلة زَاهِيَة الحصرية — اضغطي على أي قطعة لعرضها بكامل التفاصيل',
         heroHeadline: 'أناقتك في دار أزياء زَاهِيَة',
         heroSubtitle: 'تصفحي أحدث تصميماتنا الراقية، أو اطلبي تفصيل قطعتك الخاصة بالمقاس والقماش اللي تختاريه.',
+        heroImage: null,
         customDesignPrice: 1450, bgColor: '#FAF3EC', fontScale: '100%',
         footerNote: 'جميع الحقوق محفوظة لدار أزياء زَاهِيَة',
         announceEnabled: false, announceText: '',
@@ -1292,7 +1319,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
 
     const SESSION_TIMEOUT_MS = 24 * 60 * 60 * 1000;
     let staffSessionIntervalId = null, appliedCheckoutPromo = null, editingOrderId = null, cartBackup = null;
-    let pendingCustomIconDataUrl = null, activeAtelierCategory = 'الكل', typewriterTimerId = null;
+    let pendingCustomIconDataUrl = null, pendingHeroImageDataUrl = null, activeAtelierCategory = 'الكل', typewriterTimerId = null;
     let soundEnabled = true, audioCtx = null, autoMsgTimerId = null, midnightIntervalId = null;
 
     function loadState() {
@@ -2880,6 +2907,10 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       if (first) switchAdminTab(first); else document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
       const v = (id, val) => { document.getElementById(id).value = val; };
       v('settingSiteTitle', b.title); v('settingHeroBadge', b.heroBadge); v('settingHeroHeadline', b.heroHeadline); v('settingHeroSubtitle', b.heroSubtitle);
+      const heroPreview = document.getElementById('heroBannerPreview'), heroPreviewWrap = document.getElementById('heroBannerPreviewWrap');
+      if (heroPreview && b.heroImage) { heroPreview.src = b.heroImage; heroPreviewWrap?.classList.remove('hidden'); }
+      else { heroPreview?.removeAttribute('src'); heroPreviewWrap?.classList.add('hidden'); }
+      pendingHeroImageDataUrl = null;
       v('settingCustomPrice', b.customDesignPrice || 1450); v('settingBgColor', b.bgColor || '#FAF3EC'); v('settingFontScale', b.fontScale || '100%'); v('settingFooterNote', b.footerNote);
       v('settingShippingFee', b.shippingFee ?? 60); v('settingFreeShipping', b.freeShippingAbove ?? 2000); v('settingPayments', b.payments || '');
       renderGovernorateShippingFeeInputs();
@@ -3202,6 +3233,25 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       const f = e.target.files && e.target.files[0]; if (!f) return;
       compressImage(f, 128, 0.85).then(d => { pendingCustomIconDataUrl = d; showToast('تم تجهيز الأيقونة — اضغطي حفظ لتطبيقها', 'info'); }).catch(() => showToast('تعذر قراءة الصورة', 'error'));
     }
+    function handleHeroBannerUpload(e) {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      if (!file.type.startsWith('image/')) { showToast('اختاري ملف صورة صالحاً.', 'error'); return; }
+      compressImage(file, 1800, 0.78).then(dataUrl => {
+        pendingHeroImageDataUrl = dataUrl;
+        const preview = document.getElementById('heroBannerPreview'), wrap = document.getElementById('heroBannerPreviewWrap');
+        if (preview) preview.src = dataUrl;
+        if (wrap) wrap.classList.remove('hidden');
+        showToast('تم تجهيز صورة البانر. اضغطي حفظ وتطبيق التعديلات لنشرها.', 'success');
+      }).catch(() => showToast('تعذر تجهيز صورة البانر. جرّبي صورة أخرى.', 'error'));
+    }
+    function clearHeroBannerImage() {
+      pendingHeroImageDataUrl = '';
+      const input = document.getElementById('settingHeroImage'); if (input) input.value = '';
+      const preview = document.getElementById('heroBannerPreview'), wrap = document.getElementById('heroBannerPreviewWrap');
+      if (preview) preview.removeAttribute('src');
+      if (wrap) wrap.classList.add('hidden');
+      showToast('سيتم إزالة صورة البانر بعد حفظ التعديلات.', 'info');
+    }
     function updateBrowserFavicon(url) {
       let link = document.querySelector("link[rel~='icon']");
       if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
@@ -3213,6 +3263,15 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       set('brandTitleDisplay', b.title); set('footerBrandName', b.title); set('heroBadgeText', b.heroBadge); set('heroSubtitleText', b.heroSubtitle); set('footerNoteDisplay', b.footerNote);
       if (b.bgColor) document.body.style.backgroundColor = b.bgColor;
       if (b.fontScale) document.documentElement.style.fontSize = b.fontScale;
+      const heroImage = document.getElementById('heroBannerImage');
+      if (heroImage) {
+        if (b.heroImage) {
+          if (heroImage.getAttribute('src') !== b.heroImage) heroImage.src = b.heroImage;
+          heroImage.onload = () => heroImage.classList.remove('opacity-0');
+          heroImage.onerror = () => heroImage.classList.add('opacity-0');
+          if (heroImage.complete && heroImage.naturalWidth) heroImage.classList.remove('opacity-0');
+        } else { heroImage.removeAttribute('src'); heroImage.classList.add('opacity-0'); }
+      }
       const h = document.getElementById('heroHeadlineText');
       if (h && b.heroHeadline) h.innerHTML = esc(b.heroHeadline).replace('زَاهِيَة', '<span class="text-zahya-roseDark">زَاهِيَة</span>');
       const cp = document.getElementById('customDesignPriceDisplay'); if (cp) cp.textContent = `${(Number(b.customDesignPrice) || 1450).toLocaleString()} ج.م`;
@@ -3241,6 +3300,7 @@ html.zahya-dark #zahyaMorePanel .text-gray-500{color:#bbb}
       if (g('settingSiteTitle')) b.title = g('settingSiteTitle');
       b.heroBadge = g('settingHeroBadge') || DEFAULT_STATE.branding.heroBadge; b.heroHeadline = g('settingHeroHeadline') || DEFAULT_STATE.branding.heroHeadline;
       b.heroSubtitle = g('settingHeroSubtitle') || DEFAULT_STATE.branding.heroSubtitle;
+      if (pendingHeroImageDataUrl !== null) { b.heroImage = pendingHeroImageDataUrl || null; pendingHeroImageDataUrl = null; }
       b.customDesignPrice = Math.max(100, Number(g('settingCustomPrice')) || 1450); b.bgColor = document.getElementById('settingBgColor').value || '#FAF3EC';
       b.fontScale = document.getElementById('settingFontScale').value || '100%'; b.footerNote = g('settingFooterNote') || DEFAULT_STATE.branding.footerNote;
       b.shippingFee = Math.max(0, Number(g('settingShippingFee')) || 0); b.freeShippingAbove = Math.max(0, Number(g('settingFreeShipping')) || 0);
